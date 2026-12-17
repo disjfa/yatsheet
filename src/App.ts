@@ -73,7 +73,7 @@ export const App = Html.component({
               .class("flex items-center gap-2 text-3xl font-light tracking-tight lowercase")
               .attr("href", AppRoute.Index.href())
               .children(
-                h.img.attr("src", `${import.meta.env.BASE_URL}icon.svg`).attr("alt", "").class("brutal-sm size-8"),
+                h.img.attr("src", `${import.meta.env.BASE_URL}icon.svg`).attr("alt", "").class("size-8"),
                 "Yatsheet"
               ),
             h.nav.class("mr-auto hidden gap-1 sm:flex").attr("aria-label", "Main").children(
