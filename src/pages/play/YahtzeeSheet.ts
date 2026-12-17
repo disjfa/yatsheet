@@ -71,7 +71,7 @@ export const YahtzeeSheet = Html.component({
     const cell = "px-0.5 py-1 sm:px-2"
     const labelCell = "w-28 px-2 py-2 text-left sm:w-52 sm:px-3"
     const control =
-      "h-11 w-full min-w-0 rounded-lg px-0 text-center text-base font-semibold tabular-nums transition sm:px-2"
+      "h-11 w-full min-w-0 rounded-[4px] px-0 text-center text-base font-semibold tabular-nums transition sm:px-2"
 
     const categoryRow = (category: Yahtzee.Category) =>
       h.tr.key(category.id).class("border-b border-black/5 dark:border-white/5").children(
@@ -90,10 +90,10 @@ export const YahtzeeSheet = Html.component({
                   control,
                   "cursor-pointer active:scale-95",
                   score === undefined
-                    ? "text-zinc-400 dark:text-zinc-600 ring-1 ring-black/10 dark:ring-white/10 ring-dashed"
+                    ? "border-2 border-dashed border-black/20 text-zinc-400 dark:border-white/20 dark:text-zinc-600"
                     : score === 0
                     ? "bg-black/5 dark:bg-white/5 text-zinc-500 line-through"
-                    : "bg-red-600/20 text-red-800 dark:text-red-200 ring-1 ring-red-500/40"
+                    : "brutal-sm bg-pop font-bold text-zinc-950"
                 )
                 .on(
                   "click",
@@ -104,7 +104,7 @@ export const YahtzeeSheet = Html.component({
                 .attr("aria-label", `${p.name}, ${category.label}`)
                 .class(
                   control,
-                  "cursor-pointer appearance-none bg-transparent [text-align-last:center] focus:ring-2 focus:ring-red-500 focus:outline-none",
+                  "cursor-pointer appearance-none bg-transparent [text-align-last:center] focus:bg-pop focus:text-zinc-950 focus:shadow-[4px_4px_0_0_var(--color-hot)] focus:outline-none",
                   score === undefined ? "text-zinc-400 dark:text-zinc-600" : score === 0 ? "text-zinc-500" : "text-zinc-950 dark:text-white"
                 )
                 .value(score === undefined ? "" : String(score))
@@ -120,7 +120,7 @@ export const YahtzeeSheet = Html.component({
       )
 
     const sumRow = (label: string, values: ReadonlyArray<{ readonly main: string; readonly sub?: string }>, strong = false) =>
-      h.tr.class("border-b border-black/10 dark:border-white/10 bg-black/[.03] dark:bg-white/[.03]").children(
+      h.tr.class("border-y-2 border-[var(--ink)] bg-pop text-zinc-950").children(
         h.th.class(labelCell, "text-xs font-semibold text-zinc-600 dark:text-zinc-400 uppercase").children(label),
         values.map((v, i) =>
           h.td.key(String(i)).class(cell, "py-2 text-center tabular-nums").children(
@@ -130,7 +130,7 @@ export const YahtzeeSheet = Html.component({
         )
       )
 
-    return h.div.class("rounded-2xl bg-white/60 dark:bg-zinc-900/60 ring-1 ring-black/10 dark:ring-white/10").children(
+    return h.div.class("brutal bg-white dark:bg-zinc-900").children(
       h.table.class("w-full table-fixed border-collapse text-sm").children(
         h.thead.children(
           h.tr.class("border-b border-black/10 dark:border-white/10").children(
@@ -171,7 +171,7 @@ export const YahtzeeSheet = Html.component({
                   .attr("aria-label", `${p.name}, extra Yahtzees`)
                   .class(
                     control,
-                    "cursor-pointer appearance-none bg-transparent [text-align-last:center] focus:ring-2 focus:ring-red-500 focus:outline-none disabled:opacity-30",
+                    "cursor-pointer appearance-none bg-transparent [text-align-last:center] focus:bg-pop focus:text-zinc-950 focus:shadow-[4px_4px_0_0_var(--color-hot)] focus:outline-none disabled:opacity-30",
                     count > 0 ? "text-red-800 dark:text-red-200" : "text-zinc-400 dark:text-zinc-600"
                   )
                   .disabled(!allowed && count === 0)

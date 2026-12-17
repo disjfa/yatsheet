@@ -12,7 +12,6 @@ import { emptyState, type Game, type PresetId, presetById, type Round, SavedStat
 export type GameAction =
   | { readonly _tag: "StartGame"; readonly title: string; readonly playerNames: ReadonlyArray<string>; readonly preset: PresetId }
   | { readonly _tag: "SetRoundScore"; readonly round: number; readonly playerId: string; readonly score: number | null }
-  | { readonly _tag: "AddRound" }
   | { readonly _tag: "RemoveRound"; readonly round: number }
   | { readonly _tag: "SetYahtzeeScore"; readonly playerId: string; readonly category: string; readonly score: number | null }
   | { readonly _tag: "SetExtraYahtzees"; readonly playerId: string; readonly count: number }
@@ -30,8 +29,18 @@ const setKey = <A>(record: { readonly [k: string]: A }, key: string, value: A | 
   return value === null ? rest : { ...rest, [key]: value }
 }
 
-const fillZeros = (round: Round, players: ReadonlyArray<{ readonly id: string }>): Round =>
-  Object.fromEntries(players.map((p) => [p.id, round[p.id] ?? 0]))
+// A finished game keeps only the rows that have scores (drops the open row).
+const withoutEmptyRows = (game: Game): Game =>
+  game.sheet._tag === "Rounds"
+    ? { ...game, sheet: { ...game.sheet, rounds: game.sheet.rounds.filter((r) => Object.keys(r).length > 0) } }
+    : game
+
+// The sheet always ends with one open row: once everyone has a score in the
+// last row, a new empty row is added below it.
+const withOpenRow = (rounds: ReadonlyArray<Round>, players: ReadonlyArray<{ readonly id: string }>) => {
+  const last = rounds[rounds.length - 1]
+  return last === undefined || players.every((p) => last[p.id] !== undefined) ? [...rounds, {}] : rounds
+}
 
 const freshSheet = (kind: "Rounds" | "Yahtzee"): Sheet =>
   kind === "Yahtzee" ? { _tag: "Yahtzee", columns: {}, extraYahtzees: {} } : { _tag: "Rounds", rounds: [{}] }
@@ -61,22 +70,23 @@ export const reduce = (state: SavedState, action: GameAction, env: Env): SavedSt
       // A game in progress is replaced; the New game page warns about that.
       return { ...state, current: game }
     }
-    case "SetRoundScore":
-      return withRounds(state, (sheet) => ({
-        ...sheet,
-        rounds: sheet.rounds.map((round, i) => (i === action.round ? setKey(round, action.playerId, action.score) : round))
-      }))
-    case "AddRound": {
-      // "Next round": empty cells in the round just played count as 0, then
-      // a fresh round opens.
+    case "SetRoundScore": {
       const players = state.current?.players ?? []
       return withRounds(state, (sheet) => ({
         ...sheet,
-        rounds: [...sheet.rounds.map((r, i) => (i === sheet.rounds.length - 1 ? fillZeros(r, players) : r)), {}]
+        rounds: withOpenRow(
+          sheet.rounds.map((round, i) => (i === action.round ? setKey(round, action.playerId, action.score) : round)),
+          players
+        )
       }))
     }
-    case "RemoveRound":
-      return withRounds(state, (sheet) => ({ ...sheet, rounds: sheet.rounds.filter((_, i) => i !== action.round) }))
+    case "RemoveRound": {
+      const players = state.current?.players ?? []
+      return withRounds(state, (sheet) => ({
+        ...sheet,
+        rounds: withOpenRow(sheet.rounds.filter((_, i) => i !== action.round), players)
+      }))
+    }
     case "SetYahtzeeScore":
       return withYahtzee(state, (sheet) => ({
         ...sheet,
@@ -93,7 +103,7 @@ export const reduce = (state: SavedState, action: GameAction, env: Env): SavedSt
     case "FinishGame":
       return state.current === null
         ? state
-        : { current: null, history: [{ ...state.current, finishedAt: env.now }, ...state.history] }
+        : { current: null, history: [{ ...withoutEmptyRows(state.current), finishedAt: env.now }, ...state.history] }
     case "DiscardGame":
       return { ...state, current: null }
     case "DeleteGame":

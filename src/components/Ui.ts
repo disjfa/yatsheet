@@ -8,14 +8,15 @@ import type { Html } from "effect/ui/html"
 export type ButtonVariant = "primary" | "secondary" | "ghost"
 
 const buttonBase =
-  "inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold " +
-  "transition select-none cursor-pointer active:scale-95 " +
+  "inline-flex min-h-11 items-center justify-center gap-2 rounded-[4px] px-4 py-2.5 text-sm font-bold " +
+  "transition select-none cursor-pointer " +
   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-500 " +
   "disabled:pointer-events-none disabled:opacity-40"
 
 const buttonVariants: Record<ButtonVariant, string> = {
-  primary: "bg-red-600 text-white shadow-lg shadow-red-600/25 dark:shadow-red-900/40 hover:bg-red-500",
-  secondary: "bg-black/10 dark:bg-white/10 text-zinc-900 dark:text-zinc-100 ring-1 ring-inset ring-black/10 dark:ring-white/10 hover:bg-black/15 dark:hover:bg-white/15",
+  // Sharp, flat colors with the `brutal` outline and hard shadow (style.css).
+  primary: "brutal bg-hot text-zinc-950 hover:brightness-105",
+  secondary: "brutal bg-pop text-zinc-950 hover:brightness-105",
   ghost: "text-zinc-600 dark:text-zinc-400 hover:bg-black/5 dark:hover:bg-white/5 hover:text-zinc-950 dark:hover:text-white"
 }
 
@@ -28,20 +29,20 @@ export const Button = <M>(h: Html.H<M>, variant: ButtonVariant = "secondary") =>
 export const TextInput = <M>(h: Html.H<M>) =>
   h.input.class(
     // text-base (16px): smaller text makes iOS zoom in when the field gets focus.
-    "w-full min-h-11 rounded-xl bg-white dark:bg-zinc-900 px-4 py-2.5 text-base text-zinc-900 dark:text-zinc-100 ring-1 ring-inset ring-black/10 dark:ring-white/10 " +
-      "placeholder:text-zinc-500 transition focus:outline-none focus:ring-2 focus:ring-red-500"
+    "brutal-sm w-full min-h-11 bg-white dark:bg-zinc-900 px-4 py-2.5 text-base font-medium text-zinc-900 dark:text-zinc-100 " +
+      "placeholder:text-zinc-500 focus:bg-pop/40 dark:focus:bg-zinc-800 focus:shadow-[4px_4px_0_0_var(--color-hot)] focus:outline-none"
   )
 
 export const Card = <M>(h: Html.H<M>) =>
-  h.div.class("rounded-2xl bg-white/60 dark:bg-zinc-900/60 p-6 ring-1 ring-black/10 dark:ring-white/10 shadow-xl shadow-black/10 dark:shadow-black/30")
+  h.div.class("brutal bg-white p-6 dark:bg-zinc-900")
 
 export const Alert = <M>(h: Html.H<M>) =>
   h.p
     .attr("role", "alert")
-    .class("rounded-lg bg-red-500/10 px-4 py-2.5 text-sm text-red-700 dark:text-red-300 ring-1 ring-inset ring-red-500/20")
+    .class("brutal-sm bg-hot px-4 py-2.5 text-sm font-bold text-zinc-950")
 
 export const Chip = <M>(h: Html.H<M>) =>
-  h.span.class("inline-flex items-center rounded-full bg-black/10 dark:bg-white/10 px-2.5 py-0.5 text-xs font-medium text-zinc-700 dark:text-zinc-300")
+  h.span.class("inline-flex items-center rounded-[4px] border-2 border-[var(--ink)] bg-pop px-2 py-0.5 text-xs font-bold text-zinc-950")
 
 export const medal = (rank: number) => (rank === 1 ? "🥇" : rank === 2 ? "🥈" : rank === 3 ? "🥉" : `#${rank}`)
 

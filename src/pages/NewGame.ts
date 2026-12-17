@@ -21,7 +21,7 @@ const NewGameMessage = UiSchema.TaggedEnum({
   ClickedStart: {}
 })
 
-const sectionTitle = "text-sm font-semibold tracking-widest text-zinc-500 uppercase"
+const sectionTitle = "text-3xl font-light tracking-tight text-zinc-500 lowercase"
 
 export const NewGame = Html.component({
   name: "NewGame",
@@ -82,7 +82,7 @@ export const NewGame = Html.component({
 
     return h.div.class("mx-auto grid max-w-3xl gap-8").children(
       h.div.class("grid gap-1").children(
-        h.h1.class("text-2xl font-black tracking-tight sm:text-3xl").children(h.props.rematch ? "Rematch" : "New game"),
+        h.h1.class("text-5xl font-light tracking-tight break-words sm:text-7xl lowercase").children(h.props.rematch ? "Rematch" : "New game"),
         h.props.rematch &&
           h.p.class("text-zinc-600 dark:text-zinc-400").children("Same game and players. Add or remove players before you start.")
       ),
@@ -98,16 +98,14 @@ export const NewGame = Html.component({
               .attr("role", "radio")
               .attr("aria-checked", p.id === model.preset ? "true" : "false")
               .class(
-                "grid cursor-pointer content-start gap-1 rounded-2xl p-3 text-left ring-1 transition active:scale-[.98] sm:p-4",
-                p.id === model.preset
-                  ? "bg-red-600/15 ring-red-500/60"
-                  : "bg-white/60 dark:bg-zinc-900/60 ring-black/10 dark:ring-white/10 hover:bg-white dark:hover:bg-zinc-900 hover:ring-black/20 dark:hover:ring-white/20"
+                "brutal grid cursor-pointer content-start gap-1 p-3 text-left sm:p-4",
+                p.id === model.preset ? "bg-pop text-zinc-950" : "bg-white dark:bg-zinc-900"
               )
               .on("click", NewGameMessage.PickedPreset({ preset: p.id }))
               .children(
                 h.span.class("text-2xl").children(p.icon),
                 h.span.class("text-sm leading-tight font-semibold sm:text-base").children(p.title),
-                h.span.class("text-sm text-zinc-600 dark:text-zinc-400").children(p.description)
+                h.span.class("text-sm opacity-70").children(p.description)
               )
           )
         ),
@@ -142,7 +140,7 @@ export const NewGame = Html.component({
               // Names can repeat, so the position is the key.
               h.li
                 .key(String(index))
-                .class("flex items-center gap-3 rounded-xl bg-black/5 dark:bg-white/5 py-2 pr-2 pl-4 ring-1 ring-black/10 dark:ring-white/10")
+                .class("brutal-sm flex items-center gap-3 bg-white py-2 pr-2 pl-4 dark:bg-zinc-900")
                 .children(
                   h.span.class("w-5 text-sm text-zinc-500 tabular-nums").children(String(index + 1)),
                   h.span.class("flex-1 truncate font-medium").children(name),

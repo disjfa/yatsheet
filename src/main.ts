@@ -4,6 +4,7 @@ import { Router } from "effect/ui"
 import { BrowserHost, BrowserRouter } from "effect/ui/html"
 import { App } from "./App.ts"
 import { AppRoute } from "./routes.ts"
+import { unlockAudio } from "./tools/Sound.ts"
 
 // The entry module provides only platform Layers: the router, and the
 // AtomRegistry that holds the saved game state (see games/GameStore.ts).
@@ -17,5 +18,8 @@ const Main = Layer.suspend(() =>
     AtomRegistry.layer
   ])
 )
+
+// Sounds (the timer) need a tap before they may play; see tools/Sound.ts.
+unlockAudio()
 
 Layer.launch(Main).pipe(Effect.runFork)

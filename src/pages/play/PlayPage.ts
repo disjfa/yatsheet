@@ -52,7 +52,7 @@ export const PlayPage = Html.component({
     if (game === null) {
       return Card(h).class("mx-auto grid max-w-md justify-items-center gap-4 py-12 text-center").children(
         h.p.class("text-5xl").children("🎲"),
-        h.h1.class("text-xl font-bold").children("No game in progress"),
+        h.h1.class("text-4xl font-light tracking-tight sm:text-5xl lowercase").children("No game in progress"),
         h.a.class(buttonClass("primary")).attr("href", AppRoute.NewGame.href()).children("+ New game")
       )
     }
@@ -60,7 +60,7 @@ export const PlayPage = Html.component({
     return h.div.class("grid gap-6").children(
       h.div.class("flex flex-wrap items-end justify-between gap-4").children(
         h.div.class("grid gap-2").children(
-          h.h1.class("text-2xl font-black tracking-tight sm:text-3xl").children(game.title),
+          h.h1.class("text-5xl font-light tracking-tight break-words sm:text-7xl").children(game.title),
           Chip(h).class("justify-self-start").children(`${presetOf(game).icon} ${presetOf(game).title}`)
         ),
         model.confirmingFinish
@@ -74,7 +74,7 @@ export const PlayPage = Html.component({
       over &&
         h.div
           .attr("role", "status")
-          .class("flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-red-600/15 px-5 py-4 ring-1 ring-red-500/40")
+          .class("brutal flex flex-wrap items-center justify-between gap-3 bg-pop px-5 py-4 text-zinc-950")
           .children(
             h.p.children(h.strong("Game over! "), "Every scorecard is full."),
             Button(h, "primary").on("click", PlayMessage.ConfirmedFinish()).children("See results →")
@@ -84,14 +84,14 @@ export const PlayPage = Html.component({
         // the store itself.
         game.sheet._tag === "Rounds" ? RoundsSheet(h, { key: "rounds" }) : YahtzeeSheet(h, { key: "yahtzee" }),
         Card(h).class("grid gap-3 p-5 lg:sticky lg:top-24").children(
-          h.h2.class("text-xs font-semibold tracking-widest text-zinc-500 uppercase").children("Leaderboard"),
+          h.h2.class("text-3xl font-light tracking-tight lowercase").children("Leaderboard"),
           h.ol.class("grid gap-1").children(
             standings(game).map((s) =>
               h.li
                 .key(s.player.id)
                 .class(
-                  "flex items-center justify-between gap-3 rounded-lg px-3 py-2",
-                  s.rank === 1 ? "bg-red-600/15" : "bg-black/[.03] dark:bg-white/[.03]"
+                  "flex items-center justify-between gap-3 rounded-[4px] border-2 border-transparent px-3 py-2",
+                  s.rank === 1 ? "border-[var(--ink)] bg-pop text-zinc-950" : "border-black/10 dark:border-white/10"
                 )
                 .children(
                   h.span.class("truncate").children(`${medal(s.rank)} ${s.player.name}`),

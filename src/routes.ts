@@ -2,10 +2,6 @@ import { Effect, Schema } from "effect"
 import { Route } from "effect/ui"
 import { PresetId } from "./domain/Game.ts"
 
-// The playground demos, picked with `?demo=`.
-export const Demo = Schema.Literals(["counter", "todos", "stopwatch", "dice", "likes"])
-export type Demo = typeof Demo.Type
-
 // Pages import this file to print links, and App imports the pages, so the
 // routes live apart from App.ts to avoid an import cycle.
 export const AppRoute = Route.union({
@@ -23,9 +19,10 @@ export const AppRoute = Route.union({
   Play: Route.make("/play"),
   // The results of one game.
   Result: Route.make("/games/:id", { params: { id: Schema.String } }),
-  // `/playground?demo=todos`. Defaults to the counter; an unknown demo is dropped.
-  Playground: Route.make("/playground", {
-    search: { demo: Demo.pipe(Schema.withDecodingDefaultKey(Effect.succeed("counter" as const))) }
-  }),
+  // Handy things for the game table.
+  Tools: Route.make("/tools"),
+  Dice: Route.make("/tools/dice"),
+  List: Route.make("/tools/list"),
+  Timer: Route.make("/tools/timer"),
   NotFound: Route.make("/*")
 })
