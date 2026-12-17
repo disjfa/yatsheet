@@ -1,7 +1,7 @@
 import { Schema } from "effect"
 import { Command, Head, Router, UiSchema } from "effect/ui"
 import { Html, HtmlHead } from "effect/ui/html"
-import { Button, buttonClass } from "./components/Ui.ts"
+import { Button } from "./components/Ui.ts"
 import { presetOf } from "./domain/Game.ts"
 import { Store } from "./games/GameStore.ts"
 import { ResultPage } from "./pages/games/ResultPage.ts"
@@ -50,12 +50,17 @@ export const App = Html.component({
   view: (h, { route }) => {
     const current = h.reads.state.current
     const tabs = [
-      { label: "Games", icon: "🏠", href: AppRoute.Index.href(), active: route._tag === "Index" || route._tag === "Result" },
+      // New game is opened from the game cards on Home, so it counts as Games.
+      {
+        label: "Games",
+        icon: "🏠",
+        href: AppRoute.Index.href(),
+        active: route._tag === "Index" || route._tag === "Result" || route._tag === "NewGame"
+      },
       // Only useful while a game is going.
       ...(current !== null
         ? [{ label: "Game", icon: "▶", href: AppRoute.Play.href(), active: route._tag === "Play" }]
         : []),
-      { label: "New", icon: "＋", href: AppRoute.NewGame.href(), active: route._tag === "NewGame" },
       {
         label: "Tools",
         icon: "🧰",
@@ -76,8 +81,8 @@ export const App = Html.component({
                 h.img.attr("src", `${import.meta.env.BASE_URL}icon.svg`).attr("alt", "").class("size-8"),
                 "Yatsheet"
               ),
-            h.nav.class("mr-auto hidden gap-1 sm:flex").attr("aria-label", "Main").children(
-              tabs.filter((t) => t.label !== "New").map((tab) =>
+            h.nav.class("hidden gap-1 sm:flex").attr("aria-label", "Main").children(
+              tabs.map((tab) =>
                 h.a
                   .key(tab.label)
                   .attr("href", tab.href)
@@ -85,13 +90,7 @@ export const App = Html.component({
                   .class(menuLink)
                   .children(tab.label === "Game" ? "▶ Current game" : tab.label)
               )
-            ),
-            // On phones "New" lives in the tab bar. The wrapper hides it: `hidden`
-            // on the button itself would fight with the button's `inline-flex`.
-            route._tag !== "NewGame" &&
-              h.div.class("ml-auto hidden sm:block").children(
-                h.a.class(buttonClass("primary")).attr("href", AppRoute.NewGame.href()).children("+ New game")
-              )
+            )
           )
         ),
       // Extra bottom padding on phones so the tab bar never covers content.
