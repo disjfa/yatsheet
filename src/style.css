@@ -1,0 +1,26 @@
+@import "tailwindcss";
+
+/* Tailwind scans these files for class names. */
+@source "./";
+
+/* Light by default, dark when the device is set to dark. Tailwind's `dark:`
+   variant follows the same setting (prefers-color-scheme). */
+@layer base {
+  :root {
+    color-scheme: light dark;
+    /* The stopwatch ring's empty track. */
+    --track: var(--color-zinc-200);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --track: var(--color-zinc-800); }
+  }
+  body { @apply bg-zinc-50 text-zinc-900 antialiased dark:bg-zinc-950 dark:text-zinc-100; }
+  ::selection { @apply bg-red-600 text-white; }
+  /* Phones: no grey flash on tap, no double-tap zoom on controls. */
+  html { -webkit-tap-highlight-color: transparent; }
+  button, a, select, input, label { touch-action: manipulation; }
+  /* Number inputs: no spinner arrows, they're too small for thumbs. */
+  input[type="number"] { -moz-appearance: textfield; }
+  input[type="number"]::-webkit-inner-spin-button,
+  input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+}

@@ -1,0 +1,21 @@
+import { Effect, Layer } from "effect"
+import { AtomRegistry } from "effect/reactivity"
+import { Router } from "effect/ui"
+import { BrowserHost, BrowserRouter } from "effect/ui/html"
+import { App } from "./App.ts"
+import { AppRoute } from "./routes.ts"
+
+// The entry module provides only platform Layers: the router, and the
+// AtomRegistry that holds the saved game state (see games/GameStore.ts).
+const Main = Layer.suspend(() =>
+  BrowserHost.mount(App, Router.props(AppRoute), document.getElementById("app")!)
+).pipe(
+  Layer.provide([
+    // The app lives under a subfolder (see `base` in vite.config.ts). Links
+    // printed from the routes get the same prefix.
+    BrowserRouter.layer({ routes: AppRoute, base: import.meta.env.BASE_URL }),
+    AtomRegistry.layer
+  ])
+)
+
+Layer.launch(Main).pipe(Effect.runFork)
