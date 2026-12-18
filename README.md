@@ -8,6 +8,10 @@ Live: https://disjfa.github.io/yatsheet/
 
 Built with [Effect UI](https://ui.effect.website/) and Tailwind CSS.
 
+Emoji by [OpenMoji](https://openmoji.org/), the open-source emoji and icon
+project, under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
+The SVGs used are copied into `src/emoji/`; see `src/components/Emoji.ts`.
+
 ## Develop
 
 ```sh

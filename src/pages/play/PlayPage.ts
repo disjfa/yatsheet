@@ -3,11 +3,13 @@ import { Command, Head, Router, UiSchema } from "effect/ui"
 import { Html } from "effect/ui/html"
 import { keepScreenOn } from "../../components/KeepScreenOn.ts"
 import { Button, buttonClass, Card, Chip, medal } from "../../components/Ui.ts"
-import { isOver, presetOf, standings } from "../../domain/Game.ts"
+import { hasOwnTitle, isOver, presetOf, standings } from "../../domain/Game.ts"
 import { Store } from "../../games/GameStore.ts"
 import { AppRoute } from "../../routes.ts"
 import { RoundsSheet } from "./RoundsSheet.ts"
 import { YahtzeeSheet } from "./YahtzeeSheet.ts"
+import { Emoji } from "../../components/Emoji.ts"
+import { Breadcrumb } from "../../components/Breadcrumb.ts"
 
 const Navigation = Router.navigable(AppRoute)
 
@@ -50,26 +52,22 @@ export const PlayPage = Html.component({
   view: (h, model) => {
     const game = h.reads.state.current
     if (game === null) {
-      return Card(h).class("mx-auto grid max-w-md justify-items-center gap-4 py-12 text-center").children(
-        h.p.class("text-5xl").children("🎲"),
-        h.h1.class("text-4xl font-light tracking-tight sm:text-5xl lowercase").children("No game in progress"),
-        h.a.class(buttonClass("primary")).attr("href", AppRoute.NewGame.href()).children("+ New game")
+      return h.div.class("grid gap-6").children(
+        Breadcrumb(h, "Current game"),
+        Card(h).class("mx-auto grid max-w-md justify-items-center gap-4 py-12 text-center").children(
+          h.p.class("text-5xl").children(Emoji(h, "🎲")),
+          h.h1.class("text-4xl font-light tracking-tight sm:text-5xl lowercase").children("No game in progress"),
+          h.a.class(buttonClass("primary")).attr("href", AppRoute.NewGame.href()).children("+ New game")
+        )
       )
     }
     const over = isOver(game)
     return h.div.class("grid gap-6").children(
-      h.div.class("flex flex-wrap items-end justify-between gap-4").children(
-        h.div.class("grid gap-2").children(
-          h.h1.class("text-5xl font-light tracking-tight break-words sm:text-7xl").children(game.title),
-          Chip(h).class("justify-self-start").children(`${presetOf(game).icon} ${presetOf(game).title}`)
-        ),
-        model.confirmingFinish
-          ? h.div.class("flex flex-wrap items-center gap-2").children(
-            h.span.class("text-sm text-zinc-600 dark:text-zinc-400").children("Finish now and save the result?"),
-            Button(h, "ghost").on("click", PlayMessage.ClickedCancel()).children("Keep playing"),
-            Button(h, "primary").on("click", PlayMessage.ConfirmedFinish()).children("Finish")
-          )
-          : Button(h, over ? "primary" : "secondary").on("click", PlayMessage.ClickedFinish()).children("🏁 Finish game")
+      h.div.class("grid gap-2").children(
+        Breadcrumb(h, game.title),
+        h.h1.class("text-5xl font-light tracking-tight break-words sm:text-7xl").children(game.title),
+        hasOwnTitle(game) &&
+          Chip(h).class("justify-self-start").children(Emoji(h, presetOf(game).icon), presetOf(game).title)
       ),
       over &&
         h.div
@@ -80,9 +78,22 @@ export const PlayPage = Html.component({
             Button(h, "primary").on("click", PlayMessage.ConfirmedFinish()).children("See results →")
           ),
       h.div.class("grid items-start gap-6 lg:grid-cols-[1fr_240px]").children(
-        // The sheet for this kind of game. Each one is a component that reads
-        // the store itself.
-        game.sheet._tag === "Rounds" ? RoundsSheet(h, { key: "rounds" }) : YahtzeeSheet(h, { key: "yahtzee" }),
+        h.div.class("grid gap-6").children(
+          // The sheet for this kind of game. Each one is a component that reads
+          // the store itself.
+          game.sheet._tag === "Rounds" ? RoundsSheet(h, { key: "rounds" }) : YahtzeeSheet(h, { key: "yahtzee" }),
+          // Finishing comes after the scores, out of the way while playing.
+          model.confirmingFinish
+            ? h.div.class("flex flex-wrap items-center gap-2").children(
+              h.span.class("text-sm text-zinc-600 dark:text-zinc-400").children("Finish now and save the result?"),
+              Button(h, "ghost").on("click", PlayMessage.ClickedCancel()).children("Keep playing"),
+              Button(h, "primary").on("click", PlayMessage.ConfirmedFinish()).children("Finish")
+            )
+            : Button(h, over ? "primary" : "secondary")
+              .class("justify-self-start")
+              .on("click", PlayMessage.ClickedFinish())
+              .children(Emoji(h, "🏁"), "Finish game")
+        ),
         Card(h).class("grid gap-3 p-5 lg:sticky lg:top-24").children(
           h.h2.class("text-3xl font-light tracking-tight lowercase").children("Leaderboard"),
           h.ol.class("grid gap-1").children(
@@ -94,7 +105,7 @@ export const PlayPage = Html.component({
                   s.rank === 1 ? "border-[var(--ink)] bg-pop text-zinc-950" : "border-black/10 dark:border-white/10"
                 )
                 .children(
-                  h.span.class("truncate").children(`${medal(s.rank)} ${s.player.name}`),
+                  h.span.class("truncate").children(medal(h, s.rank), " ", s.player.name),
                   h.span.class("font-bold tabular-nums").children(String(s.total))
                 )
             )

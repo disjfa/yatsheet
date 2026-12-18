@@ -4,6 +4,8 @@ import { Html, HtmlHead } from "effect/ui/html"
 import { Button } from "./components/Ui.ts"
 import { presetOf } from "./domain/Game.ts"
 import { Store } from "./games/GameStore.ts"
+import { AboutPage } from "./pages/AboutPage.ts"
+import { HistoryPage } from "./pages/games/HistoryPage.ts"
 import { ResultPage } from "./pages/games/ResultPage.ts"
 import { Home } from "./pages/Home.ts"
 import { NewGame } from "./pages/NewGame.ts"
@@ -13,6 +15,8 @@ import { ListPage } from "./pages/tools/ListPage.ts"
 import { TimerPage } from "./pages/tools/TimerPage.ts"
 import { ToolsPage } from "./pages/tools/ToolsPage.ts"
 import { AppRoute } from "./routes.ts"
+import { Emoji, type EmojiChar } from "./components/Emoji.ts"
+import { Breadcrumb } from "./components/Breadcrumb.ts"
 
 const AppNavigation = Router.navigable(AppRoute)
 
@@ -22,14 +26,16 @@ export const AppMessage = UiSchema.TaggedEnum({
 })
 
 const menuLink = "rounded-lg px-3 py-1.5 text-sm font-medium text-zinc-600 dark:text-zinc-400 transition hover:bg-black/5 dark:hover:bg-white/5 hover:text-zinc-950 dark:hover:text-white " +
-  "aria-[current=page]:bg-black/10 dark:aria-[current=page]:bg-white/10 aria-[current=page]:text-zinc-950 dark:aria-[current=page]:text-white"
+  "aria-[current=page]:bg-black/10 dark:aria-[current=page]:bg-white/10 aria-[current=page]:text-zinc-950 dark:aria-[current=page]:text-white " +
+  // A tab without a link yet (Current game, before a game starts).
+  "aria-disabled:pointer-events-none aria-disabled:opacity-40"
 
 export const App = Html.component({
   name: "App",
   props: Schema.Struct({ route: AppRoute }),
   model: Schema.Struct({ route: AppRoute }),
   message: AppMessage,
-  // The header shows "Current game" only while a game is in progress.
+  // The menu's Current game tab is enabled only while a game is in progress.
   reads: { state: Store }
 }).make({
   init: ($) => ({ route: $.props.route }),
@@ -43,29 +49,47 @@ export const App = Html.component({
   head: ({ model }) => [
     Head.titleTemplate((title) => `${title} · Yatsheet`),
     HtmlHead.lang("en"),
-    // The tools overview is a view function, not a component, so its title
-    // is set here.
-    ...(model.route._tag === "Tools" ? [Head.title("Tools")] : [])
+    // The tools overview and About are view functions, not components, so
+    // their titles are set here.
+    ...(model.route._tag === "Tools" ? [Head.title("Tools")] : []),
+    ...(model.route._tag === "About" ? [Head.title("About")] : [])
   ],
   view: (h, { route }) => {
     const current = h.reads.state.current
     const tabs = [
-      // New game is opened from the game cards on Home, so it counts as Games.
+      // New game and the tools are opened from the cards on Home, so they
+      // count as Games.
       {
         label: "Games",
-        icon: "🏠",
+        icon: "🏠" as EmojiChar,
         href: AppRoute.Index.href(),
-        active: route._tag === "Index" || route._tag === "Result" || route._tag === "NewGame"
+        active: !["Play", "History", "Result", "About", "NotFound"].includes(route._tag),
+        disabled: false
       },
-      // Only useful while a game is going.
-      ...(current !== null
-        ? [{ label: "Game", icon: "▶", href: AppRoute.Play.href(), active: route._tag === "Play" }]
-        : []),
+      // Credits, and where to report a bug.
       {
-        label: "Tools",
-        icon: "🧰",
-        href: AppRoute.Tools.href(),
-        active: route._tag === "Tools" || route._tag === "Dice" || route._tag === "List" || route._tag === "Timer"
+        label: "About",
+        icon: "ℹ️" as EmojiChar,
+        href: AppRoute.About.href(),
+        active: route._tag === "About",
+        disabled: false
+      },
+      // Every finished game; a game's results count as part of it.
+      {
+        label: "Past games",
+        icon: "🏆" as EmojiChar,
+        href: AppRoute.History.href(),
+        active: route._tag === "History" || route._tag === "Result",
+        disabled: false
+      },
+      // Always there, so the menu doesn't move, but disabled until a game starts.
+      // Its icon is the game being played (🗒️ or 🎲), or ▶ before one starts.
+      {
+        label: "Game",
+        icon: current === null ? "▶" : presetOf(current).icon,
+        href: AppRoute.Play.href(),
+        active: route._tag === "Play",
+        disabled: current === null
       }
     ]
     return h.div.class("min-h-dvh").children(
@@ -85,10 +109,11 @@ export const App = Html.component({
               tabs.map((tab) =>
                 h.a
                   .key(tab.label)
-                  .attr("href", tab.href)
+                  .attr("href", tab.disabled ? undefined : tab.href)
                   .attr("aria-current", tab.active ? "page" : undefined)
+                  .attr("aria-disabled", tab.disabled ? "true" : undefined)
                   .class(menuLink)
-                  .children(tab.label === "Game" ? "▶ Current game" : tab.label)
+                  .children(...(tab.label === "Game" ? [Emoji(h, tab.icon), " Current game"] : [tab.label]))
               )
             )
           )
@@ -112,16 +137,21 @@ export const App = Html.component({
             })
           },
           Play: (route) => PlayPage(h, { key: AppRoute.printPath(route) }),
+          History: (route) => HistoryPage(h, { key: AppRoute.printPath(route) }),
           Result: (route) => ResultPage(h, { key: AppRoute.printPath(route), props: { id: route.params.id } }),
           Tools: () => ToolsPage(h),
+          About: () => AboutPage(h),
           Dice: () => DicePage(h, { key: "dice" }),
           List: () => ListPage(h, { key: "list" }),
           Timer: () => TimerPage(h, { key: "timer" }),
           NotFound: () =>
-            h.section.class("grid place-items-center gap-4 py-24 text-center").children(
-              h.p.class("text-9xl font-thin text-red-600").children("404"),
-              h.h1.class("text-4xl font-light tracking-tight sm:text-5xl lowercase").children("Page not found"),
-              Button(h, "secondary").on("click", AppMessage.ClickedHome()).children("Go home")
+            h.div.class("grid gap-6").children(
+              Breadcrumb(h, "Not found"),
+              h.section.class("grid place-items-center gap-4 py-24 text-center").children(
+                h.p.class("text-9xl font-thin text-red-600").children("404"),
+                h.h1.class("text-4xl font-light tracking-tight sm:text-5xl lowercase").children("Page not found"),
+                Button(h, "secondary").on("click", AppMessage.ClickedHome()).children("Go home")
+              )
             )
         })
       ),
@@ -136,11 +166,13 @@ export const App = Html.component({
             tabs.map((tab) =>
               h.a
                 .key(tab.label)
-                .attr("href", tab.href)
+                .attr("href", tab.disabled ? undefined : tab.href)
                 .attr("aria-current", tab.active ? "page" : undefined)
+                .attr("aria-disabled", tab.disabled ? "true" : undefined)
                 .class(
                   "flex flex-1 flex-col items-center gap-0.5 py-2.5 text-[11px] font-medium text-zinc-500 transition",
-                  "aria-[current=page]:text-red-600 dark:aria-[current=page]:text-red-400"
+                  "aria-[current=page]:text-red-600 dark:aria-[current=page]:text-red-400",
+                  "aria-disabled:pointer-events-none aria-disabled:opacity-40"
                 )
                 .children(
                   h.span
@@ -148,7 +180,7 @@ export const App = Html.component({
                       "grid h-7 w-12 place-items-center rounded-[4px] border-2 border-transparent text-lg leading-none",
                       tab.active && "brutal-sm bg-pop"
                     )
-                    .children(tab.icon),
+                    .children(Emoji(h, tab.icon)),
                   tab.label
                 )
             )

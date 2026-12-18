@@ -1,4 +1,5 @@
 import type { Html } from "effect/ui/html"
+import { Emoji } from "./Emoji.ts"
 
 // The app's styled building blocks. These are view functions, not
 // components: no state, they return a builder the caller keeps chaining on,
@@ -42,9 +43,11 @@ export const Alert = <M>(h: Html.H<M>) =>
     .class("brutal-sm bg-hot px-4 py-2.5 text-sm font-bold text-zinc-950")
 
 export const Chip = <M>(h: Html.H<M>) =>
-  h.span.class("inline-flex items-center rounded-[4px] border-2 border-[var(--ink)] bg-pop px-2 py-0.5 text-xs font-bold text-zinc-950")
+  h.span.class("inline-flex items-center gap-1 rounded-[4px] border-2 border-[var(--ink)] bg-pop px-2 py-0.5 text-xs font-bold text-zinc-950")
 
-export const medal = (rank: number) => (rank === 1 ? "🥇" : rank === 2 ? "🥈" : rank === 3 ? "🥉" : `#${rank}`)
+// A medal for the top three, the rank number for the rest.
+export const medal = <M>(h: Html.H<M>, rank: number) =>
+  rank === 1 ? Emoji(h, "🥇", "1st") : rank === 2 ? Emoji(h, "🥈", "2nd") : rank === 3 ? Emoji(h, "🥉", "3rd") : `#${rank}`
 
 export const formatDate = (ms: number) =>
   new Date(ms).toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short", year: "numeric" })

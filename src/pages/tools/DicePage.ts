@@ -2,6 +2,7 @@ import { Effect, Random, Schema } from "effect"
 import { Command, Head, UiSchema } from "effect/ui"
 import { Html } from "effect/ui/html"
 import { Button, Card } from "../../components/Ui.ts"
+import { Breadcrumb } from "../../components/Breadcrumb.ts"
 
 // Roll a d6, d12 or d20.
 //
@@ -53,7 +54,10 @@ export const DicePage = Html.component({
     const rolling = h.isRunning(RollDice)
     const top = model.value === model.sides
     return h.div.class("mx-auto grid max-w-xl gap-8").children(
-      h.h1.class("text-5xl font-light tracking-tight lowercase sm:text-7xl").children("Dice"),
+      h.div.class("grid gap-2").children(
+        Breadcrumb(h, "Dice"),
+        h.h1.class("text-5xl font-light tracking-tight lowercase sm:text-7xl").children("Dice")
+      ),
       Card(h).class("grid justify-items-center gap-8 py-10").children(
         // Which die: d6, d12 or d20.
         h.div.class("flex gap-3").attr("role", "radiogroup").attr("aria-label", "Die").children(

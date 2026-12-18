@@ -4,6 +4,7 @@ import { Html } from "effect/ui/html"
 import { Button, Card } from "../../components/Ui.ts"
 import { keepScreenOn } from "../../components/KeepScreenOn.ts"
 import { airhorn, Click, StopSound } from "../../tools/Sound.ts"
+import { Breadcrumb } from "../../components/Breadcrumb.ts"
 
 // A stopwatch, or a countdown for turns.
 //
@@ -112,7 +113,10 @@ export const TimerPage = Html.component({
     const display = isTimer ? clock(Math.ceil(remaining)) : elapsed < 60 ? elapsed.toFixed(1) : clock(elapsed)
 
     return h.div.class("mx-auto grid max-w-xl gap-8").children(
-      h.h1.class("text-5xl font-light tracking-tight lowercase sm:text-7xl").children("Timer"),
+      h.div.class("grid gap-2").children(
+        Breadcrumb(h, "Timer"),
+        h.h1.class("text-5xl font-light tracking-tight lowercase sm:text-7xl").children("Timer")
+      ),
       Card(h).class("grid justify-items-center gap-6 py-8").children(
         // Countdown or stopwatch.
         h.div.class("flex gap-3").attr("role", "radiogroup").attr("aria-label", "Mode").children(

@@ -1,26 +1,29 @@
 import { Schema } from "effect"
 import { Head, UiSchema } from "effect/ui"
 import { Html } from "effect/ui/html"
-import { Button, buttonClass, Card, Chip, formatDate, medal } from "../components/Ui.ts"
-import { presetOf, presets, standings } from "../domain/Game.ts"
+import { Button, buttonClass, Card, Chip, medal } from "../components/Ui.ts"
+import { hasOwnTitle, presetOf, presets, standings } from "../domain/Game.ts"
 import { Store } from "../games/GameStore.ts"
 import { StarId, Starred, toggle } from "../games/Starred.ts"
 import { AppRoute } from "../routes.ts"
 import { tools } from "./tools/ToolsPage.ts"
+import { Emoji } from "../components/Emoji.ts"
+import { PastGameCard, pastGamesGrid } from "./games/PastGameCard.ts"
+
+// How many past games Home shows; Past games has the rest.
+const RECENT = 4
 
 const HomeMessage = UiSchema.TaggedEnum({
   // Destructive buttons ask first: the first click arms, the second confirms.
   ClickedDiscard: {},
   ConfirmedDiscard: {},
-  ClickedClearHistory: {},
-  ConfirmedClearHistory: {},
   ClickedCancel: {},
   ToggledStar: { id: StarId }
 })
 
 export const Home = Html.component({
   name: "Home",
-  model: Schema.Struct({ confirming: Schema.NullOr(Schema.Literals(["discard", "clear"])) }),
+  model: Schema.Struct({ confirming: Schema.NullOr(Schema.Literals(["discard"])) }),
   message: HomeMessage,
   // Read the saved state and the starred game types. No copy goes into the Model.
   reads: { state: Store, starred: Starred }
@@ -29,8 +32,6 @@ export const Home = Html.component({
   update: {
     ClickedDiscard: ($) => $.evolve({ confirming: "discard" }),
     ConfirmedDiscard: ($) => $.evolve({ confirming: null }).run(Store.set({ _tag: "DiscardGame" })),
-    ClickedClearHistory: ($) => $.evolve({ confirming: "clear" }),
-    ConfirmedClearHistory: ($) => $.evolve({ confirming: null }).run(Store.set({ _tag: "ClearHistory" })),
     ClickedCancel: ($) => $.evolve({ confirming: null }),
     ToggledStar: ($, { id }) => $.run(Starred.set(toggle($.reads.starred, id)))
   },
@@ -56,7 +57,7 @@ export const Home = Html.component({
           )
           .attr("href", item.href)
           .children(
-            h.span.class("text-2xl").children(item.icon),
+            h.span.class("text-2xl").children(Emoji(h, item.icon)),
             h.span.class("text-sm leading-tight font-semibold sm:text-base").children(item.title),
             h.span.class("text-sm opacity-70").children(item.description)
           ),
@@ -94,7 +95,8 @@ export const Home = Html.component({
             h.div.class("grid gap-2").children(
               h.p.class("text-xl font-light text-red-600 dark:text-red-400 lowercase").children("in progress"),
               h.h2.class("text-3xl font-light tracking-tight").children(current.title),
-              Chip(h).class("justify-self-start").children(`${presetOf(current).icon} ${presetOf(current).title}`)
+              hasOwnTitle(current) &&
+                Chip(h).class("justify-self-start").children(Emoji(h, presetOf(current).icon), presetOf(current).title)
             ),
             h.div.class("flex gap-2").children(
               model.confirming === "discard"
@@ -112,7 +114,7 @@ export const Home = Html.component({
                 .key(s.player.id)
                 .class("flex items-center justify-between gap-3 rounded-[4px] border-2 border-[var(--ink)] px-4 py-3")
                 .children(
-                  h.span.class("truncate").children(`${medal(s.rank)} ${s.player.name}`),
+                  h.span.class("truncate").children(medal(h, s.rank), " ", s.player.name),
                   h.span.class("font-bold tabular-nums").children(String(s.total))
                 )
             )
@@ -136,57 +138,18 @@ export const Home = Html.component({
         )
       ),
 
-      // ---- Past games -----------------------------------------------------
+      // ---- Past games: the latest four; the rest on their own page -----------
       h.section.class("grid gap-4").children(
         h.div.class("flex items-center justify-between gap-3").children(
           h.h2.class("text-4xl font-light tracking-tight sm:text-5xl lowercase").children("Past games"),
           history.length > 0 &&
-            (model.confirming === "clear"
-              ? h.div.class("flex gap-2").children(
-                Button(h, "ghost").on("click", HomeMessage.ClickedCancel()).children("Cancel"),
-                Button(h, "secondary").class("text-red-700 dark:text-red-300").on("click", HomeMessage.ConfirmedClearHistory()).children(
-                  "Delete all"
-                )
-              )
-              : Button(h, "ghost").on("click", HomeMessage.ClickedClearHistory()).children("Clear history"))
+            h.a.class(buttonClass("ghost")).attr("href", AppRoute.History.href()).children(
+              history.length > RECENT ? `All ${history.length} →` : "All →"
+            )
         ),
         history.length === 0
           ? h.p.class("text-zinc-500").children("Finished games show up here.")
-          : h.ul.class("grid gap-3 sm:grid-cols-2 lg:grid-cols-3").children(
-            history.map((game) => {
-              const winners = standings(game).filter((s) => s.rank === 1)
-              return h.li.key(game.id).class("group relative").children(
-                h.a
-                  .class(
-                    "brutal grid h-full gap-3 bg-white p-5 hover:bg-pop hover:text-zinc-950 dark:bg-zinc-900"
-                  )
-                  .attr("href", AppRoute.Result.href({ params: { id: game.id } }))
-                  .children(
-                    h.div.class("flex items-start justify-between gap-2").children(
-                      h.h3.class("text-2xl font-light").children(game.title),
-                      h.span.class("shrink-0 text-xs text-zinc-500").children(
-                        game.finishedAt === null ? "" : formatDate(game.finishedAt)
-                      )
-                    ),
-                    h.p.class("text-sm").children(
-                      "🏆 ",
-                      h.strong.class("text-zinc-950 dark:text-white").children(winners.map((w) => w.player.name).join(" & ")),
-                      h.span.class("text-zinc-600 dark:text-zinc-400").children(` · ${winners[0]?.total ?? 0} pts`)
-                    ),
-                    h.p.class("text-xs text-zinc-500").children(game.players.map((p) => p.name).join(", "))
-                  ),
-                // Opens New game filled in with this game, to add or remove players.
-                // Always shown on phones (no hover there), on hover on desktop.
-                h.a
-                  .class(
-                    buttonClass("ghost"),
-                    "absolute right-2 bottom-2 px-3 text-xs sm:opacity-0 sm:group-hover:opacity-100 sm:focus-visible:opacity-100"
-                  )
-                  .attr("href", AppRoute.NewGame.href({ search: { preset: presetOf(game).id, from: game.id } }))
-                  .children("↻ Rematch")
-              )
-            })
-          )
+          : h.ul.class(pastGamesGrid).children(history.slice(0, RECENT).map((game) => PastGameCard(h, game)))
       )
     )
   }

@@ -101,7 +101,7 @@ export const RoundsSheet = Html.component({
                 const s = ranks.get(p.id)
                 return h.td.key(p.id).class("px-0.5 py-2 text-center").children(
                   h.div.class("text-xl font-black tabular-nums sm:text-2xl").children(String(s?.total ?? 0)),
-                  h.div.class("text-sm leading-none").children(s === undefined ? "" : medal(s.rank))
+                  h.div.class("text-sm leading-none").children(s === undefined ? "" : medal(h, s.rank))
                 )
               })
             )

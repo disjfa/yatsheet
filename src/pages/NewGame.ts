@@ -1,17 +1,21 @@
 import { Schema } from "effect"
 import { Command, Head, Router, UiSchema } from "effect/ui"
-import { Html } from "effect/ui/html"
+import { Html, HtmlCommand } from "effect/ui/html"
 import { Alert, Button, TextInput } from "../components/Ui.ts"
-import { PresetId, presetById, presets } from "../domain/Game.ts"
+import { PresetId, presetById } from "../domain/Game.ts"
 import { Store } from "../games/GameStore.ts"
 import { AppRoute } from "../routes.ts"
+import { Emoji } from "../components/Emoji.ts"
+import { Breadcrumb } from "../components/Breadcrumb.ts"
 
 const Navigation = Router.navigable(AppRoute)
 
 const MAX_PLAYERS = 12
 
+// The player name field, so focus can go back to it after adding a player.
+const PlayerName = Html.ref("PlayerName", "input")
+
 const NewGameMessage = UiSchema.TaggedEnum({
-  PickedPreset: { preset: PresetId },
   UpdatedTitle: { title: Schema.String },
   UpdatedDraft: { name: Schema.String },
   SubmittedPlayer: {},
@@ -45,14 +49,16 @@ export const NewGame = Html.component({
 }).make({
   init: ($) => ({ preset: $.props.preset, title: $.props.title, names: $.props.playerNames, draft: "", error: null }),
   update: {
-    PickedPreset: ($, { preset }) => $.evolve({ preset, error: null }),
     UpdatedTitle: ($, { title }) => $.evolve({ title }),
     UpdatedDraft: ($, { name }) => $.evolve({ draft: name, error: null }),
     SubmittedPlayer: ($) => {
       const name = $.model.draft.trim()
       if (name === "") return $.model
       if ($.model.names.length >= MAX_PLAYERS) return $.evolve({ error: `${MAX_PLAYERS} players is the max.` })
+      // Back to the name field, ready for the next player (tapping Add moves
+      // focus to the button).
       return $.evolve({ names: (names) => [...names, name], draft: "", error: null })
+        .run(HtmlCommand.focus(PlayerName, () => null).pipe(Command.asNoop))
     },
     RemovedPlayer: ($, { index }) => $.evolve({ names: (names) => names.filter((_, i) => i !== index) }),
     MovedPlayerUp: ($, { index }) =>
@@ -81,53 +87,37 @@ export const NewGame = Html.component({
     const lastGame = h.reads.state.current ?? h.reads.state.history[0]
 
     return h.div.class("mx-auto grid max-w-3xl gap-8").children(
-      h.div.class("grid gap-1").children(
-        h.h1.class("text-5xl font-light tracking-tight break-words sm:text-7xl lowercase").children(h.props.rematch ? "Rematch" : "New game"),
-        h.props.rematch &&
-          h.p.class("text-zinc-600 dark:text-zinc-400").children("Same game and players. Add or remove players before you start.")
-      ),
-
-      // ---- 1. What are we playing? ---------------------------------------
-      h.section.class("grid gap-3").children(
-        h.h2.class(sectionTitle).children("1 · Game"),
-        h.div.class("grid gap-2 sm:grid-cols-2 sm:gap-3").attr("role", "radiogroup").children(
-          presets.map((p) =>
-            h.button
-              .key(p.id)
-              .attr("type", "button")
-              .attr("role", "radio")
-              .attr("aria-checked", p.id === model.preset ? "true" : "false")
-              .class(
-                "brutal grid cursor-pointer content-start gap-1 p-3 text-left sm:p-4",
-                p.id === model.preset ? "bg-pop text-zinc-950" : "bg-white dark:bg-zinc-900"
-              )
-              .on("click", NewGameMessage.PickedPreset({ preset: p.id }))
-              .children(
-                h.span.class("text-2xl").children(p.icon),
-                h.span.class("text-sm leading-tight font-semibold sm:text-base").children(p.title),
-                h.span.class("text-sm opacity-70").children(p.description)
-              )
-          )
+      h.div.class("grid gap-2").children(
+        // The game was picked on Home; the way back is up here.
+        Breadcrumb(h, h.props.rematch ? "Rematch" : "New game"),
+        h.h1.class("flex items-center gap-3 text-5xl font-light tracking-tight break-words sm:text-7xl lowercase").children(
+          Emoji(h, preset.icon),
+          preset.title
         ),
-        h.label.class("grid gap-1.5").children(
-          h.span.class("text-sm text-zinc-600 dark:text-zinc-400").children("Name (optional)"),
-          TextInput(h)
-            .attr("placeholder", preset.title)
-            .value(model.title)
-            .on("input", ({ value }) => NewGameMessage.UpdatedTitle({ title: value }))
+        h.p.class("text-zinc-600 dark:text-zinc-400").children(
+          h.props.rematch ? "Same game and players. Add or remove players before you start." : preset.description
         )
       ),
 
-      // ---- 2. Who's playing? ---------------------------------------------
+      h.label.class("grid gap-1.5").children(
+        h.span.class("text-sm text-zinc-600 dark:text-zinc-400").children("Name (optional)"),
+        TextInput(h)
+          .attr("placeholder", preset.title)
+          .value(model.title)
+          .on("input", ({ value }) => NewGameMessage.UpdatedTitle({ title: value }))
+      ),
+
+      // ---- Who's playing? -------------------------------------------------
       h.section.class("grid gap-3").children(
         h.div.class("flex items-center justify-between").children(
-          h.h2.class(sectionTitle).children(`2 · Players (${model.names.length})`),
+          h.h2.class(sectionTitle).children(`Players (${model.names.length})`),
           lastGame !== undefined &&
             model.names.length === 0 &&
             Button(h, "ghost").on("click", NewGameMessage.UsedLastPlayers()).children("↻ Same as last game")
         ),
         h.form.class("flex gap-2").on("submit", NewGameMessage.SubmittedPlayer()).children(
           TextInput(h)
+            .ref(PlayerName)
             .attr("placeholder", "Player name, then Enter")
             .attr("aria-label", "Player name")
             .value(model.draft)
@@ -160,7 +150,7 @@ export const NewGame = Html.component({
           )
       ),
 
-      // ---- 3. Go -----------------------------------------------------------
+      // ---- Go -------------------------------------------------------------
       // On phones this bar sticks above the tab bar, so Start is always in reach.
       h.section.class(
         "sticky bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-10 -mx-4 grid gap-3 border-t border-black/10 dark:border-white/10 bg-zinc-50/95 dark:bg-zinc-950/95 px-4 py-3 backdrop-blur",

@@ -1,5 +1,6 @@
 import { Schema } from "effect"
 import * as Yahtzee from "./Yahtzee.ts"
+import type { EmojiChar } from "../components/Emoji.ts"
 
 // ---- Schemas: the shape of everything we save ------------------------------
 
@@ -49,7 +50,7 @@ export type PresetId = typeof PresetId.Type
 
 export type Preset = {
   readonly id: PresetId
-  readonly icon: string
+  readonly icon: EmojiChar
   readonly title: string
   readonly description: string
   readonly kind: "Rounds" | "Yahtzee"
@@ -58,7 +59,7 @@ export type Preset = {
 export const presets: ReadonlyArray<Preset> = [
   {
     id: "rounds",
-    icon: "🃏",
+    icon: "🗒️",
     title: "Simple rounds",
     description: "Any game. Enter points each round, the totals add up.",
     kind: "Rounds"
@@ -75,6 +76,10 @@ export const presets: ReadonlyArray<Preset> = [
 export const presetById = (id: PresetId): Preset => presets.find((p) => p.id === id) ?? presets[0]!
 
 export const presetOf = (game: Game): Preset => presetById(game.sheet._tag === "Yahtzee" ? "yahtzee" : "rounds")
+
+// Whether the players named the game. A game started without a name is
+// called after its type, so a badge with the type would only repeat it.
+export const hasOwnTitle = (game: Game): boolean => game.title !== presetOf(game).title
 
 // ---- Scoring: pure functions over a game -------------------------------------
 // The app only adds up. Who wins, and when the game ends, is up to the players.

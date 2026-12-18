@@ -17,6 +17,8 @@ export const AppRoute = Route.union({
   }),
   // The score sheet of the game in progress.
   Play: Route.make("/play"),
+  // Every finished game (Home shows only the latest few).
+  History: Route.make("/games"),
   // The results of one game.
   Result: Route.make("/games/:id", { params: { id: Schema.String } }),
   // Handy things for the game table.
@@ -24,5 +26,7 @@ export const AppRoute = Route.union({
   Dice: Route.make("/tools/dice"),
   List: Route.make("/tools/list"),
   Timer: Route.make("/tools/timer"),
+  // Credits, and where to report a bug.
+  About: Route.make("/about"),
   NotFound: Route.make("/*")
 })

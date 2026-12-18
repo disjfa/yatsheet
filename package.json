@@ -11,7 +11,8 @@
     "deploy": "vp run build && gh-pages -d dist --nojekyll"
   },
   "dependencies": {
-    "effect": "^4.2.1"
+    "effect": "^4.2.1",
+    "openmoji": "^17.0.0"
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.3.5",

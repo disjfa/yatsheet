@@ -2,10 +2,12 @@ import { Schema } from "effect"
 import { Command, Head, Router, UiSchema } from "effect/ui"
 import { Html } from "effect/ui/html"
 import { Button, buttonClass, Card, Chip, formatDate, medal } from "../../components/Ui.ts"
-import { type Game, presetOf, standings } from "../../domain/Game.ts"
+import { hasOwnTitle, type Game, presetOf, standings } from "../../domain/Game.ts"
 import * as Yahtzee from "../../domain/Yahtzee.ts"
 import { Store } from "../../games/GameStore.ts"
 import { AppRoute } from "../../routes.ts"
+import { Emoji } from "../../components/Emoji.ts"
+import { Breadcrumb } from "../../components/Breadcrumb.ts"
 
 const Navigation = Router.navigable(AppRoute)
 
@@ -38,10 +40,13 @@ export const ResultPage = Html.component({
   view: (h, model) => {
     const game = findGame(h.reads.state, h.props.id)
     if (game === undefined) {
-      return Card(h).class("mx-auto grid max-w-md justify-items-center gap-4 py-12 text-center").children(
-        h.p.class("text-5xl").children("🤷"),
-        h.h1.class("text-4xl font-light tracking-tight sm:text-5xl lowercase").children("This game isn't saved here"),
-        h.a.class(buttonClass("secondary")).attr("href", AppRoute.Index.href()).children("Back to games")
+      return h.div.class("grid gap-6").children(
+        Breadcrumb(h, "Game not found", [{ label: "Past games", href: AppRoute.History.href() }]),
+        Card(h).class("mx-auto grid max-w-md justify-items-center gap-4 py-12 text-center").children(
+          h.p.class("text-5xl").children(Emoji(h, "🤷")),
+          h.h1.class("text-4xl font-light tracking-tight sm:text-5xl lowercase").children("This game isn't saved here"),
+          h.a.class(buttonClass("secondary")).attr("href", AppRoute.Index.href()).children("Back to games")
+        )
       )
     }
     const ranked = standings(game)
@@ -54,12 +59,14 @@ export const ResultPage = Html.component({
       // ---- Header ----------------------------------------------------------
       h.div.class("flex flex-wrap items-end justify-between gap-4").children(
         h.div.class("grid gap-2").children(
+          Breadcrumb(h, game.title, [{ label: "Past games", href: AppRoute.History.href() }]),
           h.p.class("text-sm text-zinc-500").children(
             game.finishedAt === null ? "" : formatDate(game.finishedAt),
             minutes !== null && ` · ${minutes} min`
           ),
           h.h1.class("text-5xl font-light tracking-tight break-words sm:text-7xl").children(game.title),
-          Chip(h).class("justify-self-start").children(`${presetOf(game).icon} ${presetOf(game).title}`)
+          hasOwnTitle(game) &&
+            Chip(h).class("justify-self-start").children(Emoji(h, presetOf(game).icon), presetOf(game).title)
         ),
         h.div.class("flex flex-wrap gap-2").children(
           model.confirmingDelete
@@ -79,7 +86,7 @@ export const ResultPage = Html.component({
       // ---- Winner and podium ---------------------------------------------
       Card(h).class("grid justify-items-center gap-6 px-4 py-8 text-center sm:py-10").children(
         h.div.class("grid gap-1").children(
-          h.p.class("text-5xl").children("🏆"),
+          h.p.class("text-5xl").children(Emoji(h, "🏆")),
           h.p.class("text-6xl font-light tracking-tight break-words").children(winners.map((w) => w.player.name).join(" & ")),
           h.p.class("text-zinc-600 dark:text-zinc-400").children(
             winners.length > 1 ? `Shared win with ${winners[0]!.total} points` : `wins with ${winners[0]?.total ?? 0} points`
@@ -96,7 +103,7 @@ export const ResultPage = Html.component({
                     podiumHeight[s.rank - 1] ?? "h-16",
                     s.rank === 1 ? "bg-hot text-zinc-950" : s.rank === 2 ? "bg-pop text-zinc-950" : "bg-white text-zinc-950"
                   )
-                  .children(h.span(medal(s.rank)), h.span.class("text-lg").children(String(s.total)))
+                  .children(h.span(medal(h, s.rank)), h.span.class("text-lg").children(String(s.total)))
               )
             )
           )
@@ -109,7 +116,7 @@ export const ResultPage = Html.component({
           h.ol.class("grid gap-1").children(
             ranked.map((s) =>
               h.li.key(s.player.id).class("flex items-center justify-between gap-3 rounded-[4px] border-2 border-[var(--ink)] px-3 py-2").children(
-                h.span.class("truncate").children(`${medal(s.rank)} ${s.player.name}`),
+                h.span.class("truncate").children(medal(h, s.rank), " ", s.player.name),
                 h.span.class("font-bold tabular-nums").children(String(s.total))
               )
             )
