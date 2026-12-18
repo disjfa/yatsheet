@@ -23,3 +23,16 @@ const Main = Layer.suspend(() =>
 unlockAudio()
 
 Layer.launch(Main).pipe(Effect.runFork)
+
+// Offline support, for the built app only (the dev server changes too often
+// to cache). The worker is written by the build; see src/sw.js.
+if (import.meta.env.PROD && "serviceWorker" in navigator) {
+  navigator.serviceWorker.register(`${import.meta.env.BASE_URL}sw.js`).then((registration) => {
+    // An installed app on a phone is often resumed, not reloaded. Look for a
+    // new version each time it comes back to the front, so the next reload
+    // or launch has it.
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible") registration.update().catch(() => {})
+    })
+  }, () => {})
+}
