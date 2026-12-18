@@ -1,4 +1,4 @@
-import { Schema } from "effect"
+import { Effect, Option, Schema } from "effect"
 import * as Yahtzee from "./Yahtzee.ts"
 import type { EmojiChar } from "../components/Emoji.ts"
 
@@ -11,11 +11,22 @@ export type Player = typeof Player.Type
 export const Round = Schema.Record(Schema.String, Schema.Number)
 export type Round = typeof Round.Type
 
+// The version of each game type's rules and sheet. Bump one when its
+// scoring or sheet changes in a way old games can't follow: saved games of
+// that type are then dropped on the next load, and all other games are kept.
+// A new game type gets its own sheet below, a version here, and a preset.
+export const sheetVersions = { Rounds: 1, Yahtzee: 1 } as const
+
+// Games saved before versions existed count as version 1.
+const version = Schema.Number.pipe(Schema.withDecodingDefaultKey(Effect.succeed(1)))
+
 // The two kinds of score sheet. A `_tag` tells them apart.
 export const RoundsSheet = Schema.TaggedStruct("Rounds", {
+  version,
   rounds: Schema.Array(Round)
 })
 export const YahtzeeSheet = Schema.TaggedStruct("Yahtzee", {
+  version,
   // player id → (category id → score)
   columns: Schema.Record(Schema.String, Schema.Record(Schema.String, Schema.Number)),
   // player id → number of extra Yahtzees (100 points each)
@@ -42,6 +53,26 @@ export const SavedState = Schema.Struct({
 export type SavedState = typeof SavedState.Type
 
 export const emptyState: SavedState = { current: null, history: [] }
+
+// Reads saved data one game at a time. A game that doesn't fit the Schema
+// (an old format, a type this version doesn't know, a bad edit) or that was
+// saved under older rules (see `sheetVersions`) is dropped, and the others
+// are kept; anything else unreadable gives an empty state. Losing a game is
+// fine, as long as the app keeps working at game night.
+const decodeGame = (raw: unknown): Option.Option<Game> =>
+  Option.filter(
+    Schema.decodeUnknownOption(Game)(raw),
+    (game) => game.sheet.version === sheetVersions[game.sheet._tag]
+  )
+
+export const readSavedState = (raw: unknown): SavedState => {
+  const saved: { readonly current?: unknown; readonly history?: unknown } =
+    typeof raw === "object" && raw !== null ? raw : {}
+  return {
+    current: Option.getOrNull(decodeGame(saved.current)),
+    history: Array.isArray(saved.history) ? saved.history.flatMap((game) => Option.toArray(decodeGame(game))) : []
+  }
+}
 
 // ---- Game types: what "New game" offers -------------------------------------
 

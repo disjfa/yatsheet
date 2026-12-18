@@ -1,7 +1,8 @@
+import { Schema } from "effect"
 import { Atom } from "effect/reactivity"
 import { UiAtom } from "effect/ui"
 import { storage } from "../storage.ts"
-import { emptyState, type Game, type PresetId, presetById, type Round, SavedState, type Sheet } from "../domain/Game.ts"
+import { emptyState, type Game, type PresetId, presetById, readSavedState, type Round, SavedState, type Sheet, sheetVersions } from "../domain/Game.ts"
 
 // ---- Actions: every change to the saved state, as data ----------------------
 //
@@ -42,8 +43,11 @@ const withOpenRow = (rounds: ReadonlyArray<Round>, players: ReadonlyArray<{ read
   return last === undefined || players.every((p) => last[p.id] !== undefined) ? [...rounds, {}] : rounds
 }
 
+// A new sheet is stamped with its type's current version (see `sheetVersions`).
 const freshSheet = (kind: "Rounds" | "Yahtzee"): Sheet =>
-  kind === "Yahtzee" ? { _tag: "Yahtzee", columns: {}, extraYahtzees: {} } : { _tag: "Rounds", rounds: [{}] }
+  kind === "Yahtzee"
+    ? { _tag: "Yahtzee", version: sheetVersions.Yahtzee, columns: {}, extraYahtzees: {} }
+    : { _tag: "Rounds", version: sheetVersions.Rounds, rounds: [{}] }
 
 // Applies `f` to the current game, if there is one.
 const withCurrent = (state: SavedState, f: (game: Game) => Game): SavedState =>
@@ -115,21 +119,25 @@ export const reduce = (state: SavedState, action: GameAction, env: Env): SavedSt
 
 // ---- The atom: saved state that lives in localStorage ----------------------
 
-// Reads and writes the state under one key, encoded with the `SavedState`
-// Schema. Bump the version in the key if the Schema changes incompatibly.
+// The raw JSON under one key. It's checked game by game in `readSavedState`
+// rather than as a whole, so one unreadable game can't wipe the rest.
 const savedAtom = Atom.kvs({
   runtime: storage,
   key: "yatsheet/state/v1",
-  schema: SavedState,
-  defaultValue: () => emptyState
+  schema: Schema.Json,
+  defaultValue: (): Schema.Json => emptyState
 }).pipe(Atom.keepAlive)
 
 // The state as components see it. Writing an action applies it to the latest
-// saved state. The clock and random ids are read here, outside the reducer.
+// saved state and saves the result, which leaves out any game that couldn't
+// be read. The clock and random ids are read here, outside the reducer.
 const stateAtom = Atom.writable(
-  (get) => get(savedAtom),
+  (get) => readSavedState(get(savedAtom)),
   (ctx, action: GameAction) =>
-    ctx.set(savedAtom, reduce(ctx.get(savedAtom), action, { now: Date.now(), newId: () => crypto.randomUUID() }))
+    ctx.set(
+      savedAtom,
+      reduce(readSavedState(ctx.get(savedAtom)), action, { now: Date.now(), newId: () => crypto.randomUUID() })
+    )
 ).pipe(Atom.keepAlive)
 
 // Shared with components: they list `Store` in `reads` to see the state,
