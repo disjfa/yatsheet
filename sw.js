@@ -2,9 +2,9 @@
 // The build (see vite.config.ts) fills in the version and file list, and
 // writes this file to dist/sw.js. It is not bundled or type-checked.
 
-const CACHE = "yatsheet-95224d18c7a4"
+const CACHE = "yatsheet-5c3a12b8a362"
 // Paths relative to the worker, so they work under the /yatsheet/ base.
-const FILES = ["./","assets/index-Dhcn-7IS.js","assets/1F5D2-BIkIGmOo.svg","assets/index-CeNMzAH6.css","airhorn.mp3","apple-touch-icon.png","favicon.ico","icon-192.png","icon-512.png","icon-maskable-192.png","icon-maskable-512.png","icon.svg","manifest.webmanifest"]
+const FILES = ["./","assets/index-6Ot6mVV_.js","assets/1F5D2-BIkIGmOo.svg","assets/index-DPnoTDXs.css","airhorn.mp3","apple-touch-icon.png","favicon.ico","icon-192.png","icon-512.png","icon-maskable-192.png","icon-maskable-512.png","icon.svg","manifest.webmanifest"]
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
