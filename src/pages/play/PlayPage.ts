@@ -6,10 +6,13 @@ import { Button, buttonClass, Card, Chip, medal } from "../../components/Ui.ts"
 import { hasOwnTitle, isOver, presetOf, standings } from "../../domain/Game.ts"
 import { Store } from "../../games/GameStore.ts"
 import { AppRoute } from "../../routes.ts"
+import { CribbageSheet } from "./CribbageSheet.ts"
+import { OhHellSheet } from "./OhHellSheet.ts"
 import { RoundsSheet } from "./RoundsSheet.ts"
 import { YahtzeeSheet } from "./YahtzeeSheet.ts"
 import { Emoji } from "../../components/Emoji.ts"
 import { Breadcrumb } from "../../components/Breadcrumb.ts"
+import { RulesLink } from "../../components/RulesLink.ts"
 
 const Navigation = Router.navigable(AppRoute)
 
@@ -64,7 +67,11 @@ export const PlayPage = Html.component({
     const over = isOver(game)
     return h.div.class("grid gap-6").children(
       h.div.class("grid gap-2").children(
-        Breadcrumb(h, game.title),
+        // Rules top right: check a rule mid-game, and Back returns here.
+        h.div.class("flex items-center justify-between gap-3").children(
+          Breadcrumb(h, game.title),
+          RulesLink(h, presetOf(game).id)
+        ),
         h.h1.class("text-5xl font-light tracking-tight break-words sm:text-7xl").children(game.title),
         hasOwnTitle(game) &&
           Chip(h).class("justify-self-start").children(Emoji(h, presetOf(game).icon), presetOf(game).title)
@@ -74,14 +81,20 @@ export const PlayPage = Html.component({
           .attr("role", "status")
           .class("brutal flex flex-wrap items-center justify-between gap-3 bg-pop px-5 py-4 text-zinc-950")
           .children(
-            h.p.children(h.strong("Game over! "), "Every scorecard is full."),
+            h.p.children(h.strong("Game over! "), game.sheet._tag === "OhHell" ? "All rounds are played." : game.sheet._tag === "Cribbage" ? "Someone reached 121." : "Every scorecard is full."),
             Button(h, "primary").on("click", PlayMessage.ConfirmedFinish()).children("See results →")
           ),
       h.div.class("grid items-start gap-6 lg:grid-cols-[1fr_240px]").children(
         h.div.class("grid gap-6").children(
           // The sheet for this kind of game. Each one is a component that reads
           // the store itself.
-          game.sheet._tag === "Rounds" ? RoundsSheet(h, { key: "rounds" }) : YahtzeeSheet(h, { key: "yahtzee" }),
+          game.sheet._tag === "Rounds"
+          ? RoundsSheet(h, { key: "rounds" })
+          : game.sheet._tag === "Yahtzee"
+          ? YahtzeeSheet(h, { key: "yahtzee" })
+          : game.sheet._tag === "OhHell"
+          ? OhHellSheet(h, { key: "ohhell" })
+          : CribbageSheet(h, { key: "cribbage" }),
           // Finishing comes after the scores, out of the way while playing.
           model.confirmingFinish
             ? h.div.class("flex flex-wrap items-center gap-2").children(

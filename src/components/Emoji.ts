@@ -4,6 +4,7 @@ import chequeredFlag from "../emoji/1F3C1.svg"
 import trophy from "../emoji/1F3C6.svg"
 import house from "../emoji/1F3E0.svg"
 import memo from "../emoji/1F4DD.svg"
+import pageWithCurl from "../emoji/1F4C3.svg"
 import spiralNotepad from "../emoji/1F5D2.svg"
 import shrug from "../emoji/1F937.svg"
 import gold from "../emoji/1F947.svg"
@@ -11,6 +12,8 @@ import silver from "../emoji/1F948.svg"
 import bronze from "../emoji/1F949.svg"
 import info from "../emoji/2139.svg"
 import stopwatch from "../emoji/23F1.svg"
+import spade from "../emoji/2660.svg"
+import club from "../emoji/2663.svg"
 import play from "../emoji/25B6.svg"
 
 // Emoji drawn with OpenMoji (https://openmoji.org, CC BY-SA 4.0), so they
@@ -23,6 +26,7 @@ const urls = {
   "🏆": trophy,
   "🏠": house,
   "📝": memo,
+  "📃": pageWithCurl,
   "🗒️": spiralNotepad,
   "🤷": shrug,
   "🥇": gold,
@@ -30,7 +34,9 @@ const urls = {
   "🥉": bronze,
   "ℹ️": info,
   "⏱️": stopwatch,
-  "▶": play
+  "▶": play,
+  "♠️": spade,
+  "♣️": club
 } as const
 
 export type EmojiChar = keyof typeof urls

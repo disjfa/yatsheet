@@ -1,4 +1,6 @@
 import { Effect, Option, Schema } from "effect"
+import * as Cribbage from "./Cribbage.ts"
+import * as OhHell from "./OhHell.ts"
 import * as Yahtzee from "./Yahtzee.ts"
 import type { EmojiChar } from "../components/Emoji.ts"
 
@@ -15,12 +17,13 @@ export type Round = typeof Round.Type
 // scoring or sheet changes in a way old games can't follow: saved games of
 // that type are then dropped on the next load, and all other games are kept.
 // A new game type gets its own sheet below, a version here, and a preset.
-export const sheetVersions = { Rounds: 1, Yahtzee: 1 } as const
+// History: OhHell 2 = rounds start at the most cards and go down (was 1 up to 7 and back).
+export const sheetVersions = { Rounds: 1, Yahtzee: 1, OhHell: 2, Cribbage: 1 } as const
 
 // Games saved before versions existed count as version 1.
 const version = Schema.Number.pipe(Schema.withDecodingDefaultKey(Effect.succeed(1)))
 
-// The two kinds of score sheet. A `_tag` tells them apart.
+// The kinds of score sheet. A `_tag` tells them apart.
 export const RoundsSheet = Schema.TaggedStruct("Rounds", {
   version,
   rounds: Schema.Array(Round)
@@ -32,7 +35,19 @@ export const YahtzeeSheet = Schema.TaggedStruct("Yahtzee", {
   // player id → number of extra Yahtzees (100 points each)
   extraYahtzees: Schema.Record(Schema.String, Schema.Number)
 })
-export const Sheet = Schema.Union([RoundsSheet, YahtzeeSheet])
+// Oh Hell: the rounds are planned when the game starts (cards per hand),
+// and filled in with bids and tricks.
+export const OhHellSheet = Schema.TaggedStruct("OhHell", {
+  version,
+  rounds: Schema.Array(OhHell.OhHellRound)
+})
+// Cribbage: every peg move, in order, so the board can show the back peg
+// and the last move can be undone.
+export const CribbageSheet = Schema.TaggedStruct("Cribbage", {
+  version,
+  pegs: Schema.Array(Cribbage.Peg)
+})
+export const Sheet = Schema.Union([RoundsSheet, YahtzeeSheet, OhHellSheet, CribbageSheet])
 export type Sheet = typeof Sheet.Type
 
 export const Game = Schema.Struct({
@@ -76,7 +91,7 @@ export const readSavedState = (raw: unknown): SavedState => {
 
 // ---- Game types: what "New game" offers -------------------------------------
 
-export const PresetId = Schema.Literals(["rounds", "yahtzee"])
+export const PresetId = Schema.Literals(["rounds", "yahtzee", "ohhell", "cribbage"])
 export type PresetId = typeof PresetId.Type
 
 export type Preset = {
@@ -84,7 +99,10 @@ export type Preset = {
   readonly icon: EmojiChar
   readonly title: string
   readonly description: string
-  readonly kind: "Rounds" | "Yahtzee"
+  readonly kind: Sheet["_tag"]
+  // How many players can start this game.
+  readonly minPlayers: number
+  readonly maxPlayers: number
 }
 
 export const presets: ReadonlyArray<Preset> = [
@@ -93,20 +111,42 @@ export const presets: ReadonlyArray<Preset> = [
     icon: "🗒️",
     title: "Simple rounds",
     description: "Any game. Enter points each round, the totals add up.",
-    kind: "Rounds"
+    kind: "Rounds",
+    minPlayers: 1,
+    maxPlayers: 12
   },
   {
     id: "yahtzee",
     icon: "🎲",
     title: "Yahtzee",
     description: "The full scorecard with upper bonus and extra Yahtzees.",
-    kind: "Yahtzee"
+    kind: "Yahtzee",
+    minPlayers: 1,
+    maxPlayers: 12
+  },
+  {
+    id: "ohhell",
+    icon: "♠️",
+    title: "Oh Hell",
+    description: "Boerenbridge with a normal deck. Bid your tricks, score only if you hit it.",
+    kind: "OhHell",
+    minPlayers: 2,
+    maxPlayers: 12
+  },
+  {
+    id: "cribbage",
+    icon: "♣️",
+    title: "Cribbage",
+    description: "A pegging board on your phone. Race to 121, with undo.",
+    kind: "Cribbage",
+    minPlayers: 2,
+    maxPlayers: 3
   }
 ]
 
 export const presetById = (id: PresetId): Preset => presets.find((p) => p.id === id) ?? presets[0]!
 
-export const presetOf = (game: Game): Preset => presetById(game.sheet._tag === "Yahtzee" ? "yahtzee" : "rounds")
+export const presetOf = (game: Game): Preset => presets.find((p) => p.kind === game.sheet._tag) ?? presets[0]!
 
 // Whether the players named the game. A game started without a name is
 // called after its type, so a badge with the type would only repeat it.
@@ -126,6 +166,10 @@ export const totalOf = (game: Game, playerId: string): number => {
       return sheet.rounds.reduce((sum, round) => sum + (round[playerId] ?? 0), 0)
     case "Yahtzee":
       return Yahtzee.totals(sheet.columns[playerId] ?? {}, sheet.extraYahtzees[playerId] ?? 0).total
+    case "OhHell":
+      return OhHell.total(sheet.rounds, playerId)
+    case "Cribbage":
+      return Cribbage.total(sheet.pegs, playerId)
   }
 }
 
@@ -139,9 +183,18 @@ export const standings = (game: Game): ReadonlyArray<Standing> => {
   return sorted.map((s) => ({ ...s, rank: sorted.findIndex((o) => o.total === s.total) + 1 }))
 }
 
-// A Yahtzee game is over when every scorecard is full. Simple rounds end
-// whenever the players say so.
+// A Yahtzee game is over when every scorecard is full, Oh Hell after its
+// last round, Cribbage when someone reaches 121. Simple rounds end whenever the players say so.
 export const isOver = (game: Game): boolean => {
   const sheet = game.sheet
-  return sheet._tag === "Yahtzee" && game.players.every((p) => Yahtzee.isColumnComplete(sheet.columns[p.id] ?? {}))
+  switch (sheet._tag) {
+    case "Rounds":
+      return false
+    case "Yahtzee":
+      return game.players.every((p) => Yahtzee.isColumnComplete(sheet.columns[p.id] ?? {}))
+    case "OhHell":
+      return OhHell.currentRound(sheet.rounds, game.players) === -1
+    case "Cribbage":
+      return Cribbage.winner(sheet.pegs, game.players) !== null
+  }
 }

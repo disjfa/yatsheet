@@ -3,6 +3,8 @@ import { Command, Head, Router, UiSchema } from "effect/ui"
 import { Html } from "effect/ui/html"
 import { Button, buttonClass, Card, Chip, formatDate, medal } from "../../components/Ui.ts"
 import { hasOwnTitle, type Game, presetOf, standings } from "../../domain/Game.ts"
+import * as Cribbage from "../../domain/Cribbage.ts"
+import * as OhHell from "../../domain/OhHell.ts"
 import * as Yahtzee from "../../domain/Yahtzee.ts"
 import { Store } from "../../games/GameStore.ts"
 import { AppRoute } from "../../routes.ts"
@@ -132,6 +134,7 @@ export const ResultPage = Html.component({
 })
 
 // A read-only summary of the sheet: points per round, or the Yahtzee sums.
+// Labels are unique, so they double as row keys.
 const breakdown = <M>(h: Html.H<M>, game: Game) => {
   const sheet = game.sheet
   const th = "truncate px-1 py-1.5 text-right font-semibold"
@@ -143,6 +146,36 @@ const breakdown = <M>(h: Html.H<M>, game: Game) => {
         .map((round, i) => ({
           label: `Round ${i + 1}`,
           values: game.players.map((p) => (round[p.id] === undefined ? "–" : String(round[p.id])))
+        }))
+      : sheet._tag === "Cribbage"
+      ? (() => {
+        const points = game.players.map((p) => sheet.pegs.filter((peg) => peg.playerId === p.id).map((peg) => peg.points))
+        const won = Cribbage.winner(sheet.pegs, game.players)
+        return [
+          { label: "Peg moves", values: points.map((x) => String(x.length)) },
+          { label: "Biggest score", values: points.map((x) => (x.length === 0 ? "–" : String(Math.max(...x)))) },
+          // Only once someone reached 121: the others below 91 are skunked.
+          {
+            label: "Skunked",
+            values: game.players.map((p) => {
+              if (won === null || p.id === won.id) return "–"
+              const skunk = Cribbage.skunkOf(Cribbage.total(sheet.pegs, p.id))
+              return skunk === "double" ? "Double" : skunk === "skunk" ? "Yes" : "No"
+            })
+          }
+        ]
+      })()
+      : sheet._tag === "OhHell"
+      // Rounds that were played; a game finished early leaves the rest out.
+      ? sheet.rounds
+        .map((round, i) => ({ round, label: `${i + 1} · ${round.cards} ${round.cards === 1 ? "card" : "cards"}` }))
+        .filter(({ round }) => Object.keys(round.tricks).length > 0)
+        .map(({ round, label }) => ({
+          label,
+          values: game.players.map((p) => {
+            const score = OhHell.scoreOf(round, p.id)
+            return score === null ? "–" : String(score)
+          })
         }))
       : (() => {
         const t = game.players.map((p) => Yahtzee.totals(sheet.columns[p.id] ?? {}, sheet.extraYahtzees[p.id] ?? 0))

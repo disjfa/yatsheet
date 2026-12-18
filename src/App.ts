@@ -2,9 +2,10 @@ import { Schema } from "effect"
 import { Command, Head, Router, UiSchema } from "effect/ui"
 import { Html, HtmlHead } from "effect/ui/html"
 import { Button } from "./components/Ui.ts"
-import { presetOf } from "./domain/Game.ts"
+import { presetById, presetOf } from "./domain/Game.ts"
 import { Store } from "./games/GameStore.ts"
 import { AboutPage } from "./pages/AboutPage.ts"
+import { RulesPage } from "./pages/RulesPage.ts"
 import { HistoryPage } from "./pages/games/HistoryPage.ts"
 import { ResultPage } from "./pages/games/ResultPage.ts"
 import { Home } from "./pages/Home.ts"
@@ -49,10 +50,11 @@ export const App = Html.component({
   head: ({ model }) => [
     Head.titleTemplate((title) => `${title} · Yatsheet`),
     HtmlHead.lang("en"),
-    // The tools overview and About are view functions, not components, so
-    // their titles are set here.
+    // The tools overview, About and Rules are view functions, not
+    // components, so their titles are set here.
     ...(model.route._tag === "Tools" ? [Head.title("Tools")] : []),
-    ...(model.route._tag === "About" ? [Head.title("About")] : [])
+    ...(model.route._tag === "About" ? [Head.title("About")] : []),
+    ...(model.route._tag === "Rules" ? [Head.title(`${presetById(model.route.params.preset).title} rules`)] : [])
   ],
   view: (h, { route }) => {
     const current = h.reads.state.current
@@ -141,6 +143,7 @@ export const App = Html.component({
           Result: (route) => ResultPage(h, { key: AppRoute.printPath(route), props: { id: route.params.id } }),
           Tools: () => ToolsPage(h),
           About: () => AboutPage(h),
+          Rules: (route) => RulesPage(h, route.params.preset),
           Dice: () => DicePage(h, { key: "dice" }),
           List: () => ListPage(h, { key: "list" }),
           Timer: () => TimerPage(h, { key: "timer" }),

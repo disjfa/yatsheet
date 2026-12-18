@@ -7,6 +7,7 @@ import { Store } from "../games/GameStore.ts"
 import { AppRoute } from "../routes.ts"
 import { Emoji } from "../components/Emoji.ts"
 import { Breadcrumb } from "../components/Breadcrumb.ts"
+import { RulesLink } from "../components/RulesLink.ts"
 
 const Navigation = Router.navigable(AppRoute)
 
@@ -76,6 +77,13 @@ export const NewGame = Html.component({
       const draft = $.model.draft.trim()
       const playerNames = draft === "" ? $.model.names : [...$.model.names, draft]
       if (playerNames.length === 0) return $.evolve({ error: "Add at least one player." })
+      const preset = presetById($.model.preset)
+      if (playerNames.length < preset.minPlayers) {
+        return $.evolve({ error: `${preset.title} needs at least ${preset.minPlayers} players.` })
+      }
+      if (playerNames.length > preset.maxPlayers) {
+        return $.evolve({ error: `${preset.title} is for at most ${preset.maxPlayers} players.` })
+      }
       // Two Commands: save the new game, then go to its score sheet.
       return $.run(Store.set({ _tag: "StartGame", title: $.model.title, playerNames, preset: $.model.preset }))
         .run(Navigation.Play.push().pipe(Command.asNoop))
@@ -89,7 +97,10 @@ export const NewGame = Html.component({
     return h.div.class("mx-auto grid max-w-3xl gap-8").children(
       h.div.class("grid gap-2").children(
         // The game was picked on Home; the way back is up here.
-        Breadcrumb(h, h.props.rematch ? "Rematch" : "New game"),
+        h.div.class("flex items-center justify-between gap-3").children(
+          Breadcrumb(h, h.props.rematch ? "Rematch" : "New game"),
+          RulesLink(h, preset.id)
+        ),
         h.h1.class("flex items-center gap-3 text-5xl font-light tracking-tight break-words sm:text-7xl lowercase").children(
           Emoji(h, preset.icon),
           preset.title

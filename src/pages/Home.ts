@@ -49,10 +49,13 @@ export const Home = Html.component({
     ]
     const card = (item: (typeof items)[number], key: string) => {
       const isStarred = starred.includes(item.id)
+      // Game types have a rules page; tools don't.
+      const isGame = "kind" in item
       return h.li.key(key).class("relative").children(
         h.a
           .class(
             "brutal grid h-full content-start gap-1 bg-white p-3 pr-10 sm:p-4 sm:pr-12 dark:bg-zinc-900",
+            isGame && "pb-12 sm:pb-12",
             "hover:bg-pop hover:text-zinc-950"
           )
           .attr("href", item.href)
@@ -70,7 +73,14 @@ export const Home = Html.component({
             isStarred ? "text-amber-600 dark:text-amber-400 hover:bg-amber-400/10" : "text-zinc-400 dark:text-zinc-600 hover:bg-black/5 dark:hover:bg-white/5 hover:text-zinc-700 dark:hover:text-zinc-300"
           )
           .on("click", HomeMessage.ToggledStar({ id: item.id }))
-          .children(isStarred ? "★" : "☆")
+          .children(isStarred ? "★" : "☆"),
+        // Beside the card link, not in it: a link can't sit inside a link.
+        isGame &&
+          h.a
+            .class(buttonClass("ghost"), "absolute bottom-2 left-1.5 min-h-9 px-2 py-1 text-xs sm:left-2.5")
+            .attr("href", AppRoute.Rules.href({ params: { preset: item.id } }))
+            .attr("aria-label", `${item.title} rules`)
+            .children(Emoji(h, "📃"), "Rules")
       )
     }
     // In the order they were starred.

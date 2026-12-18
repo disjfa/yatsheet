@@ -1,6 +1,8 @@
 import { Schema } from "effect"
 import { Atom } from "effect/reactivity"
 import { UiAtom } from "effect/ui"
+import * as Cribbage from "../domain/Cribbage.ts"
+import * as OhHell from "../domain/OhHell.ts"
 import { storage } from "../storage.ts"
 import { emptyState, type Game, type PresetId, presetById, readSavedState, type Round, SavedState, type Sheet, sheetVersions } from "../domain/Game.ts"
 
@@ -16,6 +18,10 @@ export type GameAction =
   | { readonly _tag: "RemoveRound"; readonly round: number }
   | { readonly _tag: "SetYahtzeeScore"; readonly playerId: string; readonly category: string; readonly score: number | null }
   | { readonly _tag: "SetExtraYahtzees"; readonly playerId: string; readonly count: number }
+  | { readonly _tag: "SetOhHellBid"; readonly round: number; readonly playerId: string; readonly bid: number | null }
+  | { readonly _tag: "SetOhHellTricks"; readonly round: number; readonly playerId: string; readonly tricks: number | null }
+  | { readonly _tag: "PegCribbage"; readonly playerId: string; readonly points: number }
+  | { readonly _tag: "UndoCribbagePeg" }
   | { readonly _tag: "FinishGame" }
   | { readonly _tag: "DiscardGame" }
   | { readonly _tag: "DeleteGame"; readonly gameId: string }
@@ -44,10 +50,18 @@ const withOpenRow = (rounds: ReadonlyArray<Round>, players: ReadonlyArray<{ read
 }
 
 // A new sheet is stamped with its type's current version (see `sheetVersions`).
-const freshSheet = (kind: "Rounds" | "Yahtzee"): Sheet =>
-  kind === "Yahtzee"
-    ? { _tag: "Yahtzee", version: sheetVersions.Yahtzee, columns: {}, extraYahtzees: {} }
-    : { _tag: "Rounds", version: sheetVersions.Rounds, rounds: [{}] }
+const freshSheet = (kind: Sheet["_tag"], players: number): Sheet => {
+  switch (kind) {
+    case "Rounds":
+      return { _tag: "Rounds", version: sheetVersions.Rounds, rounds: [{}] }
+    case "Yahtzee":
+      return { _tag: "Yahtzee", version: sheetVersions.Yahtzee, columns: {}, extraYahtzees: {} }
+    case "OhHell":
+      return { _tag: "OhHell", version: sheetVersions.OhHell, rounds: OhHell.roundPlan(players).map(OhHell.emptyRound) }
+    case "Cribbage":
+      return { _tag: "Cribbage", version: sheetVersions.Cribbage, pegs: [] }
+  }
+}
 
 // Applies `f` to the current game, if there is one.
 const withCurrent = (state: SavedState, f: (game: Game) => Game): SavedState =>
@@ -59,6 +73,14 @@ const withRounds = (state: SavedState, f: (rounds: Game["sheet"] & { _tag: "Roun
 const withYahtzee = (state: SavedState, f: (sheet: Game["sheet"] & { _tag: "Yahtzee" }) => Sheet) =>
   withCurrent(state, (game) => (game.sheet._tag === "Yahtzee" ? { ...game, sheet: f(game.sheet) } : game))
 
+// Applies `f` to one round of the current Oh Hell game.
+const withOhHellRound = (state: SavedState, index: number, f: (round: OhHell.OhHellRound) => OhHell.OhHellRound) =>
+  withCurrent(state, (game) =>
+    game.sheet._tag === "OhHell"
+      ? { ...game, sheet: { ...game.sheet, rounds: game.sheet.rounds.map((r, i) => (i === index ? f(r) : r)) } }
+      : game
+  )
+
 export const reduce = (state: SavedState, action: GameAction, env: Env): SavedState => {
   switch (action._tag) {
     case "StartGame": {
@@ -67,7 +89,7 @@ export const reduce = (state: SavedState, action: GameAction, env: Env): SavedSt
         id: env.newId(),
         title: action.title.trim() || preset.title,
         players: action.playerNames.map((name) => ({ id: env.newId(), name })),
-        sheet: freshSheet(preset.kind),
+        sheet: freshSheet(preset.kind, action.playerNames.length),
         startedAt: env.now,
         finishedAt: null
       }
@@ -104,6 +126,27 @@ export const reduce = (state: SavedState, action: GameAction, env: Env): SavedSt
         ...sheet,
         extraYahtzees: { ...sheet.extraYahtzees, [action.playerId]: Math.max(0, action.count) }
       }))
+    case "SetOhHellBid":
+      return withOhHellRound(state, action.round, (round) => ({
+        ...round,
+        bids: setKey(round.bids, action.playerId, action.bid)
+      }))
+    case "SetOhHellTricks":
+      return withOhHellRound(state, action.round, (round) => ({
+        ...round,
+        tricks: setKey(round.tricks, action.playerId, action.tricks)
+      }))
+    // A peg move. Nothing moves once someone has won.
+    case "PegCribbage":
+      return withCurrent(state, (game) =>
+        game.sheet._tag === "Cribbage" && action.points > 0 && Cribbage.winner(game.sheet.pegs, game.players) === null
+          ? { ...game, sheet: { ...game.sheet, pegs: [...game.sheet.pegs, { playerId: action.playerId, points: action.points }] } }
+          : game
+      )
+    case "UndoCribbagePeg":
+      return withCurrent(state, (game) =>
+        game.sheet._tag === "Cribbage" ? { ...game, sheet: { ...game.sheet, pegs: game.sheet.pegs.slice(0, -1) } } : game
+      )
     case "FinishGame":
       return state.current === null
         ? state

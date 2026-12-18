@@ -26,6 +26,8 @@ export const AppRoute = Route.union({
   Dice: Route.make("/tools/dice"),
   List: Route.make("/tools/list"),
   Timer: Route.make("/tools/timer"),
+  // A game's rules, as a reminder at the table.
+  Rules: Route.make("/rules/:preset", { params: { preset: PresetId } }),
   // Credits, and where to report a bug.
   About: Route.make("/about"),
   NotFound: Route.make("/*")

@@ -4,7 +4,7 @@ import { UiAtom } from "effect/ui"
 import { storage } from "../storage.ts"
 
 // What can be starred on Home: the game types and the tools.
-export const StarId = Schema.Literals(["rounds", "yahtzee", "dice", "list", "timer"])
+export const StarId = Schema.Literals(["rounds", "yahtzee", "ohhell", "cribbage", "dice", "list", "timer"])
 export type StarId = typeof StarId.Type
 
 // What you starred, saved under its own key. Kept apart from the game state
