@@ -15,7 +15,6 @@ export const rounds: GameType<Rounds.Sheet, Rounds.Action> = {
   freshSheet: () => ({ _tag: "rounds", version, rounds: [{}] }),
   update: Rounds.update,
   total: (sheet, _, playerId) => Rounds.total(sheet.rounds, playerId),
-  // Simple rounds end whenever the players say so.
   isOver: () => false,
   overReason: "The game is done.",
   breakdown: (sheet, players) =>

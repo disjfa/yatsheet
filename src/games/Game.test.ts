@@ -16,7 +16,6 @@ const roundsGame = (id: string, rounds: ReadonlyArray<Record<string, number>>): 
   finishedAt: null
 })
 
-// What localStorage holds: plain JSON.
 const saved = (value: unknown) => JSON.parse(JSON.stringify(value))
 
 describe("readSavedState", () => {

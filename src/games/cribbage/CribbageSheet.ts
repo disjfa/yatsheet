@@ -6,11 +6,6 @@ import * as Cribbage from "./Cribbage.ts"
 import { Store } from "../../state/GameStore.ts"
 import { sheetAction } from "../../state/reduce.ts"
 
-// The cribbage board. On top, the board itself: a lane per player, 120
-// holes snaking in four rows, a front and a back peg each. Below, a panel
-// per player to peg points: quick buttons for pegging, a box for counting a
-// hand or the crib. Every move can be undone.
-
 const CribbageSheetMessage = UiSchema.TaggedEnum({
   Pegged: { playerId: Schema.String, points: Schema.Number },
   UpdatedCount: { playerId: Schema.String, value: Schema.String },
@@ -18,26 +13,21 @@ const CribbageSheetMessage = UiSchema.TaggedEnum({
   ClickedUndo: {}
 })
 
-// Peg colors per seat, from the Flat UI French palette: Mandarin Red,
-// Azraq Blue, Aurora Green.
 const pegColors = ["#e55039", "#4a69bd", "#38ada9"] as const
 const colorOf = (seat: number) => pegColors[seat % pegColors.length]!
 
-// The most a hand (or crib) can score.
 const MAX_COUNT = 29
 
-// ---- Board geometry (SVG units) ---------------------------------------------------
 const WIDTH = 320
-const LEFT = 16 // room for the start and finish holes
+const LEFT = 16
 const HOLE_GAP = 9
-const GROUP_GAP = 5 // extra space after every 5 holes
+const GROUP_GAP = 5
 const LANE = 10
 const ROW_PADDING = 5
 const columnX = (column: number) => LEFT + column * HOLE_GAP + Math.floor(column / 5) * GROUP_GAP
 
 export const CribbageSheet = Html.component({
   name: "CribbageSheet",
-  // What's typed in each player's count box, by player id.
   model: Schema.Struct({ counts: Schema.Record(Schema.String, Schema.String) }),
   message: CribbageSheetMessage,
   reads: { state: Store }
@@ -64,20 +54,16 @@ export const CribbageSheet = Html.component({
     const last = pegs[pegs.length - 1]
     const lastPlayer = players.find((p) => p.id === last?.playerId)
 
-    // ---- The board -----------------------------------------------------------------
     const rowHeight = players.length * LANE + ROW_PADDING * 2
     const height = Cribbage.ROWS * rowHeight + (Cribbage.ROWS - 1) * 6
     const rowTop = (row: number) => row * (rowHeight + 6)
     const laneY = (row: number, lane: number) => rowTop(row) + ROW_PADDING + LANE / 2 + lane * LANE
-    // Where a score sits: 0 is the start (left of row 1), 121 the finish
-    // (left of row 4, where the track ends).
     const holeXY = (hole: number, lane: number) => {
       if (hole <= 0) return { x: 7, y: laneY(0, lane) }
       if (hole >= Cribbage.WIN) return { x: 7, y: laneY(Cribbage.ROWS - 1, lane) }
       const { row, column } = Cribbage.holePosition(hole)
       return { x: columnX(column), y: laneY(row, lane) }
     }
-    // A line across the track just before a hole, with its number.
     const marker = (hole: number, label: string) => {
       const { row, column } = Cribbage.holePosition(hole)
       const x = columnX(column) + (row % 2 === 0 ? -HOLE_GAP / 2 : HOLE_GAP / 2)
@@ -126,7 +112,6 @@ export const CribbageSheet = Html.component({
         "aria-label": players.map((p) => `${p.name} ${Cribbage.total(pegs, p.id)}`).join(", ")
       })
       .children(
-        // The rows of the track.
         Array.from({ length: Cribbage.ROWS }, (_, row) =>
           h.rect.key(`row${row}`).attrs({
             x: String(LEFT - 6),
@@ -138,7 +123,6 @@ export const CribbageSheet = Html.component({
             opacity: "0.06"
           })
         ),
-        // Start and finish.
         h.rect.key("start").attrs({
           x: "2",
           y: String(rowTop(0)),
@@ -151,7 +135,6 @@ export const CribbageSheet = Html.component({
         h.rect
           .key("finish")
           .attrs({ x: "2", y: String(rowTop(3)), width: "10", height: String(rowHeight), rx: "3", fill: "#fad390" }),
-        // Every hole, for every lane.
         Array.from({ length: 120 }, (_, i) => i + 1).flatMap((hole) =>
           players.map((_, lane) => {
             const { x, y } = holeXY(hole, lane)
@@ -162,14 +145,12 @@ export const CribbageSheet = Html.component({
         ),
         marker(61, "61"),
         marker(Cribbage.SKUNK_LINE, "skunk"),
-        // The pegs: the back one first, so the front one sits on top.
         players.flatMap((p, lane) => [
           peg(`back-${p.id}`, Cribbage.backPeg(pegs, p.id), lane, false),
           peg(`front-${p.id}`, Cribbage.total(pegs, p.id), lane, true)
         ])
       )
 
-    // ---- A panel per player ------------------------------------------------------
     const panel = (p: (typeof players)[number], seat: number) => {
       const score = Cribbage.total(pegs, p.id)
       const moves = pegs
@@ -200,7 +181,6 @@ export const CribbageSheet = Html.component({
                     .children(won?.id === p.id ? "wins!" : `${Cribbage.WIN - score} to go`)
                 )
             ),
-          // Pegging: quick buttons.
           h.div.class("grid grid-cols-6 gap-1.5").children(
             [1, 2, 3, 4, 5, 6].map((n) =>
               Button(h, "secondary")
@@ -212,7 +192,6 @@ export const CribbageSheet = Html.component({
                 .children(`+${n}`)
             )
           ),
-          // Counting a hand or the crib: type the count.
           h.form
             .class("flex gap-2")
             .on("submit", CribbageSheetMessage.SubmittedCount({ playerId: p.id }))
@@ -242,8 +221,6 @@ export const CribbageSheet = Html.component({
     }
 
     return h.section.class("grid gap-4").children(
-      // The board stays in view below the top bar while you scroll to a
-      // player's buttons.
       h.div
         .class(
           "brutal sticky top-[calc(3.5rem+env(safe-area-inset-top)+2px)] z-10 bg-[#f7e7c6] p-3 text-zinc-900 sm:top-[calc(4rem+env(safe-area-inset-top)+2px)] sm:p-4 dark:bg-zinc-900 dark:text-zinc-100"

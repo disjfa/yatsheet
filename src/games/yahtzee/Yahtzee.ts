@@ -2,9 +2,6 @@ import { Schema } from "effect"
 import { sheetVersion } from "../GameType.ts"
 import { setKey } from "../records.ts"
 
-// The Yahtzee scorecard: its categories and the sums and bonuses it adds up.
-// Pure data and functions, no UI.
-
 export type Section = "upper" | "lower"
 
 export type Category = {
@@ -12,10 +9,6 @@ export type Category = {
   readonly label: string
   readonly section: Section
   readonly hint: string
-  // How a score is entered:
-  // - "count": upper section, how many dice show `face` (score = count × face)
-  // - "fixed": scores `points` or 0 (scratched)
-  // - "sum": free number, the sum of all dice (5–30)
   readonly input:
     | { readonly _tag: "count"; readonly face: number }
     | { readonly _tag: "fixed"; readonly points: number }
@@ -62,7 +55,6 @@ export const UPPER_BONUS_THRESHOLD = 63
 export const UPPER_BONUS = 35
 export const EXTRA_YAHTZEE_BONUS = 100
 
-// One player's column: category id → score. A missing key is not filled in yet.
 export type Column = { readonly [category: string]: number }
 
 const sumOf = (column: Column, section: Section) =>
@@ -86,13 +78,9 @@ export const filledCount = (column: Column) => categories.filter((c) => column[c
 
 export const isColumnComplete = (column: Column) => filledCount(column) === categories.length
 
-// ---- The sheet -------------------------------------------------------------------
-
 export const Sheet = Schema.TaggedStruct("yahtzee", {
   version: sheetVersion,
-  // player id → (category id → score)
   columns: Schema.Record(Schema.String, Schema.Record(Schema.String, Schema.Number)),
-  // player id → number of extra Yahtzees (100 points each)
   extraYahtzees: Schema.Record(Schema.String, Schema.Number)
 })
 export type Sheet = typeof Sheet.Type
@@ -100,10 +88,6 @@ export type Sheet = typeof Sheet.Type
 export const totalsOf = (sheet: Sheet, playerId: string) =>
   totals(sheet.columns[playerId] ?? {}, sheet.extraYahtzees[playerId] ?? 0)
 
-// ---- Playing ----------------------------------------------------------------------
-
-// What the scorecard sends: a box filled in (null empties it), or the count
-// of extra Yahtzees.
 export type Action =
   | { readonly _tag: "SetScore"; readonly playerId: string; readonly category: string; readonly score: number | null }
   | { readonly _tag: "SetExtraYahtzees"; readonly playerId: string; readonly count: number }
@@ -118,7 +102,6 @@ export const update = (sheet: Sheet, action: Action): Sheet => {
           [action.playerId]: setKey(sheet.columns[action.playerId] ?? {}, action.category, action.score)
         }
       }
-    // Never below 0.
     case "SetExtraYahtzees":
       return { ...sheet, extraYahtzees: { ...sheet.extraYahtzees, [action.playerId]: Math.max(0, action.count) } }
   }

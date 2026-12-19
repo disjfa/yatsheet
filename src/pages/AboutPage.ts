@@ -5,8 +5,6 @@ import { buttonClass, Card } from "../components/Ui.ts"
 
 const repo = "https://github.com/disjfa/yatsheet"
 
-// Everything Yatsheet is built with or borrows, with a link and a license.
-// Add a line here whenever something new comes in.
 const credits = [
   {
     name: "Effect & Effect UI",
@@ -55,8 +53,6 @@ const credits = [
 const external = <M>(h: Html.H<M>, href: string) =>
   h.a.attr("href", href).attr("target", "_blank").attr("rel", "noopener noreferrer")
 
-// A plain view function: the page has no state of its own. Its title is set
-// in App's `head`, like the Tools page.
 export const AboutPage = <M>(h: Html.H<M>) =>
   h.div.class("mx-auto grid max-w-3xl gap-8").children(
     h.div
@@ -73,7 +69,6 @@ export const AboutPage = <M>(h: Html.H<M>) =>
           )
       ),
 
-    // ---- Feedback ----------------------------------------------------------
     Card(h)
       .class("grid gap-4")
       .children(
@@ -89,7 +84,6 @@ export const AboutPage = <M>(h: Html.H<M>) =>
           )
       ),
 
-    // ---- Credits -----------------------------------------------------------
     h.section.class("grid gap-4").children(
       h.h2.class("text-4xl font-light tracking-tight lowercase sm:text-5xl").children("Thanks to"),
       h.ul.class("grid gap-3").children(

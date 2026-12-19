@@ -7,10 +7,6 @@ import * as GinRummy from "./GinRummy.ts"
 import { Store } from "../../state/GameStore.ts"
 import { sheetAction } from "../../state/reduce.ts"
 
-// The Gin Rummy sheet. On top, the next hand: who went out and how, and the
-// deadwood counts, with a preview of who scores what. Below, every hand,
-// and the totals, with the end bonuses once someone reaches 100.
-
 const Kind = Schema.Literals(["knock", "gin", "bigGin", "draw"])
 type Kind = typeof Kind.Type
 
@@ -44,11 +40,9 @@ const wholeNumber = (value: string, max: number): number | null => {
   return value.trim() !== "" && Number.isInteger(n) && n >= 0 && n <= max ? n : null
 }
 
-// The hand the form describes, or what's still missing.
 const handFrom = (draft: Draft): { readonly hand: GinRummy.Hand } | { readonly missing: string } => {
   if (draft.kind === "draw") return { hand: { _tag: "Draw" } }
   if (draft.knocker === null) return { missing: "Who went out?" }
-  // Ten cards of 10 at most: 100.
   const other = wholeNumber(draft.otherDeadwood, 100)
   if (draft.kind === "gin" || draft.kind === "bigGin") {
     return other === null
@@ -77,7 +71,6 @@ export const GinRummySheet = Html.component({
   init: () => emptyDraft,
   update: {
     PickedKnocker: ($, { playerId }) => $.evolve({ knocker: playerId }),
-    // Picking gin or a draw from a knock: the knocker's count no longer applies.
     PickedKind: ($, { kind }) => $.evolve({ kind, knockerDeadwood: kind === "knock" ? $.model.knockerDeadwood : "" }),
     UpdatedKnockerDeadwood: ($, { value }) => $.evolve({ knockerDeadwood: value }),
     UpdatedOtherDeadwood: ($, { value }) => $.evolve({ otherDeadwood: value }),
@@ -127,7 +120,6 @@ export const GinRummySheet = Html.component({
           .on("input", ({ value }) => onInput(value))
       )
 
-    // ---- The next hand ----------------------------------------------------------------
     const form = h.form
       .class("brutal grid gap-4 bg-white p-4 sm:p-5 dark:bg-zinc-900")
       .on("submit", GinRummySheetMessage.SubmittedHand())
@@ -209,7 +201,6 @@ export const GinRummySheet = Html.component({
           .children("Add hand")
       )
 
-    // ---- Every hand ---------------------------------------------------------------------
     const finals = players.map((p) => ({ player: p, ...GinRummy.finalOf(hands, players, p.id) }))
     const cell = "px-1 py-2 text-center tabular-nums"
     const table = h.div.class("brutal bg-white dark:bg-zinc-900").children(

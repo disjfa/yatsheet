@@ -17,10 +17,6 @@ import club from "../emoji/2663.svg"
 import heart from "../emoji/2665.svg"
 import play from "../emoji/25B6.svg"
 
-// Emoji drawn with OpenMoji (https://openmoji.org, CC BY-SA 4.0), so they
-// look the same on every phone. The SVGs are copied from the `openmoji`
-// package into src/emoji/, named by code point: to add one, copy
-// node_modules/openmoji/color/svg/<CODE>.svg there and list it here.
 const urls = {
   "🎲": dice,
   "🏁": chequeredFlag,
@@ -43,9 +39,6 @@ const urls = {
 
 export type EmojiChar = keyof typeof urls
 
-// An emoji a bit bigger than the text around it (OpenMoji leaves a margin
-// inside each SVG). Most are decoration, so the alt text is empty unless a
-// `label` is given.
 export const Emoji = <M>(h: Html.H<M>, char: EmojiChar, label = "") =>
   h.img
     .attr("src", urls[char])

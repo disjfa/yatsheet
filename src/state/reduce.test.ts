@@ -3,13 +3,11 @@ import { emptyState, readSavedState, type SavedState } from "../games/Game.ts"
 import { GameId } from "../games/registry.ts"
 import { type Env, type GameAction, reduce, sheetAction } from "./reduce.ts"
 
-// A clock and ids that count up, so results are the same every run.
 const testEnv = (): Env => {
   let id = 0
   return { now: 1000, newId: () => `id${++id}` }
 }
 
-// Applies actions in order, from an empty state.
 const run = (...actions: ReadonlyArray<GameAction>): SavedState => {
   const env = testEnv()
   return actions.reduce((state, action) => reduce(state, action, env), emptyState)
@@ -27,7 +25,6 @@ describe("StartGame", () => {
     const state = run(start(id))
     expect(state.current?.sheet._tag).toBe(id)
     expect(state.current?.players.map((p) => p.name)).toEqual(["Ann", "Bob"])
-    // What's saved reads back the same: a new game survives a reload.
     expect(readSavedState(JSON.parse(JSON.stringify(state)))).toEqual(state)
   })
 
@@ -124,7 +121,7 @@ describe("Cribbage", () => {
     expect(state.current?.sheet).toMatchObject({ pegs: [] })
     peg(a!.id, 100)
     peg(a!.id, 21)
-    peg(b!.id, 5) // someone has won: no more moves
+    peg(b!.id, 5)
     expect(state.current?.sheet).toMatchObject({ pegs: [{ points: 100 }, { points: 21 }] })
     state = reduce(state, sheetAction("cribbage", { _tag: "Undo" }), testEnv())
     expect(state.current?.sheet).toMatchObject({ pegs: [{ points: 100 }] })
@@ -136,7 +133,7 @@ describe("Gin Rummy", () => {
     let state = run(start("gin"))
     const [a] = state.current!.players
     const gin = { _tag: "Knock", knocker: a!.id, kind: "gin", knockerDeadwood: 0, otherDeadwood: 80 } as const
-    state = reduce(state, sheetAction("gin", { _tag: "AddHand", hand: gin }), testEnv()) // 25 + 80 = 105
+    state = reduce(state, sheetAction("gin", { _tag: "AddHand", hand: gin }), testEnv())
     state = reduce(state, sheetAction("gin", { _tag: "AddHand", hand: { _tag: "Draw" } }), testEnv())
     expect(state.current?.sheet).toMatchObject({ hands: [gin] })
     state = reduce(state, sheetAction("gin", { _tag: "Undo" }), testEnv())

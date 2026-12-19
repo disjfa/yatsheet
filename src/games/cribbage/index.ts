@@ -23,7 +23,6 @@ export const cribbage: GameType<Cribbage.Sheet, Cribbage.Action> = {
     return [
       { label: "Peg moves", values: points.map((x) => String(x.length)) },
       { label: "Biggest score", values: points.map((x) => (x.length === 0 ? "–" : String(Math.max(...x)))) },
-      // Only once someone reached 121: the others below 91 are skunked.
       {
         label: "Skunked",
         values: players.map((p) => {

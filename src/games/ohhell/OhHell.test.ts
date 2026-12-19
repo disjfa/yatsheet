@@ -28,7 +28,6 @@ describe("forbiddenBid", () => {
   const round = (bids: Record<string, number>): OhHell.OhHellRound => ({ cards: 3, bids, tricks: {} })
 
   it("is the dealer's bid that would make the bids add up to the cards", () => {
-    // Round 0: "a" deals and bids last.
     expect(OhHell.forbiddenBid(round({ b: 1, c: 1 }), 0, players)).toBe(1)
   })
 

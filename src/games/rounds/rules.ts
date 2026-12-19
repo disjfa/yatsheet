@@ -1,6 +1,5 @@
 import type { GameRules } from "../Rules.ts"
 
-// Simple rounds is a sheet for any game, so it explains the sheet.
 export const roundsRules: GameRules = {
   intro: "A score sheet for any game that's played in rounds: card games, board games, quizzes.",
   needs: "Whatever your game needs",

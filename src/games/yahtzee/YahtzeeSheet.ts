@@ -5,17 +5,12 @@ import * as Yahtzee from "./Yahtzee.ts"
 import { Store } from "../../state/GameStore.ts"
 import { sheetAction } from "../../state/reduce.ts"
 
-// The Yahtzee scorecard: a row per category, a column per player. No typing:
-// pick the score from a list, or tap a fixed-score box to cycle
-// empty → points → scratched (0). The sums and bonuses fill in by themselves.
-
 const YahtzeeSheetMessage = UiSchema.TaggedEnum({
   PickedScore: { playerId: Schema.String, category: Schema.String, value: Schema.String },
   TappedFixed: { playerId: Schema.String, category: Schema.String, points: Schema.Number },
   ChangedExtraYahtzees: { playerId: Schema.String, delta: Schema.Number }
 })
 
-// The scores a category can have, for its dropdown.
 const optionsFor = (category: Yahtzee.Category): ReadonlyArray<number> => {
   switch (category.input._tag) {
     case "count": {
@@ -23,7 +18,6 @@ const optionsFor = (category: Yahtzee.Category): ReadonlyArray<number> => {
       return [0, 1, 2, 3, 4, 5].map((n) => n * face)
     }
     case "sum":
-      // Scratched, or the sum of five dice.
       return [0, ...Array.from({ length: 26 }, (_, i) => i + 5)]
     case "fixed":
       return [0, category.input.points]
@@ -48,7 +42,6 @@ export const YahtzeeSheet = Html.component({
       const game = $.reads.state.current
       if (game === null || game.sheet._tag !== "yahtzee") return $.model
       const now = game.sheet.columns[playerId]?.[category]
-      // empty → points → 0 (scratched) → empty
       const next = now === undefined ? points : now === points ? 0 : null
       return $.run(Store.set(sheetAction("yahtzee", { _tag: "SetScore", playerId, category, score: next })))
     },
@@ -72,12 +65,9 @@ export const YahtzeeSheet = Html.component({
         filled: Yahtzee.filledCount(column)
       }
     })
-    // Whose turn: the player with the fewest boxes filled (first one on a tie).
     const fewest = Math.min(...players.map((p) => p.filled))
     const upNext = fewest < Yahtzee.categories.length ? players.find((p) => p.filled === fewest)?.id : undefined
 
-    // `table-fixed` + `w-full`: the table always fits the screen. Player
-    // columns share the space left of the category column; nothing scrolls.
     const cell = "px-0.5 py-1 sm:px-2"
     const labelCell = "w-28 px-2 py-2 text-left sm:w-52 sm:px-3"
     const control =
@@ -201,14 +191,14 @@ export const YahtzeeSheet = Html.component({
           ),
           Yahtzee.categories.filter((c) => c.section === "lower").map(categoryRow),
           h.tr.class("border-b border-black/10 dark:border-white/10").children(
-            h.th.class(labelCell).children(
-              h.div.class("text-sm leading-tight font-medium sm:text-base").children("Extra Yahtzees"),
-              // Official rule: after scoring 50 in the Yahtzee box, each extra Yahtzee is +100.
-              h.div.class("text-xs font-normal text-zinc-500").children(`+${Yahtzee.EXTRA_YAHTZEE_BONUS} each`)
-            ),
+            h.th
+              .class(labelCell)
+              .children(
+                h.div.class("text-sm leading-tight font-medium sm:text-base").children("Extra Yahtzees"),
+                h.div.class("text-xs font-normal text-zinc-500").children(`+${Yahtzee.EXTRA_YAHTZEE_BONUS} each`)
+              ),
             players.map((p) => {
               const count = extraYahtzees[p.id] ?? 0
-              // Only with a scored (not scratched) Yahtzee box.
               const allowed = p.column["yahtzee"] === 50
               return h.td
                 .key(p.id)

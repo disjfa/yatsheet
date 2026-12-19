@@ -7,11 +7,6 @@ import * as OhHell from "./OhHell.ts"
 import { Store } from "../../state/GameStore.ts"
 import { sheetAction } from "../../state/reduce.ts"
 
-// The Oh Hell sheet. On top, the round being played: everyone's bid, in
-// bidding order, then the tricks they took. It checks the two rules people
-// forget (the dealer's bid, and that the tricks add up). Below, every round
-// with its points, and the totals.
-
 const OhHellSheetMessage = UiSchema.TaggedEnum({
   PickedBid: { round: Schema.Number, playerId: Schema.String, value: Schema.String },
   PickedTricks: { round: Schema.Number, playerId: Schema.String, value: Schema.String },
@@ -23,9 +18,6 @@ const toNumber = (value: string) => (value === "" ? null : Number(value))
 
 export const OhHellSheet = Html.component({
   name: "OhHellSheet",
-  // The round on top. `null` follows the game: the first round not done.
-  // Entering something keeps that round on top, so finishing it doesn't
-  // make it jump away; "Next round" lets go again.
   model: Schema.Struct({ viewing: Schema.NullOr(Schema.Number) }),
   message: OhHellSheetMessage,
   reads: { state: Store }
@@ -40,7 +32,6 @@ export const OhHellSheet = Html.component({
       $.evolve({ viewing: round }).run(
         Store.set(sheetAction("ohhell", { _tag: "SetTricks", round, playerId, tricks: toNumber(value) }))
       ),
-    // Only rounds up to the one being played can be opened.
     SelectedRound: ($, { round }) => {
       const game = $.reads.state.current
       if (game === null || game.sheet._tag !== "ohhell") return $.model
@@ -72,7 +63,6 @@ export const OhHellSheet = Html.component({
       )
     ]
 
-    // ---- The round on top ------------------------------------------------------
     const roundPanel = () => {
       const round = rounds[shown]
       if (round === undefined) return null
@@ -83,8 +73,6 @@ export const OhHellSheet = Html.component({
       const done = OhHell.isRoundComplete(round, players)
       const bidsOver = OhHell.bidTotal(round) - round.cards
 
-      // One line about the bids, one about the tricks: what to do next, or
-      // what doesn't add up.
       const bidStatus = !allBid
         ? {
             tone: "muted",
@@ -173,7 +161,6 @@ export const OhHellSheet = Html.component({
                     h.select
                       .attr("aria-label", `${p.name}, tricks taken`)
                       .class(select)
-                      // Tricks come after bidding.
                       .disabled(!allBid && round.tricks[p.id] === undefined)
                       .value(round.tricks[p.id] === undefined ? "" : String(round.tricks[p.id]))
                       .on("change", ({ value }) =>
@@ -192,7 +179,6 @@ export const OhHellSheet = Html.component({
           )
         ),
         h.div.class("grid gap-1").children(statusLine(bidStatus), trickStatus !== null && statusLine(trickStatus)),
-        // Back to the game after finishing (or fixing) a round.
         done &&
           shown !== current &&
           current !== -1 &&
@@ -203,7 +189,6 @@ export const OhHellSheet = Html.component({
       )
     }
 
-    // ---- Every round -------------------------------------------------------------
     const cellText = (round: OhHell.OhHellRound, playerId: string) => {
       const score = OhHell.scoreOf(round, playerId)
       const bid = round.bids[playerId]
@@ -228,7 +213,6 @@ export const OhHellSheet = Html.component({
         ),
         h.tbody.children(
           rounds.map((round, r) => {
-            // Rounds up to the one being played can be opened on top.
             const reachable = current === -1 || r <= current
             return h.tr
               .key(String(r))

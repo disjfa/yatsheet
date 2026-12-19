@@ -22,8 +22,6 @@ const PlayMessage = UiSchema.TaggedEnum({
   ClosedRules: {}
 })
 
-// The game's rules over the sheet. Escape, a tap on the backdrop or Close
-// shut it; the Model decides, so each sends ClosedRules.
 const RulesDialog = (h: Html.H<typeof PlayMessage.Type>, id: GameId, open: boolean) => {
   const gameType = gameTypeById(id)
   return h.dialog
@@ -63,7 +61,6 @@ export const PlayPage = Html.component({
 }).make({
   init: () => ({ confirmingFinish: false, showingRules: false }),
   update: {
-    // When the game isn't over yet, ask first.
     ClickedFinish: ($) => {
       const game = $.reads.state.current
       if (game === null) return $.model
@@ -72,7 +69,6 @@ export const PlayPage = Html.component({
         Navigation.Result.push({ params: { id: game.id } }).pipe(Command.asNoop)
       )
     },
-    // Save the game to history, then show its results.
     ConfirmedFinish: ($) => {
       const game = $.reads.state.current
       if (game === null) return $.model
@@ -81,13 +77,10 @@ export const PlayPage = Html.component({
         .run(Navigation.Result.push({ params: { id: game.id } }).pipe(Command.asNoop))
     },
     ClickedCancel: ($) => $.evolve({ confirmingFinish: false }),
-    // The rules open in a dialog, so checking one never leaves the game.
     OpenedRules: ($) => $.evolve({ showingRules: true }),
     ClosedRules: ($) => $.evolve({ showingRules: false })
   },
-  // Keep the phone's screen on while a game is open.
   subscriptions: () => [keepScreenOn],
-  // `head` sees the Model and props, not `reads`, so the title stays generic.
   head: () => [Head.title("Score sheet")],
   view: (h, model) => {
     const game = h.reads.state.current
@@ -106,7 +99,6 @@ export const PlayPage = Html.component({
     const over = isOver(game)
     return h.div.class("grid gap-6").children(
       h.div.class("grid gap-2").children(
-        // Rules top right: check a rule mid-game without leaving the sheet.
         h.div
           .class("flex items-center justify-between gap-3")
           .children(
@@ -134,9 +126,7 @@ export const PlayPage = Html.component({
           ),
       h.div.class("grid items-start gap-6 lg:grid-cols-[1fr_240px]").children(
         h.div.class("grid gap-6").children(
-          // The sheet for this game type (see sheets.ts).
           ScoreSheet(h, game.sheet._tag),
-          // Finishing comes after the scores, out of the way while playing.
           model.confirmingFinish
             ? h.div
                 .class("flex flex-wrap items-center gap-2")

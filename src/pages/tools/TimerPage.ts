@@ -6,15 +6,6 @@ import { keepScreenOn } from "../../components/KeepScreenOn.ts"
 import { airhorn, Click, StopSound } from "../../tools/Sound.ts"
 import { Breadcrumb } from "../../components/Breadcrumb.ts"
 
-// A stopwatch, or a countdown for turns.
-//
-// While it runs, `subscriptions` returns a ticking Stream (and keeps the
-// screen on); when it stops, the runtime stops the Stream. Each tick carries
-// the current time, and the elapsed time is measured against it: counting
-// ticks would drift, because browsers delay timers. When a countdown
-// hits zero, `update` runs the Alarm Command: a beep and a buzz are side
-// effects, so they don't belong in `update` itself.
-
 const Mode = Schema.Literals(["stopwatch", "timer"])
 const durations = [30, 60, 120, 180, 300, 600] as const
 const TICK_MS = 100
@@ -27,12 +18,9 @@ const TimerMessage = UiSchema.TaggedEnum({
   ClickedReset: {},
   Ticked: { now: Schema.Number },
   ClickedSilence: {},
-  // The air horn has stopped.
   Rang: {}
 })
 
-// Time's up: a buzz on phones that can (not iPhones) and the air horn. When
-// the horn has stopped, report back.
 const Alarm = Command.make("tools/Alarm", {}, () =>
   Effect.gen(function* () {
     navigator.vibrate?.([300, 150, 300, 150, 300])
@@ -45,7 +33,6 @@ const silence = StopSound.make().pipe(Command.asNoop)
 
 const click = Click.make().pipe(Command.asNoop)
 
-// Everything back to zero, not running.
 const stopped = { running: false, banked: 0, startedAt: null, done: false, ringing: false }
 
 const elapsedMs = (m: {
@@ -68,13 +55,10 @@ export const TimerPage = Html.component({
     mode: Mode,
     duration: Schema.Number,
     running: Schema.Boolean,
-    // Time from earlier runs (before the last Stop), in ms.
     banked: Schema.Number,
-    // When the current run started, and the latest tick's time.
     startedAt: Schema.NullOr(Schema.Number),
     now: Schema.Number,
     done: Schema.Boolean,
-    // The air horn is going (Stop silences it).
     ringing: Schema.Boolean
   }),
   message: TimerMessage
@@ -90,10 +74,8 @@ export const TimerPage = Html.component({
     ringing: false
   }),
   update: {
-    // Changing anything also silences the air horn.
     PickedMode: ($, { mode }) => $.evolve({ mode, ...stopped }).run(silence),
     PickedDuration: ($, { seconds }) => $.evolve({ duration: seconds, ...stopped }).run(silence),
-    // The run starts at the first tick, which comes right away.
     ClickedStart: ($) =>
       $.evolve($.model.done ? { ...stopped, running: true } : { running: true, startedAt: null }).run(click),
     ClickedStop: ($) => $.evolve({ running: false, banked: elapsedMs($.model), startedAt: null }).run(click),
@@ -122,7 +104,6 @@ export const TimerPage = Html.component({
     const elapsed = elapsedMs(model) / 1000
     const isTimer = model.mode === "timer"
     const remaining = model.duration - elapsed
-    // The ring: a countdown empties it, the stopwatch fills it once a minute.
     const progress = isTimer ? Math.max(0, remaining) / model.duration : (elapsed % 60) / 60
     const display = isTimer ? clock(Math.ceil(remaining)) : elapsed < 60 ? elapsed.toFixed(1) : clock(elapsed)
 
@@ -136,7 +117,6 @@ export const TimerPage = Html.component({
       Card(h)
         .class("grid justify-items-center gap-6 py-8")
         .children(
-          // Countdown or stopwatch.
           h.div
             .class("flex gap-3")
             .attr("role", "radiogroup")

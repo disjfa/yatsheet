@@ -1,24 +1,17 @@
 @import "tailwindcss";
 
-/* Tailwind scans these files for class names. */
 @source "./";
 
-/* Accent colors from the Flat UI "French" palette
-   (https://flatuicolors.com/palette/fr). Change them here and every button,
-   chip and highlight follows. */
 @theme {
-  --color-pop: #fad390; /* Flat Flesh */
-  --color-hot: #e55039; /* Mandarin Red */
-  --color-sapphire: #0c2461; /* Dark Sapphire: outlines on light */
-  --color-livid: #6a89cc; /* Livid: outlines on dark */
+  --color-pop: #fad390;
+  --color-hot: #e55039;
+  --color-sapphire: #0c2461;
+  --color-livid: #6a89cc;
 }
 
-/* Light by default, dark when the device is set to dark. Tailwind's `dark:`
-   variant follows the same setting (prefers-color-scheme). */
 @layer base {
   :root {
     color-scheme: light dark;
-    /* The stopwatch ring's empty track. */
     --track: var(--color-zinc-200);
   }
   @media (prefers-color-scheme: dark) {
@@ -26,8 +19,6 @@
       --track: var(--color-zinc-800);
     }
   }
-  /* Outline and hard-shadow color of the neo-brutalist actions:
-     black on light, near-white on dark so it stays visible. */
   :root {
     --ink: var(--color-sapphire);
   }
@@ -42,7 +33,6 @@
   ::selection {
     @apply bg-red-600 text-white;
   }
-  /* Phones: no grey flash on tap, no double-tap zoom on controls. */
   html {
     -webkit-tap-highlight-color: transparent;
   }
@@ -53,7 +43,6 @@
   label {
     touch-action: manipulation;
   }
-  /* Number inputs: no spinner arrows, they're too small for thumbs. */
   input[type="number"] {
     -moz-appearance: textfield;
   }
@@ -64,9 +53,6 @@
   }
 }
 
-/* Neo-brutalist actions: thick outline, hard offset shadow, 4px corners.
-   Pressing pushes the element into its shadow. `brutal-sm` is the compact
-   version for small controls such as the Yahtzee boxes. */
 @utility brutal {
   border: 2px solid var(--ink);
   border-radius: 4px;

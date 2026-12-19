@@ -30,7 +30,6 @@ export const AppMessage = UiSchema.TaggedEnum({
 const menuLink =
   "rounded-lg px-3 py-1.5 text-sm font-medium text-zinc-600 dark:text-zinc-400 transition hover:bg-black/5 dark:hover:bg-white/5 hover:text-zinc-950 dark:hover:text-white " +
   "aria-[current=page]:bg-black/10 dark:aria-[current=page]:bg-white/10 aria-[current=page]:text-zinc-950 dark:aria-[current=page]:text-white " +
-  // A tab without a link yet (Current game, before a game starts).
   "aria-disabled:pointer-events-none aria-disabled:opacity-40"
 
 export const App = Html.component({
@@ -38,7 +37,6 @@ export const App = Html.component({
   props: Schema.Struct({ route: AppRoute }),
   model: Schema.Struct({ route: AppRoute }),
   message: AppMessage,
-  // The menu's Current game tab is enabled only while a game is in progress.
   reads: { state: Store }
 }).make({
   init: ($) => ({ route: $.props.route }),
@@ -52,8 +50,6 @@ export const App = Html.component({
   head: ({ model }) => [
     Head.titleTemplate((title) => `${title} · Yatsheet`),
     HtmlHead.lang("en"),
-    // The tools overview, About and Rules are view functions, not
-    // components, so their titles are set here.
     ...(model.route._tag === "Tools" ? [Head.title("Tools")] : []),
     ...(model.route._tag === "About" ? [Head.title("About")] : []),
     ...(model.route._tag === "Rules" ? [Head.title(`${gameTypeById(model.route.params.game).title} rules`)] : [])
@@ -61,8 +57,6 @@ export const App = Html.component({
   view: (h, { route }) => {
     const current = h.reads.state.current
     const tabs = [
-      // New game and the tools are opened from the cards on Home, so they
-      // count as Games.
       {
         label: "Games",
         icon: "🏠" as EmojiChar,
@@ -70,7 +64,6 @@ export const App = Html.component({
         active: !["Play", "History", "Result", "About", "NotFound"].includes(route._tag),
         disabled: false
       },
-      // Credits, and where to report a bug.
       {
         label: "About",
         icon: "ℹ️" as EmojiChar,
@@ -78,7 +71,6 @@ export const App = Html.component({
         active: route._tag === "About",
         disabled: false
       },
-      // Every finished game; a game's results count as part of it.
       {
         label: "Past games",
         icon: "🏆" as EmojiChar,
@@ -86,8 +78,6 @@ export const App = Html.component({
         active: route._tag === "History" || route._tag === "Result",
         disabled: false
       },
-      // Always there, so the menu doesn't move, but disabled until a game starts.
-      // Its icon is the game being played (🗒️ or 🎲), or ▶ before one starts.
       {
         label: "Game",
         icon: current === null ? "▶" : gameTypeOfGame(current).icon,
@@ -97,7 +87,6 @@ export const App = Html.component({
       }
     ]
     return h.div.class("min-h-dvh").children(
-      // ---- Top bar: logo everywhere, menu only on wider screens ----------------
       h.header
         .class(
           "sticky top-0 z-20 border-b-2 border-[var(--ink)] bg-zinc-50/85 dark:bg-zinc-950/85 pt-[env(safe-area-inset-top)] backdrop-blur-lg"
@@ -130,19 +119,16 @@ export const App = Html.component({
               )
           )
         ),
-      // Extra bottom padding on phones so the tab bar never covers content.
       h.main.class("mx-auto max-w-6xl px-4 pt-6 pb-32 sm:py-8").children(
         AppRoute.match(route, {
           Index: (route) => Home(h, { key: AppRoute.printPath(route) }),
           NewGame: (route) => {
-            // A rematch starts from an earlier game: same type, name and players.
             const { from: fromId, game } = route.search
             const from =
               fromId === undefined
                 ? undefined
                 : ([current, ...h.reads.state.history].find((g) => g?.id === fromId) ?? undefined)
             return NewGame(h, {
-              // Keyed on both, so another game type or rematch starts a fresh form.
               key: `new:${game}:${fromId ?? ""}`,
               props:
                 from === undefined
@@ -179,7 +165,6 @@ export const App = Html.component({
               )
         })
       ),
-      // ---- Bottom tab bar: phones only, within thumb reach ---------------------
       h.nav
         .attr("aria-label", "Main")
         .class(

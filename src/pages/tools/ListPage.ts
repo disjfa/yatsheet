@@ -5,9 +5,6 @@ import { Button, Card, TextInput } from "../../components/Ui.ts"
 import { List } from "../../tools/ListStore.ts"
 import { Breadcrumb } from "../../components/Breadcrumb.ts"
 
-// A checklist, saved in localStorage (see ListStore.ts). The items live in the
-// shared List atom; this component only keeps the text you're typing.
-
 const ListMessage = UiSchema.TaggedEnum({
   UpdatedDraft: { text: Schema.String },
   SubmittedDraft: {},
@@ -29,7 +26,6 @@ export const ListPage = Html.component({
       const text = $.model.draft.trim()
       if (text === "") return $.model
       const items = $.reads.list
-      // The next id is one past the highest, so update stays pure.
       const id = items.reduce((max, item) => Math.max(max, item.id), 0) + 1
       return $.evolve({ draft: "" }).run(List.set([...items, { id, text, done: false }]))
     },

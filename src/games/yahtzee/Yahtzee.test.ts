@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vite-plus/test"
 import * as Yahtzee from "./Yahtzee.ts"
 
-// Three of each face: exactly 63 in the upper section.
 const upper63 = { ones: 3, twos: 6, threes: 9, fours: 12, fives: 15, sixes: 18 }
 
 describe("totals", () => {

@@ -1,6 +1,4 @@
 {
-  // vite.config.ts runs in Node, not the browser: its own settings, so
-  // Node's types stay out of the app (tsconfig.json).
   "compilerOptions": {
     "target": "ES2022",
     "module": "ESNext",
@@ -10,7 +8,6 @@
     "strict": true,
     "verbatimModuleSyntax": true,
     "skipLibCheck": true,
-    // A referenced project has to emit; only declarations, out of the way.
     "composite": true,
     "emitDeclarationOnly": true,
     "outDir": "node_modules/.tmp/tsconfig.node"

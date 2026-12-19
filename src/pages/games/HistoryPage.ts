@@ -7,13 +7,11 @@ import { Store } from "../../state/GameStore.ts"
 import { PastGameCard, pastGamesGrid } from "./PastGameCard.ts"
 
 const HistoryMessage = UiSchema.TaggedEnum({
-  // Clearing asks first: the first click arms, the second confirms.
   ClickedClearHistory: {},
   ConfirmedClearHistory: {},
   ClickedCancel: {}
 })
 
-// Every finished game, newest first. Home shows only the latest four.
 export const HistoryPage = Html.component({
   name: "HistoryPage",
   model: Schema.Struct({ confirmingClear: Schema.Boolean }),

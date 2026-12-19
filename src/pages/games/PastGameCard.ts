@@ -4,8 +4,6 @@ import { buttonClass, formatDate } from "../../components/Ui.ts"
 import { type Game, standings } from "../../games/Game.ts"
 import { AppRoute } from "../../routes.ts"
 
-// One finished game in a list: Home shows the latest few, Past games all of
-// them. A plain view function; the caller puts it in a list.
 export const PastGameCard = <M>(h: Html.H<M>, game: Game) => {
   const winners = standings(game).filter((s) => s.rank === 1)
   return h.li
@@ -34,8 +32,6 @@ export const PastGameCard = <M>(h: Html.H<M>, game: Game) => {
             ),
           h.p.class("text-xs text-zinc-500").children(game.players.map((p) => p.name).join(", "))
         ),
-      // Opens New game filled in with this game, to add or remove players.
-      // Always shown on phones (no hover there), on hover on desktop.
       h.a
         .class(
           buttonClass("ghost"),
@@ -46,5 +42,4 @@ export const PastGameCard = <M>(h: Html.H<M>, game: Game) => {
     )
 }
 
-// The grid the cards sit in: 2 or 4 across, so Home's four always fill rows.
 export const pastGamesGrid = "grid gap-3 sm:grid-cols-2 xl:grid-cols-4"

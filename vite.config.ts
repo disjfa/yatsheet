@@ -4,10 +4,6 @@ import { createHash } from "node:crypto"
 import { readdirSync, readFileSync } from "node:fs"
 import { defineConfig, type Plugin, lazyPlugins } from "vite-plus"
 
-// Writes `sw.js` (the service worker, see src/sw.js) into the build, with the
-// list of files to keep offline: everything Vite built plus everything in
-// public/. The cache name hashes that list, so each deploy with changes
-// gets a new worker, which swaps in the new files.
 const serviceWorker = (): Plugin => ({
   name: "yatsheet-service-worker",
   apply: "build",
@@ -45,17 +41,11 @@ export default defineConfig({
     printWidth: 120,
     arrowParens: "always"
   },
-  // Served from https://disjfa.github.io/yatsheet/. In code, use
-  // `import.meta.env.BASE_URL` instead of hard-coding this path.
   base: "/yatsheet/",
   plugins: lazyPlugins(() => [
     tailwindcss(),
     serviceWorker(),
-    // The Effect UI inspector, in the corner of the page during `vp dev`
-    // only. Leaves out the Timer's ticks, ten a second.
     DevToolsVite.plugin({ overlay: { position: "BottomRight", exclude: ["Ticked"] } })
   ]),
-  // Listen on your network too, so you can open the dev server on your phone
-  // (Vite prints the "Network:" URL when it starts).
   server: { host: true }
 })

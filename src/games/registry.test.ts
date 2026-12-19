@@ -3,9 +3,6 @@ import { catalog, StarId } from "../catalog.ts"
 import { Game, readSavedState } from "./Game.ts"
 import { allGameTypes, GameId, gameTypes } from "./registry.ts"
 
-// What every game type has to live up to. A new game type is checked here
-// without writing a test of its own.
-
 const playersFor = (count: number) => Array.from({ length: count }, (_, i) => ({ id: `p${i}`, name: `P${i}` }))
 
 describe.each(allGameTypes.map((g) => [g.id, g] as const))("%s", (id, gameType) => {
@@ -25,7 +22,6 @@ describe.each(allGameTypes.map((g) => [g.id, g] as const))("%s", (id, gameType) 
     expect(gameType.rules.sections.length).toBeGreaterThan(0)
   })
 
-  // At both ends of its player count.
   it.each([gameType.players.min, gameType.players.max])(
     "starts with %i players: saved, read back, all at 0",
     (count) => {

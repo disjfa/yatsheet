@@ -2,7 +2,6 @@ import type { GameType } from "../GameType.ts"
 import * as OhHell from "./OhHell.ts"
 import { ohHellRules } from "./rules.ts"
 
-// 2 = rounds start at the most cards and go down (was 1 up to 7 and back).
 const version = 2
 
 export const ohhell: GameType<OhHell.Sheet, OhHell.Action> = {
@@ -22,7 +21,6 @@ export const ohhell: GameType<OhHell.Sheet, OhHell.Action> = {
   total: (sheet, _, playerId) => OhHell.total(sheet.rounds, playerId),
   isOver: (sheet, players) => OhHell.currentRound(sheet.rounds, players) === -1,
   overReason: "All rounds are played.",
-  // Rounds that were played; a game finished early leaves the rest out.
   breakdown: (sheet, players) =>
     sheet.rounds
       .map((round, i) => ({ round, label: `${i + 1} · ${round.cards} ${round.cards === 1 ? "card" : "cards"}` }))

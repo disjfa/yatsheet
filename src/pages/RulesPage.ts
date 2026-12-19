@@ -7,16 +7,12 @@ import { type GameId, gameTypeById } from "../games/registry.ts"
 import type { RulesSection } from "../games/Rules.ts"
 import { AppRoute } from "../routes.ts"
 
-// A game's rules, as a reminder at the table. A plain view function: it has
-// no state. Its title is set in App's `head`.
-
 const section = <M>(h: Html.H<M>, s: RulesSection) =>
   h.section
     .key(s.title)
     .class("grid gap-3")
     .children(
       h.h2.class("text-3xl font-light tracking-tight lowercase").children(s.title),
-      // Explanation first, then the steps, then the points table.
       s.text?.map((p, i) => h.p.key(String(i)).class("text-zinc-700 dark:text-zinc-300").children(p)),
       s.steps !== undefined &&
         h.ol
@@ -59,8 +55,6 @@ const section = <M>(h: Html.H<M>, s: RulesSection) =>
 export const RulesIntro = <M>(h: Html.H<M>, id: GameId) =>
   h.p.class("text-lg text-zinc-600 dark:text-zinc-400").children(gameTypeById(id).rules.intro)
 
-// The rules below the title and intro: shared by the rules page and the
-// rules dialog on the score sheet.
 export const RulesBody = <M>(h: Html.H<M>, id: GameId) => {
   const gameType = gameTypeById(id)
   const rules = gameType.rules

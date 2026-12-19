@@ -11,11 +11,9 @@ import { AppRoute } from "../routes.ts"
 import { Emoji } from "../components/Emoji.ts"
 import { PastGameCard, pastGamesGrid } from "./games/PastGameCard.ts"
 
-// How many past games Home shows; Past games has the rest.
 const RECENT = 4
 
 const HomeMessage = UiSchema.TaggedEnum({
-  // Destructive buttons ask first: the first click arms, the second confirms.
   ClickedDiscard: {},
   ConfirmedDiscard: {},
   ClickedCancel: {},
@@ -26,7 +24,6 @@ export const Home = Html.component({
   name: "Home",
   model: Schema.Struct({ confirming: Schema.NullOr(Schema.Literals(["discard"])) }),
   message: HomeMessage,
-  // Read the saved state and the starred game types. No copy goes into the Model.
   reads: { state: Store, starred: Starred }
 }).make({
   init: () => ({ confirming: null }),
@@ -41,13 +38,9 @@ export const Home = Html.component({
     const { current, history } = h.reads.state
     const starred = h.reads.starred
 
-    // Games and tools share one kind of card: a link, and a star button
-    // beside it (a button can't sit inside a link). A game opens New game
-    // with it preselected; a tool opens its page.
     const items = catalog
     const card = (item: Entry, key: string) => {
       const isStarred = starred.includes(item.id)
-      // Games have a rules link below the card text; tools don't.
       const hasRules = item.rules !== null
       return h.li
         .key(key)
@@ -64,7 +57,6 @@ export const Home = Html.component({
               h.span.class("text-2xl").children(Emoji(h, item.icon)),
               h.span.class("text-sm leading-tight font-semibold sm:text-base").children(item.title),
               h.span.class("text-sm opacity-70").children(item.description),
-              // Tools have no players, so no count.
               item.players !== null &&
                 h.span.class("text-xs font-semibold text-zinc-500").children(playersLabel(item.players))
             ),
@@ -80,7 +72,6 @@ export const Home = Html.component({
             )
             .on("click", HomeMessage.ToggledStar({ id: item.id }))
             .children(isStarred ? "★" : "☆"),
-          // Beside the card link, not in it: a link can't sit inside a link.
           item.rules !== null &&
             h.a
               .class(buttonClass("ghost"), "absolute bottom-2 left-1.5 min-h-9 px-2 py-1 text-xs sm:left-2.5")
@@ -89,9 +80,7 @@ export const Home = Html.component({
               .children(Emoji(h, "📃"), "Rules")
         )
     }
-    // In the order they were starred.
     const starredItems = starred.flatMap((id) => items.filter((item) => item.id === id))
-    // Two columns, also on phones. The gap leaves room for the hard shadows.
     const grid = "grid grid-cols-2 gap-3 lg:grid-cols-3"
 
     return h.div.class("grid gap-10").children(
@@ -106,7 +95,6 @@ export const Home = Html.component({
             .children("Add players, enter points per round, and let the totals add themselves up.")
         ),
 
-      // ---- The game in progress -------------------------------------------
       current === null
         ? Card(h)
             .class("grid justify-items-start gap-1 py-5")
@@ -156,28 +144,29 @@ export const Home = Html.component({
               )
             ),
 
-      // ---- Starred and all game types --------------------------------------
-      h.section.class("grid gap-4").children(
-        h.h2.class("text-4xl font-light tracking-tight sm:text-5xl lowercase").children("Start a game"),
-        starredItems.length > 0 &&
-          h.div.class("grid gap-3").children(
-            h.h3
-              .class("text-3xl font-light tracking-tight text-amber-600 dark:text-amber-400 lowercase")
-              .children("★ Starred"),
-            // Keys are prefixed so a starred card and its copy below are separate rows.
-            h.ul.class(grid).children(starredItems.map((item) => card(item, `starred-${item.id}`)))
-          ),
-        h.div
-          .class("grid gap-3")
-          .children(
-            h.h3.class("text-3xl font-light tracking-tight text-zinc-500 lowercase").children("All games"),
-            starredItems.length === 0 &&
-              h.p.class("text-sm text-zinc-500").children("Tap ☆ to pin a game or tool to the top."),
-            h.ul.class(grid).children(items.map((item) => card(item, item.id)))
-          )
-      ),
+      h.section
+        .class("grid gap-4")
+        .children(
+          h.h2.class("text-4xl font-light tracking-tight sm:text-5xl lowercase").children("Start a game"),
+          starredItems.length > 0 &&
+            h.div
+              .class("grid gap-3")
+              .children(
+                h.h3
+                  .class("text-3xl font-light tracking-tight text-amber-600 dark:text-amber-400 lowercase")
+                  .children("★ Starred"),
+                h.ul.class(grid).children(starredItems.map((item) => card(item, `starred-${item.id}`)))
+              ),
+          h.div
+            .class("grid gap-3")
+            .children(
+              h.h3.class("text-3xl font-light tracking-tight text-zinc-500 lowercase").children("All games"),
+              starredItems.length === 0 &&
+                h.p.class("text-sm text-zinc-500").children("Tap ☆ to pin a game or tool to the top."),
+              h.ul.class(grid).children(items.map((item) => card(item, item.id)))
+            )
+        ),
 
-      // ---- Past games: the latest four; the rest on their own page -----------
       h.section.class("grid gap-4").children(
         h.div.class("flex items-center justify-between gap-3").children(
           h.h2.class("text-4xl font-light tracking-tight sm:text-5xl lowercase").children("Past games"),

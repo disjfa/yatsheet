@@ -1,9 +1,4 @@
-// The service worker: keeps the app working offline once it's been opened.
-// The build (see vite.config.ts) fills in the version and file list, and
-// writes this file to dist/sw.js. It is not bundled or type-checked.
-
 const CACHE = "yatsheet-__VERSION__"
-// Paths relative to the worker, so they work under the /yatsheet/ base.
 const FILES = __FILES__
 
 self.addEventListener("install", (event) => {
@@ -15,7 +10,6 @@ self.addEventListener("install", (event) => {
   )
 })
 
-// Drop the files of older versions.
 self.addEventListener("activate", (event) => {
   event.waitUntil(
     caches
@@ -31,23 +25,18 @@ self.addEventListener("fetch", (event) => {
   const request = event.request
   if (request.method !== "GET" || new URL(request.url).origin !== self.location.origin) return
 
-  // Pages: ask the network first, so a reload with internet always gets the
-  // latest version (`no-cache` skips the browser's own HTTP cache). Offline,
-  // or when the network takes over 3 seconds, open the saved app instead:
-  // every page (/play, /games/…) is the same app.
   if (request.mode === "navigate") {
     event.respondWith(networkFirst(request))
     return
   }
 
-  // Built files have a hash in their name, so a saved copy is never stale.
   event.respondWith(caches.match(request).then((cached) => cached ?? fetch(request)))
 })
 
 const networkFirst = async (request) => {
   const saved = () => caches.match("./", { cacheName: CACHE })
   const network = fetch(request, { cache: "no-cache" })
-  network.catch(() => {}) // a late failure after the timeout is fine
+  network.catch(() => {})
   const slow = new Promise((resolve) => setTimeout(resolve, 3000, "slow"))
   try {
     const first = await Promise.race([network, slow])

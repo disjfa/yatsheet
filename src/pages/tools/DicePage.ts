@@ -4,13 +4,6 @@ import { Html } from "effect/ui/html"
 import { Button, Card } from "../../components/Ui.ts"
 import { Breadcrumb } from "../../components/Breadcrumb.ts"
 
-// Roll a d6, d12 or d20.
-//
-// `update` must stay pure, so it can't roll a random number itself. It runs a
-// Command instead; the runtime runs it and sends the result back as a message.
-// The Command returns a fraction (0–1), and `update` turns it into a face for
-// the die you picked. Now and then the die falls off the table.
-
 const Sides = Schema.Literals([6, 12, 20])
 type Sides = typeof Sides.Type
 const allSides: ReadonlyArray<Sides> = [6, 12, 20]
@@ -64,7 +57,6 @@ export const DicePage = Html.component({
       Card(h)
         .class("grid justify-items-center gap-8 py-10")
         .children(
-          // Which die: d6, d12 or d20.
           h.div
             .class("flex gap-3")
             .attr("role", "radiogroup")
@@ -85,8 +77,7 @@ export const DicePage = Html.component({
               )
             ),
           model.fellOff && !rolling
-            ? // Fell off the table: an empty spot where the die was.
-              h.div
+            ? h.div
                 .class(
                   "grid size-40 place-items-center rounded-[4px] border-4 border-dashed border-zinc-400 text-5xl text-zinc-400 dark:border-zinc-600"
                 )

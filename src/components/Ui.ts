@@ -1,11 +1,6 @@
 import type { Html } from "effect/ui/html"
 import { Emoji } from "./Emoji.ts"
 
-// The app's styled building blocks. These are view functions, not
-// components: no state, they return a builder the caller keeps chaining on,
-// e.g. `Button(h, "primary").on("click", ...).children("Save")`.
-// `.class(...)` appends, so callers can add their own classes too.
-
 export type ButtonVariant = "primary" | "secondary" | "ghost"
 
 const buttonBase =
@@ -15,14 +10,12 @@ const buttonBase =
   "disabled:pointer-events-none disabled:opacity-40"
 
 const buttonVariants: Record<ButtonVariant, string> = {
-  // Sharp, flat colors with the `brutal` outline and hard shadow (style.css).
   primary: "brutal bg-hot text-zinc-950 hover:brightness-105",
   secondary: "brutal bg-pop text-zinc-950 hover:brightness-105",
   ghost:
     "text-zinc-600 dark:text-zinc-400 hover:bg-black/5 dark:hover:bg-white/5 hover:text-zinc-950 dark:hover:text-white"
 }
 
-// A class string, for when a link should look like a button.
 export const buttonClass = (variant: ButtonVariant = "secondary") => `${buttonBase} ${buttonVariants[variant]}`
 
 export const Button = <M>(h: Html.H<M>, variant: ButtonVariant = "secondary") =>
@@ -30,7 +23,6 @@ export const Button = <M>(h: Html.H<M>, variant: ButtonVariant = "secondary") =>
 
 export const TextInput = <M>(h: Html.H<M>) =>
   h.input.class(
-    // text-base (16px): smaller text makes iOS zoom in when the field gets focus.
     "brutal-sm w-full min-h-11 bg-white dark:bg-zinc-900 px-4 py-2.5 text-base font-medium text-zinc-900 dark:text-zinc-100 " +
       "placeholder:text-zinc-500 focus:bg-pop/40 dark:focus:bg-zinc-800 focus:shadow-[4px_4px_0_0_var(--color-hot)] focus:outline-none"
   )
@@ -45,7 +37,6 @@ export const Chip = <M>(h: Html.H<M>) =>
     "inline-flex items-center gap-1 rounded-[4px] border-2 border-[var(--ink)] bg-pop px-2 py-0.5 text-xs font-bold text-zinc-950"
   )
 
-// A medal for the top three, the rank number for the rest.
 export const medal = <M>(h: Html.H<M>, rank: number) =>
   rank === 1
     ? Emoji(h, "🥇", "1st")

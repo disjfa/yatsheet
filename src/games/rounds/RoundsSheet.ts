@@ -6,13 +6,7 @@ import { standings } from "../Game.ts"
 import { Store } from "../../state/GameStore.ts"
 import { sheetAction } from "../../state/reduce.ts"
 
-// The score sheet for round-based games: one table, players across, rounds
-// down, every cell an input. Once everyone has a score in the last row, the
-// store adds a new empty row below it. Totals are computed in `view`, never
-// stored.
-
 const RoundsSheetMessage = UiSchema.TaggedEnum({
-  // The raw text from the input. `update` decides what it means.
   EnteredScore: { round: Schema.Number, playerId: Schema.String, value: Schema.String },
   ClickedRemoveRound: { round: Schema.Number }
 })
@@ -26,7 +20,6 @@ export const RoundsSheet = Html.component({
   init: () => null,
   update: {
     EnteredScore: ($, { round, playerId, value }) => {
-      // Empty clears the box. Half-typed text like "-" is ignored until it's a number.
       if (value.trim() === "")
         return $.run(Store.set(sheetAction("rounds", { _tag: "SetScore", round, playerId, score: null })))
       const score = Number(value)
@@ -44,7 +37,6 @@ export const RoundsSheet = Html.component({
     const last = rounds.length - 1
 
     return h.section.class("grid gap-2").children(
-      // `table-fixed` + `w-full`: player columns share the width, nothing scrolls.
       h.div.class("brutal bg-white dark:bg-zinc-900").children(
         h.table.class("w-full table-fixed border-collapse").children(
           h.thead.children(
@@ -62,7 +54,6 @@ export const RoundsSheet = Html.component({
                 .key(String(r))
                 .class("border-b border-black/5 dark:border-white/5", open && "bg-pop/25")
                 .children(
-                  // Tap a round number to remove that round.
                   h.th.class("px-0.5").children(
                     open
                       ? h.span
@@ -89,7 +80,6 @@ export const RoundsSheet = Html.component({
                       .children(
                         h.input
                           .attr("type", "number")
-                          // "Next" on the phone keyboard jumps to the next player's box.
                           .attr("enterkeyhint", "next")
                           .attr("placeholder", open ? "–" : "0")
                           .attr("aria-label", `${p.name}, round ${r + 1}`)

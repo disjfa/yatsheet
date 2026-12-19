@@ -3,7 +3,6 @@ import { tools } from "../../catalog.ts"
 import { Emoji } from "../../components/Emoji.ts"
 import { Breadcrumb } from "../../components/Breadcrumb.ts"
 
-// A plain view function: the overview has no state of its own.
 export const ToolsPage = <M>(h: Html.H<M>) =>
   h.div.class("mx-auto grid max-w-3xl gap-8").children(
     h.div

@@ -19,7 +19,6 @@ const ResultMessage = UiSchema.TaggedEnum({
 const findGame = (state: { readonly history: ReadonlyArray<Game> }, id: string) =>
   state.history.find((g) => g.id === id)
 
-// The podium's step heights, by place (1st is tallest).
 const podiumHeight = ["h-36", "h-28", "h-20"]
 
 export const ResultPage = Html.component({
@@ -55,13 +54,11 @@ export const ResultPage = Html.component({
     }
     const ranked = standings(game)
     const winners = ranked.filter((s) => s.rank === 1)
-    // Podium order: 2nd, 1st, 3rd.
     const podium = [ranked[1], ranked[0], ranked[2]].filter((s) => s !== undefined)
     const minutes =
       game.finishedAt === null ? null : Math.max(1, Math.round((game.finishedAt - game.startedAt) / 60000))
 
     return h.div.class("grid gap-8").children(
-      // ---- Header ----------------------------------------------------------
       h.div.class("flex flex-wrap items-end justify-between gap-4").children(
         h.div.class("grid gap-2").children(
           Breadcrumb(h, game.title, [{ label: "Past games", href: AppRoute.History.href() }]),
@@ -87,7 +84,6 @@ export const ResultPage = Html.component({
                   .children("Yes, delete")
               ]
             : Button(h, "ghost").on("click", ResultMessage.ClickedDelete()).children("Delete"),
-          // Opens New game filled in with this game, to add or remove players.
           h.a
             .class(buttonClass("primary"))
             .attr("href", AppRoute.NewGame.href({ search: { game: game.sheet._tag, from: game.id } }))
@@ -95,7 +91,6 @@ export const ResultPage = Html.component({
         )
       ),
 
-      // ---- Winner and podium ---------------------------------------------
       Card(h)
         .class("grid justify-items-center gap-6 px-4 py-8 text-center sm:py-10")
         .children(
@@ -138,7 +133,6 @@ export const ResultPage = Html.component({
             )
         ),
 
-      // ---- Full standings and breakdown ----------------------------------
       h.div.class("grid items-start gap-6 lg:grid-cols-2").children(
         Card(h)
           .class("grid gap-3 p-5")
@@ -167,12 +161,9 @@ export const ResultPage = Html.component({
   }
 })
 
-// A read-only summary of the sheet: points per round, or the Yahtzee sums.
-// Labels are unique, so they double as row keys.
 const breakdown = <M>(h: Html.H<M>, game: Game) => {
   const th = "truncate px-1 py-1.5 text-right font-semibold"
   const td = "px-1 py-1.5 text-right tabular-nums"
-  // How the totals came about, as the game type tells it.
   const rows = gameTypeOfGame(game).breakdown(game.sheet, game.players)
   return h.table.class("w-full table-fixed text-sm").children(
     h.thead.children(
