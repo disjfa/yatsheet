@@ -11,7 +11,7 @@ export const PastGameCard = <M>(h: Html.H<M>, game: Game) => {
     .class("group relative")
     .children(
       h.a
-        .class("brutal grid h-full gap-3 bg-white p-5 hover:bg-pop hover:text-zinc-950 dark:bg-zinc-900")
+        .class("surface grid h-full gap-3 p-5 hover:bg-pop hover:text-zinc-950")
         .attr("href", AppRoute.Result.href({ params: { id: game.id } }))
         .children(
           h.div
@@ -28,7 +28,7 @@ export const PastGameCard = <M>(h: Html.H<M>, game: Game) => {
               Emoji(h, "🏆"),
               " ",
               h.strong.class("text-zinc-950 dark:text-white").children(winners.map((w) => w.player.name).join(" & ")),
-              h.span.class("text-zinc-600 dark:text-zinc-400").children(` · ${winners[0]?.total ?? 0} pts`)
+              h.span.class("muted").children(` · ${winners[0]?.total ?? 0} pts`)
             ),
           h.p.class("text-xs text-zinc-500").children(game.players.map((p) => p.name).join(", "))
         ),

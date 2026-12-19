@@ -11,7 +11,7 @@ const section = <M>(h: Html.H<M>, s: RulesSection) =>
     .key(s.title)
     .class("grid gap-3")
     .children(
-      h.h2.class("text-3xl font-light tracking-tight lowercase").children(s.title),
+      h.h2.class("title-card").children(s.title),
       s.text?.map((p, i) => h.p.key(String(i)).class("text-zinc-700 dark:text-zinc-300").children(p)),
       s.steps !== undefined &&
         h.ol
@@ -19,7 +19,7 @@ const section = <M>(h: Html.H<M>, s: RulesSection) =>
           .children(s.steps.map((step, i) => h.li.key(String(i)).class("pl-1").children(step))),
       s.table !== undefined &&
         h.div
-          .class("brutal-sm overflow-hidden bg-white dark:bg-zinc-900")
+          .class("surface-sm overflow-hidden")
           .children(
             h.table
               .class("w-full border-collapse text-sm")
@@ -52,7 +52,7 @@ const section = <M>(h: Html.H<M>, s: RulesSection) =>
     )
 
 export const RulesIntro = <M>(h: Html.H<M>, id: GameId) =>
-  h.p.class("text-lg text-zinc-600 dark:text-zinc-400").children(gameTypeById(id).rules.intro)
+  h.p.class("muted text-lg").children(gameTypeById(id).rules.intro)
 
 export const RulesBody = <M>(h: Html.H<M>, id: GameId) => {
   const gameType = gameTypeById(id)

@@ -140,10 +140,7 @@ export const TimerPage = Html.component({
                     .key(String(seconds))
                     .attr("type", "button")
                     .attr("aria-pressed", model.duration === seconds ? "true" : "false")
-                    .class(
-                      "brutal-sm min-h-10 min-w-14 cursor-pointer px-2 text-sm font-bold tabular-nums",
-                      model.duration === seconds ? "bg-pop text-zinc-950" : "bg-white dark:bg-zinc-900"
-                    )
+                    .class("toggle brutal-sm min-h-10 min-w-14 px-2 text-sm tabular-nums")
                     .on("click", TimerMessage.PickedDuration({ seconds }))
                     .children(seconds < 60 ? `${seconds}s` : `${seconds / 60}m`)
                 )

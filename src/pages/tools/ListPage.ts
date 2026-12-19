@@ -85,7 +85,7 @@ export const ListPage = Html.component({
                 )
               ),
           items.length > 0 &&
-            h.div.class("flex items-center justify-between text-sm text-zinc-600 dark:text-zinc-400").children(
+            h.div.class("caption flex items-center justify-between").children(
               h.span(`${left} left · ${done} done`),
               Button(h, "ghost")
                 .on("click", ListMessage.ClickedClearDone())

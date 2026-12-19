@@ -37,7 +37,7 @@ export const RoundsSheet = Html.component({
     const last = rounds.length - 1
 
     return h.section.class("grid gap-2").children(
-      h.div.class("brutal bg-white dark:bg-zinc-900").children(
+      h.div.class("surface").children(
         h.table.class("w-full table-fixed border-collapse").children(
           h.thead.children(
             h.tr.class("border-b-2 border-[var(--ink)]").children(
@@ -99,7 +99,7 @@ export const RoundsSheet = Html.component({
             })
           ),
           h.tfoot.children(
-            h.tr.class("border-t-2 border-[var(--ink)] bg-pop text-zinc-950").children(
+            h.tr.class("row-total").children(
               h.th.class("py-2 text-xs font-normal").children("Σ"),
               game.players.map((p) => {
                 const s = ranks.get(p.id)

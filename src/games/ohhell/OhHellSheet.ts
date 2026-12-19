@@ -104,17 +104,15 @@ export const OhHellSheet = Html.component({
             "text-sm",
             s.tone === "error" && "font-semibold text-red-700 dark:text-red-300",
             s.tone === "ok" && "font-semibold text-emerald-700 dark:text-emerald-300",
-            s.tone === "muted" && "text-zinc-600 dark:text-zinc-400"
+            s.tone === "muted" && "muted"
           )
           .children(s.text)
 
-      return h.div.class("brutal grid gap-4 bg-white p-4 sm:p-5 dark:bg-zinc-900").children(
+      return h.div.class("panel").children(
         h.div
           .class("flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1")
           .children(
-            h.h2
-              .class("text-3xl font-light tracking-tight lowercase")
-              .children(`Round ${shown + 1} of ${rounds.length}`),
+            h.h2.class("title-card").children(`Round ${shown + 1} of ${rounds.length}`),
             h.p
               .class("text-sm font-semibold")
               .children(
@@ -198,7 +196,7 @@ export const OhHellSheet = Html.component({
       return { main: "", sub: "", score: null }
     }
 
-    const table = h.div.class("brutal bg-white dark:bg-zinc-900").children(
+    const table = h.div.class("surface").children(
       h.table.class("w-full table-fixed border-collapse").children(
         h.thead.children(
           h.tr.class("border-b-2 border-[var(--ink)]").children(
@@ -250,7 +248,7 @@ export const OhHellSheet = Html.component({
           })
         ),
         h.tfoot.children(
-          h.tr.class("border-t-2 border-[var(--ink)] bg-pop text-zinc-950").children(
+          h.tr.class("row-total").children(
             h.th.class("text-xs font-semibold text-zinc-600").children("Σ"),
             players.map((p) => {
               const s = ranks.get(p.id)

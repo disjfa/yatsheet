@@ -92,3 +92,90 @@
     box-shadow: 0 0 0 0 var(--ink);
   }
 }
+
+@utility surface {
+  @apply brutal bg-white dark:bg-zinc-900;
+}
+
+@utility surface-sm {
+  @apply brutal-sm bg-white dark:bg-zinc-900;
+}
+
+@utility card {
+  @apply surface p-6;
+}
+
+@utility panel {
+  @apply surface grid gap-4 p-4 sm:p-5;
+}
+
+@utility muted {
+  @apply text-zinc-600 dark:text-zinc-400;
+}
+
+@utility caption {
+  @apply text-sm text-zinc-600 dark:text-zinc-400;
+}
+
+@utility title-page {
+  @apply text-5xl font-light tracking-tight break-words sm:text-7xl;
+}
+
+@utility title-section {
+  @apply text-4xl font-light tracking-tight lowercase sm:text-5xl;
+}
+
+@utility title-card {
+  @apply text-3xl font-light tracking-tight lowercase;
+}
+
+@utility btn {
+  @apply inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-[4px] px-4 py-2.5 text-sm font-bold transition select-none;
+  @apply focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-500;
+  @apply disabled:pointer-events-none disabled:opacity-40;
+}
+
+@utility btn-primary {
+  @apply brutal bg-hot text-zinc-950 hover:brightness-105;
+}
+
+@utility btn-secondary {
+  @apply brutal bg-pop text-zinc-950 hover:brightness-105;
+}
+
+@utility btn-danger {
+  @apply brutal bg-red-700 text-white hover:brightness-110;
+}
+
+@utility btn-ghost {
+  @apply text-zinc-600 hover:bg-black/5 hover:text-zinc-950 dark:text-zinc-400 dark:hover:bg-white/5 dark:hover:text-white;
+}
+
+@utility field {
+  @apply brutal-sm min-h-11 w-full bg-white px-4 py-2.5 text-base font-medium text-zinc-900 dark:bg-zinc-900 dark:text-zinc-100;
+  @apply placeholder:text-zinc-500 focus:bg-pop/40 focus:shadow-[4px_4px_0_0_var(--color-hot)] focus:outline-none dark:focus:bg-zinc-800;
+}
+
+@utility field-number {
+  @apply brutal-sm min-h-11 w-full min-w-0 bg-white px-3 text-base font-semibold tabular-nums dark:bg-zinc-900;
+  @apply placeholder:font-normal placeholder:text-zinc-500 focus:shadow-[4px_4px_0_0_var(--color-hot)] focus:outline-none;
+}
+
+@utility toggle {
+  @apply cursor-pointer bg-white font-bold dark:bg-zinc-900;
+  &:is([aria-checked="true"], [aria-pressed="true"]) {
+    @apply bg-pop text-zinc-950;
+  }
+}
+
+@utility chip {
+  @apply inline-flex items-center gap-1 rounded-[4px] border-2 border-[var(--ink)] bg-pop px-2 py-0.5 text-xs font-bold text-zinc-950;
+}
+
+@utility alert {
+  @apply brutal-sm bg-hot px-4 py-2.5 text-sm font-bold text-zinc-950;
+}
+
+@utility row-total {
+  @apply border-t-2 border-[var(--ink)] bg-pop text-zinc-950;
+}

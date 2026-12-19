@@ -64,10 +64,8 @@ export const AboutPage = <M>(h: Html.H<M>) =>
     Card(h)
       .class("grid gap-4")
       .children(
-        h.h2.class("text-3xl font-light tracking-tight lowercase").children("Found a bug? Have an idea?"),
-        h.p
-          .class("text-zinc-600 dark:text-zinc-400")
-          .children("Open an issue on GitHub. Ideas for new games and tools are welcome too."),
+        h.h2.class("title-card").children("Found a bug? Have an idea?"),
+        h.p.class("muted").children("Open an issue on GitHub. Ideas for new games and tools are welcome too."),
         h.div
           .class("flex flex-wrap gap-3")
           .children(
@@ -77,12 +75,12 @@ export const AboutPage = <M>(h: Html.H<M>) =>
       ),
 
     h.section.class("grid gap-4").children(
-      h.h2.class("text-4xl font-light tracking-tight lowercase sm:text-5xl").children("Thanks to"),
+      h.h2.class("title-section").children("Thanks to"),
       h.ul.class("grid gap-3").children(
         credits.map((c) =>
           h.li
             .key(c.name)
-            .class("brutal-sm grid gap-1 bg-white px-4 py-3 dark:bg-zinc-900")
+            .class("surface-sm grid gap-1 px-4 py-3")
             .children(
               h.div
                 .class("flex flex-wrap items-baseline justify-between gap-2")
@@ -94,7 +92,7 @@ export const AboutPage = <M>(h: Html.H<M>) =>
                     .children(c.name),
                   c.license !== null && h.span.class("text-xs font-medium text-zinc-500").children(c.license)
                 ),
-              h.p.class("text-sm text-zinc-600 dark:text-zinc-400").children(c.what)
+              h.p.class("caption").children(c.what)
             )
         )
       )

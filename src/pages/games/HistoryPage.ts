@@ -39,7 +39,7 @@ export const HistoryPage = Html.component({
                 ? h.div
                     .class("flex flex-wrap items-center gap-2")
                     .children(
-                      h.span.class("text-sm text-zinc-600 dark:text-zinc-400").children("Delete all past games?"),
+                      h.span.class("caption").children("Delete all past games?"),
                       Button(h, "ghost").on("click", HistoryMessage.ClickedCancel()).children("Cancel"),
                       Button(h, "danger").on("click", HistoryMessage.ConfirmedClearHistory()).children("Delete all")
                     )

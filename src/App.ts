@@ -156,7 +156,7 @@ export const App = Html.component({
                   .class("grid place-items-center gap-4 py-24 text-center")
                   .children(
                     h.p.class("text-9xl font-thin text-red-600").children("404"),
-                    h.h1.class("text-4xl font-light tracking-tight sm:text-5xl lowercase").children("Page not found"),
+                    h.h1.class("title-section").children("Page not found"),
                     Button(h, "secondary").on("click", AppMessage.ClickedHome()).children("Go home")
                   )
               )

@@ -146,7 +146,7 @@ export const YahtzeeSheet = Html.component({
       strong = false
     ) =>
       h.tr.class("border-y-2 border-[var(--ink)] bg-pop text-zinc-950").children(
-        h.th.class(labelCell, "text-xs font-semibold text-zinc-600 dark:text-zinc-400 uppercase").children(label),
+        h.th.class(labelCell, "muted text-xs font-semibold uppercase").children(label),
         values.map((v, i) =>
           h.td
             .key(String(i))
@@ -158,7 +158,7 @@ export const YahtzeeSheet = Html.component({
         )
       )
 
-    return h.div.class("brutal bg-white dark:bg-zinc-900").children(
+    return h.div.class("surface").children(
       h.table.class("w-full table-fixed border-collapse text-sm").children(
         h.thead.children(
           h.tr.class("border-b border-black/10 dark:border-white/10").children(

@@ -26,12 +26,12 @@ export const PageHeader = <M>(h: Html.H<M>, options: PageHeaderOptions<M>) => {
       options.above,
       h.h1
         .class(
-          "text-5xl font-light tracking-tight break-words sm:text-7xl",
+          "title-page",
           options.icon !== undefined && "flex items-center gap-3",
           options.ownTitle !== true && "lowercase"
         )
         .children(options.icon !== undefined && Emoji(h, options.icon), options.title),
-      options.intro !== undefined && h.p.class("text-zinc-600 dark:text-zinc-400").children(options.intro),
+      options.intro !== undefined && h.p.class("muted").children(options.intro),
       options.below
     )
 }

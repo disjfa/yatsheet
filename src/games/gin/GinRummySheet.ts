@@ -102,7 +102,7 @@ export const GinRummySheet = Html.component({
       onInput: (value: string) => typeof GinRummySheetMessage.Type
     ) =>
       h.label.class("grid gap-1.5").children(
-        h.span.class("text-sm text-zinc-600 dark:text-zinc-400").children(label),
+        h.span.class("caption").children(label),
         NumberInput(h)
           .attr("min", "0")
           .attr("max", String(max))
@@ -111,10 +111,10 @@ export const GinRummySheet = Html.component({
       )
 
     const form = h.form
-      .class("brutal grid gap-4 bg-white p-4 sm:p-5 dark:bg-zinc-900")
+      .class("panel")
       .on("submit", GinRummySheetMessage.SubmittedHand())
       .children(
-        h.h2.class("text-3xl font-light tracking-tight lowercase").children(`Hand ${hands.length + 1}`),
+        h.h2.class("title-card").children(`Hand ${hands.length + 1}`),
         h.div
           .class("grid grid-cols-4 gap-2")
           .attr("role", "radiogroup")
@@ -130,9 +130,7 @@ export const GinRummySheet = Html.component({
           ),
         model.kind !== "draw" &&
           h.div.class("grid gap-1.5").children(
-            h.span
-              .class("text-sm text-zinc-600 dark:text-zinc-400")
-              .children(model.kind === "knock" ? "Who knocked?" : "Who went gin?"),
+            h.span.class("caption").children(model.kind === "knock" ? "Who knocked?" : "Who went gin?"),
             h.div
               .class("grid grid-cols-2 gap-2")
               .attr("role", "radiogroup")
@@ -169,7 +167,7 @@ export const GinRummySheet = Html.component({
           )
           .children(
             "missing" in result
-              ? h.span.class("font-normal text-zinc-600 dark:text-zinc-400").children(result.missing)
+              ? h.span.class("muted font-normal").children(result.missing)
               : preview?._tag === "Draw"
                 ? "A draw: nobody scores."
                 : preview?._tag === "Won"
@@ -178,16 +176,14 @@ export const GinRummySheet = Html.component({
           ),
         h.button
           .attr("type", "submit")
-          .class(
-            "brutal min-h-12 cursor-pointer bg-hot px-6 text-base font-bold text-zinc-950 disabled:pointer-events-none disabled:opacity-40 sm:justify-self-start"
-          )
+          .class("btn btn-primary min-h-12 px-6 text-base sm:justify-self-start")
           .disabled(!("hand" in result))
           .children("Add hand")
       )
 
     const finals = players.map((p) => ({ player: p, ...GinRummy.finalOf(hands, players, p.id) }))
     const cell = "px-1 py-2 text-center tabular-nums"
-    const table = h.div.class("brutal bg-white dark:bg-zinc-900").children(
+    const table = h.div.class("surface").children(
       h.table.class("w-full table-fixed border-collapse").children(
         h.thead.children(
           h.tr.class("border-b-2 border-[var(--ink)]").children(
@@ -242,7 +238,7 @@ export const GinRummySheet = Html.component({
               .key("bonus")
               .class("border-t border-black/10 text-sm dark:border-white/10")
               .children(
-                h.th.class("px-3 py-2 text-left font-normal text-zinc-600 dark:text-zinc-400").children("Bonuses"),
+                h.th.class("muted px-3 py-2 text-left font-normal").children("Bonuses"),
                 finals.map((f) =>
                   h.td
                     .key(f.player.id)
@@ -257,7 +253,7 @@ export const GinRummySheet = Html.component({
               ),
           h.tr
             .key("total")
-            .class("border-t-2 border-[var(--ink)] bg-pop text-zinc-950")
+            .class("row-total")
             .children(
               h.th.class("px-3 text-left text-xs font-semibold text-zinc-600 uppercase").children("Total"),
               finals.map((f) =>

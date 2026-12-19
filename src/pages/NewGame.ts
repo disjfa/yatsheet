@@ -28,7 +28,7 @@ const NewGameMessage = UiSchema.TaggedEnum({
   ClickedStart: {}
 })
 
-const sectionTitle = "text-3xl font-light tracking-tight text-zinc-500 lowercase"
+const sectionTitle = "title-card text-zinc-500"
 
 export const NewGame = Html.component({
   name: "NewGame",
@@ -105,7 +105,7 @@ export const NewGame = Html.component({
       }),
 
       h.label.class("grid gap-1.5").children(
-        h.span.class("text-sm text-zinc-600 dark:text-zinc-400").children("Name (optional)"),
+        h.span.class("caption").children("Name (optional)"),
         TextInput(h)
           .attr("placeholder", gameType.title)
           .value(model.title)
@@ -123,7 +123,7 @@ export const NewGame = Html.component({
               Button(h, "ghost").on("click", NewGameMessage.UsedLastPlayers()).children("↻ Same as last game")
           ),
         h.p
-          .class("-mt-2 text-sm text-zinc-600 dark:text-zinc-400")
+          .class("caption -mt-2")
           .children(
             min <= 1 && model.names.length === 0
               ? `${playersRule(gameType)} Playing alone? Just start, no name needed.`
@@ -150,7 +150,7 @@ export const NewGame = Html.component({
             model.names.map((name, index) =>
               h.li
                 .key(String(index))
-                .class("brutal-sm flex items-center gap-3 bg-white py-2 pr-2 pl-4 dark:bg-zinc-900")
+                .class("surface-sm flex items-center gap-3 py-2 pr-2 pl-4")
                 .children(
                   h.span.class("w-5 text-sm text-zinc-500 tabular-nums").children(String(index + 1)),
                   h.span.class("flex-1 truncate font-medium").children(name),

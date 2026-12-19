@@ -46,9 +46,7 @@ export const ResultPage = Html.component({
           .class("mx-auto grid max-w-md justify-items-center gap-4 py-12 text-center")
           .children(
             h.p.class("text-5xl").children(Emoji(h, "🤷")),
-            h.h1
-              .class("text-4xl font-light tracking-tight sm:text-5xl lowercase")
-              .children("This game isn't saved here"),
+            h.h1.class("title-section").children("This game isn't saved here"),
             h.a.class(buttonClass("secondary")).attr("href", AppRoute.Index.href()).children("Back to games")
           )
       )
@@ -102,7 +100,7 @@ export const ResultPage = Html.component({
                 .class("text-6xl font-light tracking-tight break-words")
                 .children(winners.map((w) => w.player.name).join(" & ")),
               h.p
-                .class("text-zinc-600 dark:text-zinc-400")
+                .class("muted")
                 .children(
                   winners.length > 1
                     ? `Shared win with ${winners[0]!.total} points`
@@ -137,7 +135,7 @@ export const ResultPage = Html.component({
         Card(h)
           .class("grid gap-3 p-5")
           .children(
-            h.h2.class("text-3xl font-light tracking-tight lowercase").children("Final standings"),
+            h.h2.class("title-card").children("Final standings"),
             h.ol.class("grid gap-1").children(
               ranked.map((s) =>
                 h.li
@@ -152,10 +150,7 @@ export const ResultPage = Html.component({
           ),
         Card(h)
           .class("grid gap-3 p-4 sm:p-5")
-          .children(
-            h.h2.class("text-3xl font-light tracking-tight lowercase").children("Breakdown"),
-            breakdown(h, game)
-          )
+          .children(h.h2.class("title-card").children("Breakdown"), breakdown(h, game))
       )
     )
   }
@@ -167,7 +162,7 @@ const breakdown = <M>(h: Html.H<M>, game: Game) => {
   const rows = gameTypeOfGame(game).breakdown(game.sheet, game.players)
   return h.table.class("w-full table-fixed text-sm").children(
     h.thead.children(
-      h.tr.class("border-b-2 border-[var(--ink)] text-zinc-600 dark:text-zinc-400").children(
+      h.tr.class("muted border-b-2 border-[var(--ink)]").children(
         h.th.class(th, "text-left"),
         game.players.map((p) => h.th.key(p.id).class(th).children(p.name))
       )
@@ -178,7 +173,7 @@ const breakdown = <M>(h: Html.H<M>, game: Game) => {
           .key(row.label)
           .class("border-b border-black/5 dark:border-white/5")
           .children(
-            h.th.class(td, "text-left font-normal text-zinc-600 dark:text-zinc-400").children(row.label),
+            h.th.class(td, "muted text-left font-normal").children(row.label),
             row.values.map((v, i) => h.td.key(String(i)).class(td).children(v))
           )
       )

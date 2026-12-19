@@ -49,7 +49,7 @@ export const Home = Html.component({
         .children(
           h.a
             .class(
-              "brutal grid h-full content-start gap-1 bg-white p-3 sm:p-4 dark:bg-zinc-900",
+              "surface grid h-full content-start gap-1 p-3 sm:p-4",
               hasFooter && "pb-12 sm:pb-12",
               "hover:bg-pop hover:text-zinc-950"
             )
@@ -92,27 +92,23 @@ export const Home = Html.component({
       h.section
         .class("grid gap-2")
         .children(
-          h.h1
-            .class("text-5xl font-light tracking-tight break-words sm:text-7xl lowercase")
-            .children("Keep score. Skip the math."),
-          h.p
-            .class("text-zinc-600 dark:text-zinc-400")
-            .children("Add players, enter points per round, and let the totals add themselves up.")
+          h.h1.class("title-page").children("Keep score. Skip the math."),
+          h.p.class("muted").children("Add players, enter points per round, and let the totals add themselves up.")
         ),
 
       current === null
         ? Card(h)
             .class("grid justify-items-start gap-1 py-5")
             .children(
-              h.p.class("text-3xl font-light tracking-tight lowercase").children("No game in progress"),
-              h.p.class("text-zinc-600 dark:text-zinc-400").children("Pick a game below to start one.")
+              h.p.class("title-card normal-case").children("No game in progress"),
+              h.p.class("muted").children("Pick a game below to start one.")
             )
         : Card(h)
             .class("grid gap-5 ring-red-500/30")
             .children(
               h.div.class("flex flex-wrap items-start justify-between gap-3").children(
                 h.div.class("grid gap-2").children(
-                  h.p.class("text-xl font-light text-red-600 dark:text-red-400 lowercase").children("in progress"),
+                  h.p.class("text-xl font-light text-red-600 dark:text-red-400").children("In progress"),
                   h.h2.class("text-3xl font-light tracking-tight").children(current.title),
                   hasOwnTitle(current) &&
                     Chip(h)
@@ -149,20 +145,18 @@ export const Home = Html.component({
       h.section
         .class("grid gap-4")
         .children(
-          h.h2.class("text-4xl font-light tracking-tight sm:text-5xl lowercase").children("Start a game"),
+          h.h2.class("title-section normal-case").children("Start a game"),
           starredItems.length > 0 &&
             h.div
               .class("grid gap-3")
               .children(
-                h.h3
-                  .class("text-3xl font-light tracking-tight text-amber-600 dark:text-amber-400 lowercase")
-                  .children("★ Starred"),
+                h.h3.class("title-card normal-case text-amber-600 dark:text-amber-400").children("★ Starred"),
                 h.ul.class(grid).children(starredItems.map((item) => card(item, `starred-${item.id}`)))
               ),
           h.div
             .class("grid gap-3")
             .children(
-              h.h3.class("text-3xl font-light tracking-tight text-zinc-500 lowercase").children("All games"),
+              h.h3.class("title-card normal-case text-zinc-500").children("All games"),
               starredItems.length === 0 &&
                 h.p.class("text-sm text-zinc-500").children("Tap ☆ to pin a game or tool to the top."),
               h.ul.class(grid).children(items.map((item) => card(item, item.id)))
@@ -171,7 +165,7 @@ export const Home = Html.component({
 
       h.section.class("grid gap-4").children(
         h.div.class("flex items-center justify-between gap-3").children(
-          h.h2.class("text-4xl font-light tracking-tight sm:text-5xl lowercase").children("Past games"),
+          h.h2.class("title-section normal-case").children("Past games"),
           history.length > 0 &&
             h.a
               .class(buttonClass("ghost"))

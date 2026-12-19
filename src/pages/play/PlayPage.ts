@@ -56,7 +56,7 @@ export const PlayPage = Html.component({
           .class("mx-auto grid max-w-md justify-items-center gap-4 py-12 text-center")
           .children(
             h.p.class("text-5xl").children(Emoji(h, "🎲")),
-            h.h1.class("text-4xl font-light tracking-tight sm:text-5xl lowercase").children("No game in progress"),
+            h.h1.class("title-section").children("No game in progress"),
             h.a.class(buttonClass("primary")).attr("href", AppRoute.NewGame.href()).children("+ New game")
           )
       )
@@ -88,7 +88,7 @@ export const PlayPage = Html.component({
             ? h.div
                 .class("flex flex-wrap items-center gap-2")
                 .children(
-                  h.span.class("text-sm text-zinc-600 dark:text-zinc-400").children("Finish now and save the result?"),
+                  h.span.class("caption").children("Finish now and save the result?"),
                   Button(h, "ghost").on("click", PlayMessage.ClickedCancel()).children("Keep playing"),
                   Button(h, "primary").on("click", PlayMessage.ConfirmedFinish()).children("Finish")
                 )
@@ -100,7 +100,7 @@ export const PlayPage = Html.component({
         Card(h)
           .class("grid gap-3 p-5 lg:sticky lg:top-24")
           .children(
-            h.h2.class("text-3xl font-light tracking-tight lowercase").children("Leaderboard"),
+            h.h2.class("title-card").children("Leaderboard"),
             h.ol.class("grid gap-1").children(
               standings(game).map((s) =>
                 h.li

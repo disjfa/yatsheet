@@ -159,7 +159,7 @@ export const CribbageSheet = Html.component({
         .map((x) => `+${x.points}`)
       return h.div
         .key(p.id)
-        .class("brutal grid gap-3 bg-white p-4 dark:bg-zinc-900")
+        .class("surface grid gap-3 p-4")
         .children(
           h.div
             .class("flex items-center justify-between gap-3")
@@ -222,7 +222,7 @@ export const CribbageSheet = Html.component({
         .children(board),
       h.div.class("flex flex-wrap items-center justify-between gap-2").children(
         h.p
-          .class("text-sm text-zinc-600 dark:text-zinc-400")
+          .class("caption")
           .children(
             won !== null
               ? `${won.name} reached ${Cribbage.WIN}.`
