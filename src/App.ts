@@ -15,7 +15,6 @@ import { PlayPage } from "./pages/play/PlayPage.ts"
 import { DicePage } from "./pages/tools/DicePage.ts"
 import { ListPage } from "./pages/tools/ListPage.ts"
 import { TimerPage } from "./pages/tools/TimerPage.ts"
-import { ToolsPage } from "./pages/tools/ToolsPage.ts"
 import { AppRoute } from "./routes.ts"
 import { Emoji, type EmojiChar } from "./components/Emoji.ts"
 import { Breadcrumb } from "./components/Breadcrumb.ts"
@@ -50,7 +49,6 @@ export const App = Html.component({
   head: ({ model }) => [
     Head.titleTemplate((title) => `${title} · Yatsheet`),
     HtmlHead.lang("en"),
-    ...(model.route._tag === "Tools" ? [Head.title("Tools")] : []),
     ...(model.route._tag === "About" ? [Head.title("About")] : []),
     ...(model.route._tag === "Rules" ? [Head.title(`${gameTypeById(model.route.params.game).title} rules`)] : [])
   ],
@@ -144,7 +142,6 @@ export const App = Html.component({
           Play: (route) => PlayPage(h, { key: AppRoute.printPath(route) }),
           History: (route) => HistoryPage(h, { key: AppRoute.printPath(route) }),
           Result: (route) => ResultPage(h, { key: AppRoute.printPath(route), props: { id: route.params.id } }),
-          Tools: () => ToolsPage(h),
           About: () => AboutPage(h),
           Rules: (route) => RulesPage(h, route.params.game),
           Dice: () => DicePage(h, { key: "dice" }),

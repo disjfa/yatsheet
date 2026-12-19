@@ -13,7 +13,6 @@ export const AppRoute = Route.union({
   Play: Route.make("/play"),
   History: Route.make("/games"),
   Result: Route.make("/games/:id", { params: { id: Schema.String } }),
-  Tools: Route.make("/tools"),
   Dice: Route.make("/tools/dice"),
   List: Route.make("/tools/list"),
   Timer: Route.make("/tools/timer"),
