@@ -1,7 +1,7 @@
 import { Schema } from "effect"
 import { Command, Head, Router, UiSchema } from "effect/ui"
 import { Html } from "effect/ui/html"
-import { keepScreenOn } from "../../components/KeepScreenOn.ts"
+import { keepScreenOn } from "../../platform/KeepScreenOn.ts"
 import { Button, buttonClass, Card, Chip, medal } from "../../components/Ui.ts"
 import { gameTypeOfGame, hasOwnTitle, isOver, overReason, standings } from "../../games/Game.ts"
 import { Store } from "../../state/GameStore.ts"

@@ -1,7 +1,7 @@
 import { Schema } from "effect"
 import { Atom } from "effect/reactivity"
 import { UiAtom } from "effect/ui"
-import { storage } from "../storage.ts"
+import { storage } from "./storage.ts"
 
 export const ListItem = Schema.Struct({ id: Schema.Number, text: Schema.String, done: Schema.Boolean })
 export type ListItem = typeof ListItem.Type

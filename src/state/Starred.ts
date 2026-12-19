@@ -2,7 +2,7 @@ import { Schema } from "effect"
 import { Atom } from "effect/reactivity"
 import { UiAtom } from "effect/ui"
 import { StarId } from "../catalog.ts"
-import { storage } from "../storage.ts"
+import { storage } from "./storage.ts"
 
 export { StarId }
 

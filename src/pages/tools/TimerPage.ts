@@ -2,8 +2,8 @@ import { Effect, Schema, Stream } from "effect"
 import { Command, Head, Subscription, UiSchema } from "effect/ui"
 import { Html } from "effect/ui/html"
 import { Button, Card, Toggle } from "../../components/Ui.ts"
-import { keepScreenOn } from "../../components/KeepScreenOn.ts"
-import { airhorn, Click, StopSound } from "../../tools/Sound.ts"
+import { keepScreenOn } from "../../platform/KeepScreenOn.ts"
+import { airhorn, Click, StopSound } from "../../platform/Sound.ts"
 import { PageHeader } from "../../components/PageHeader.ts"
 
 const Mode = Schema.Literals(["stopwatch", "timer"])

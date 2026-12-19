@@ -2,7 +2,7 @@ import { Schema } from "effect"
 import { Head, UiSchema } from "effect/ui"
 import { Html } from "effect/ui/html"
 import { Button, Card, TextInput } from "../../components/Ui.ts"
-import { List } from "../../tools/ListStore.ts"
+import { List } from "../../state/ListStore.ts"
 import { PageHeader } from "../../components/PageHeader.ts"
 
 const ListMessage = UiSchema.TaggedEnum({

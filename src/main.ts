@@ -4,7 +4,7 @@ import { Router } from "effect/ui"
 import { BrowserHost, BrowserRouter } from "effect/ui/html"
 import { App } from "./App.ts"
 import { AppRoute } from "./routes.ts"
-import { unlockAudio } from "./tools/Sound.ts"
+import { unlockAudio } from "./platform/Sound.ts"
 
 const Main = Layer.suspend(() => BrowserHost.mount(App, Router.props(AppRoute), document.getElementById("app")!)).pipe(
   Layer.provide([BrowserRouter.layer({ routes: AppRoute, base: import.meta.env.BASE_URL }), AtomRegistry.layer])

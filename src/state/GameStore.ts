@@ -2,7 +2,7 @@ import { Schema } from "effect"
 import { Atom } from "effect/reactivity"
 import { UiAtom } from "effect/ui"
 import { emptyState, readSavedState, SavedState } from "../games/Game.ts"
-import { storage } from "../storage.ts"
+import { storage } from "./storage.ts"
 import { type GameAction, reduce } from "./reduce.ts"
 
 export type { GameAction }
