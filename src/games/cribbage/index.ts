@@ -17,6 +17,7 @@ export const cribbage: GameType<Cribbage.Sheet, Cribbage.Action> = {
   total: (sheet, _, playerId) => Cribbage.total(sheet.pegs, playerId),
   isOver: (sheet, players) => Cribbage.winner(sheet.pegs, players) !== null,
   overReason: `Someone reached ${Cribbage.WIN}.`,
+  ownStandings: true,
   breakdown: (sheet, players) => {
     const points = players.map((p) => sheet.pegs.filter((peg) => peg.playerId === p.id).map((peg) => peg.points))
     const won = Cribbage.winner(sheet.pegs, players)

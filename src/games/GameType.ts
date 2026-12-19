@@ -24,6 +24,7 @@ export type GameType<S extends SheetBase, A = unknown> = {
   readonly overReason: string
   readonly breakdown: (sheet: S, players: ReadonlyArray<Player>) => ReadonlyArray<BreakdownRow>
   readonly finished?: (sheet: S) => S
+  readonly ownStandings?: boolean
 }
 
 export const sheetVersion = Schema.Number.pipe(Schema.withDecodingDefaultKey(Effect.succeed(1)))

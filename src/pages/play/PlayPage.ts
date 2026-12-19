@@ -62,6 +62,7 @@ export const PlayPage = Html.component({
       )
     }
     const over = isOver(game)
+    const ownStandings = gameTypeOfGame(game).ownStandings === true
     return h.div.class("grid gap-6").children(
       PageHeader(h, {
         title: game.title,
@@ -81,7 +82,7 @@ export const PlayPage = Html.component({
             h.p.children(h.strong("Game over! "), overReason(game)),
             Button(h, "primary").on("click", PlayMessage.ConfirmedFinish()).children("See results →")
           ),
-      h.div.class("grid items-start gap-6 lg:grid-cols-[1fr_240px]").children(
+      h.div.class("grid items-start gap-6", !ownStandings && "lg:grid-cols-[1fr_240px]").children(
         h.div.class("grid gap-6").children(
           ScoreSheet(h, game.sheet._tag),
           model.confirmingFinish
@@ -97,25 +98,26 @@ export const PlayPage = Html.component({
                 .on("click", PlayMessage.ClickedFinish())
                 .children(Emoji(h, "🏁"), "Finish game")
         ),
-        Card(h)
-          .class("grid gap-3 p-5 lg:sticky lg:top-24")
-          .children(
-            h.h2.class("title-card").children("Leaderboard"),
-            h.ol.class("grid gap-1").children(
-              standings(game).map((s) =>
-                h.li
-                  .key(s.player.id)
-                  .class(
-                    "flex items-center justify-between gap-3 rounded-[4px] border-2 border-transparent px-3 py-2",
-                    s.rank === 1 ? "border-[var(--ink)] bg-pop text-zinc-950" : "border-black/10 dark:border-white/10"
-                  )
-                  .children(
-                    h.span.class("truncate").children(medal(h, s.rank), " ", s.player.name),
-                    h.span.class("font-bold tabular-nums").children(String(s.total))
-                  )
+        !ownStandings &&
+          Card(h)
+            .class("grid gap-3 p-5 lg:sticky lg:top-24")
+            .children(
+              h.h2.class("title-card").children("Leaderboard"),
+              h.ol.class("grid gap-1").children(
+                standings(game).map((s) =>
+                  h.li
+                    .key(s.player.id)
+                    .class(
+                      "flex items-center justify-between gap-3 rounded-[4px] border-2 border-transparent px-3 py-2",
+                      s.rank === 1 ? "border-[var(--ink)] bg-pop text-zinc-950" : "border-black/10 dark:border-white/10"
+                    )
+                    .children(
+                      h.span.class("truncate").children(medal(h, s.rank), " ", s.player.name),
+                      h.span.class("font-bold tabular-nums").children(String(s.total))
+                    )
+                )
               )
             )
-          )
       )
     )
   }

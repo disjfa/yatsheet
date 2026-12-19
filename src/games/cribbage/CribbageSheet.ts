@@ -214,13 +214,13 @@ export const CribbageSheet = Html.component({
         )
     }
 
-    return h.section.class("grid gap-4").children(
+    return h.section.class("grid gap-4 lg:grid-cols-[1fr_20rem] lg:grid-rows-[auto_auto_1fr] lg:items-start").children(
       h.div
         .class(
-          "brutal sticky top-[calc(3.5rem+env(safe-area-inset-top)+2px)] z-10 bg-[#f7e7c6] p-3 text-zinc-900 sm:top-[calc(4rem+env(safe-area-inset-top)+2px)] sm:p-4 dark:bg-zinc-900 dark:text-zinc-100"
+          "brutal sticky lg:col-start-1 lg:row-start-1 top-[calc(3.5rem+env(safe-area-inset-top)+2px)] z-10 bg-[#f7e7c6] p-3 text-zinc-900 sm:top-[calc(4rem+env(safe-area-inset-top)+2px)] sm:p-4 dark:bg-zinc-900 dark:text-zinc-100"
         )
         .children(board),
-      h.div.class("flex flex-wrap items-center justify-between gap-2").children(
+      h.div.class("flex flex-wrap items-center justify-between gap-2 lg:col-start-1 lg:row-start-2").children(
         h.p
           .class("caption")
           .children(
@@ -235,7 +235,12 @@ export const CribbageSheet = Html.component({
             .on("click", CribbageSheetMessage.ClickedUndo())
             .children(lastPlayer === undefined ? "↶ Undo" : `↶ Undo +${last.points} ${lastPlayer.name}`)
       ),
-      h.div.class("grid gap-4", players.length === 3 ? "lg:grid-cols-3" : "sm:grid-cols-2").children(players.map(panel))
+      h.div
+        .class(
+          "grid gap-4 lg:col-start-2 lg:row-span-3 lg:row-start-1",
+          players.length === 2 && "sm:grid-cols-2 lg:grid-cols-1"
+        )
+        .children(players.map(panel))
     )
   }
 })
