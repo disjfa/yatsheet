@@ -1,7 +1,7 @@
 import { Effect, Schema, Stream } from "effect"
 import { Command, Head, Subscription, UiSchema } from "effect/ui"
 import { Html } from "effect/ui/html"
-import { Button, Card } from "../../components/Ui.ts"
+import { Button, Card, Toggle } from "../../components/Ui.ts"
 import { keepScreenOn } from "../../components/KeepScreenOn.ts"
 import { airhorn, Click, StopSound } from "../../tools/Sound.ts"
 import { PageHeader } from "../../components/PageHeader.ts"
@@ -123,15 +123,9 @@ export const TimerPage = Html.component({
                   ["stopwatch", "Stopwatch"]
                 ] as const
               ).map(([mode, label]) =>
-                h.button
+                Toggle(h, model.mode === mode)
                   .key(mode)
-                  .attr("type", "button")
-                  .attr("role", "radio")
-                  .attr("aria-checked", model.mode === mode ? "true" : "false")
-                  .class(
-                    "brutal min-h-11 cursor-pointer px-4 font-bold",
-                    model.mode === mode ? "bg-pop text-zinc-950" : "bg-white dark:bg-zinc-900"
-                  )
+                  .class("brutal min-h-11 px-4")
                   .on("click", TimerMessage.PickedMode({ mode }))
                   .children(label)
               )

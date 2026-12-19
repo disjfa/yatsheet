@@ -1,7 +1,7 @@
 import { Schema } from "effect"
 import { UiSchema } from "effect/ui"
 import { Html } from "effect/ui/html"
-import { Button, buttonClass } from "../../components/Ui.ts"
+import { Button, buttonClass, NumberInput } from "../../components/Ui.ts"
 import * as Cribbage from "./Cribbage.ts"
 import { Store } from "../../state/GameStore.ts"
 import { sheetAction } from "../../state/reduce.ts"
@@ -196,17 +196,11 @@ export const CribbageSheet = Html.component({
             .class("flex gap-2")
             .on("submit", CribbageSheetMessage.SubmittedCount({ playerId: p.id }))
             .children(
-              h.input
-                .attr("type", "number")
-                .attr("inputmode", "numeric")
+              NumberInput(h)
                 .attr("min", "1")
                 .attr("max", String(MAX_COUNT))
                 .attr("placeholder", "Hand or crib")
                 .attr("aria-label", `${p.name}, hand or crib count`)
-                .class(
-                  "brutal-sm min-h-11 w-full min-w-0 bg-white px-3 text-base font-semibold tabular-nums dark:bg-zinc-900",
-                  "placeholder:font-normal placeholder:text-zinc-500 focus:shadow-[4px_4px_0_0_var(--color-hot)] focus:outline-none"
-                )
                 .disabled(won !== null)
                 .value(model.counts[p.id] ?? "")
                 .on("input", ({ value }) => CribbageSheetMessage.UpdatedCount({ playerId: p.id, value })),

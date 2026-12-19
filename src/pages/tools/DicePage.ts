@@ -1,7 +1,7 @@
 import { Effect, Random, Schema } from "effect"
 import { Command, Head, UiSchema } from "effect/ui"
 import { Html } from "effect/ui/html"
-import { Button, Card } from "../../components/Ui.ts"
+import { Button, Card, Toggle } from "../../components/Ui.ts"
 import { PageHeader } from "../../components/PageHeader.ts"
 
 const Sides = Schema.Literals([6, 12, 20])
@@ -58,15 +58,9 @@ export const DicePage = Html.component({
             .attr("aria-label", "Die")
             .children(
               allSides.map((sides) =>
-                h.button
+                Toggle(h, sides === model.sides)
                   .key(String(sides))
-                  .attr("type", "button")
-                  .attr("role", "radio")
-                  .attr("aria-checked", sides === model.sides ? "true" : "false")
-                  .class(
-                    "brutal min-h-11 w-16 cursor-pointer text-lg font-bold",
-                    sides === model.sides ? "bg-pop text-zinc-950" : "bg-white dark:bg-zinc-900"
-                  )
+                  .class("brutal min-h-11 w-16 text-lg")
                   .on("click", DiceMessage.PickedSides({ sides }))
                   .children(`d${sides}`)
               )

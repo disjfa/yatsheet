@@ -1,7 +1,7 @@
 import { Schema } from "effect"
 import { UiSchema } from "effect/ui"
 import { Html } from "effect/ui/html"
-import { Button } from "../../components/Ui.ts"
+import { Button, NumberInput, Toggle } from "../../components/Ui.ts"
 import type { Player } from "../Player.ts"
 import * as GinRummy from "./GinRummy.ts"
 import { Store } from "../../state/GameStore.ts"
@@ -94,11 +94,7 @@ export const GinRummySheet = Html.component({
     const preview = "hand" in result ? GinRummy.handResult(result.hand, players) : null
     const nameOf = (id: string) => players.find((p) => p.id === id)?.name ?? "?"
 
-    const toggle = (selected: boolean) =>
-      [
-        "brutal-sm min-h-11 cursor-pointer px-3 py-2 text-sm font-bold transition active:scale-95",
-        selected ? "bg-pop text-zinc-950" : "bg-white dark:bg-zinc-900"
-      ] as const
+    const toggle = "brutal-sm min-h-11 px-3 py-2 text-sm transition active:scale-95"
     const numberInput = (
       label: string,
       value: string,
@@ -107,15 +103,9 @@ export const GinRummySheet = Html.component({
     ) =>
       h.label.class("grid gap-1.5").children(
         h.span.class("text-sm text-zinc-600 dark:text-zinc-400").children(label),
-        h.input
-          .attr("type", "number")
-          .attr("inputmode", "numeric")
+        NumberInput(h)
           .attr("min", "0")
           .attr("max", String(max))
-          .class(
-            "brutal-sm min-h-11 w-full min-w-0 bg-white px-3 text-base font-semibold tabular-nums dark:bg-zinc-900",
-            "focus:shadow-[4px_4px_0_0_var(--color-hot)] focus:outline-none"
-          )
           .value(value)
           .on("input", ({ value }) => onInput(value))
       )
@@ -131,12 +121,9 @@ export const GinRummySheet = Html.component({
           .attr("aria-label", "How the hand ended")
           .children(
             kinds.map((k) =>
-              h.button
+              Toggle(h, model.kind === k.id)
                 .key(k.id)
-                .attr("type", "button")
-                .attr("role", "radio")
-                .attr("aria-checked", model.kind === k.id ? "true" : "false")
-                .class(...toggle(model.kind === k.id), "px-1")
+                .class(toggle, "px-1")
                 .on("click", GinRummySheetMessage.PickedKind({ kind: k.id }))
                 .children(k.label)
             )
@@ -151,12 +138,9 @@ export const GinRummySheet = Html.component({
               .attr("role", "radiogroup")
               .children(
                 players.map((p) =>
-                  h.button
+                  Toggle(h, model.knocker === p.id)
                     .key(p.id)
-                    .attr("type", "button")
-                    .attr("role", "radio")
-                    .attr("aria-checked", model.knocker === p.id ? "true" : "false")
-                    .class(...toggle(model.knocker === p.id), "truncate")
+                    .class(toggle, "truncate")
                     .on("click", GinRummySheetMessage.PickedKnocker({ playerId: p.id }))
                     .children(p.name)
                 )
