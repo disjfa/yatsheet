@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest"
+import { describe, expect, it } from "vite-plus/test"
 import * as Yahtzee from "./Yahtzee.ts"
 
 // Three of each face: exactly 63 in the upper section.

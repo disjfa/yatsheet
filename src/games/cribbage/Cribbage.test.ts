@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest"
+import { describe, expect, it } from "vite-plus/test"
 import * as Cribbage from "./Cribbage.ts"
 
 const players = [{ id: "a" }, { id: "b" }]

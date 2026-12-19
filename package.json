@@ -2,13 +2,17 @@
   "name": "yatsheet",
   "version": "0.1.0",
   "private": true,
+  "description": "Keep score at game night. Built with Effect UI.",
   "type": "module",
   "scripts": {
-    "dev": "vite",
-    "build": "tsc --noEmit && vite build && cp dist/index.html dist/404.html",
-    "preview": "vite preview",
+    "dev": "vp dev",
+    "build": "tsc --noEmit && vp build && cp dist/index.html dist/404.html",
+    "preview": "vp preview",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run",
+    "test": "vp test run",
+    "lint": "vp lint",
+    "format": "vp fmt",
+    "check": "vp check",
     "deploy": "vp run build && gh-pages -d dist --nojekyll"
   },
   "dependencies": {
@@ -17,11 +21,11 @@
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.3.5",
+    "@types/node": "^24.19.5",
     "gh-pages": "^6.3.0",
     "tailwindcss": "^4.3.5",
     "typescript": "^7.0.2",
-    "vite": "^8.4.4",
-    "vitest": "^5.1.2"
-  },
-  "description": "Keep score at game night. Built with Effect UI."
+    "vite": "catalog:",
+    "vite-plus": "catalog:"
+  }
 }

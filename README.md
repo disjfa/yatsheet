@@ -19,6 +19,8 @@ vp install
 vp run dev        # http://localhost:5173/yatsheet/
 vp run typecheck
 vp run test       # unit tests (Vitest)
+vp check          # format, lint and type-check in one go
+vp check --fix    # ...and fix what it can
 vp run build      # output in dist/
 ```
 

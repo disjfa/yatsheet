@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest"
+import { describe, expect, it } from "vite-plus/test"
 import * as GinRummy from "./GinRummy.ts"
 
 const players = [{ id: "a" }, { id: "b" }]
@@ -19,7 +19,12 @@ const gin = (knocker: string, otherDeadwood: number, kind: "gin" | "bigGin" = "g
 
 describe("handResult", () => {
   it("a knock scores the difference in deadwood", () => {
-    expect(GinRummy.handResult(knock("a", 5, 20), players)).toEqual({ _tag: "Won", winnerId: "a", points: 15, how: "knock" })
+    expect(GinRummy.handResult(knock("a", 5, 20), players)).toEqual({
+      _tag: "Won",
+      winnerId: "a",
+      points: 15,
+      how: "knock"
+    })
   })
 
   it("an undercut: the other player scores the difference plus the bonus, also on a tie", () => {
@@ -29,7 +34,10 @@ describe("handResult", () => {
       points: 2 + GinRummy.UNDERCUT_BONUS,
       how: "undercut"
     })
-    expect(GinRummy.handResult(knock("a", 7, 7), players)).toMatchObject({ winnerId: "b", points: GinRummy.UNDERCUT_BONUS })
+    expect(GinRummy.handResult(knock("a", 7, 7), players)).toMatchObject({
+      winnerId: "b",
+      points: GinRummy.UNDERCUT_BONUS
+    })
   })
 
   it("gin and big gin score their bonus plus the other's deadwood", () => {
@@ -58,7 +66,12 @@ describe("the end of the game", () => {
       gameBonus: GinRummy.GAME_BONUS,
       total: 108 + 2 * GinRummy.LINE_BONUS + GinRummy.GAME_BONUS
     })
-    expect(GinRummy.finalOf(hands, players, "b")).toEqual({ points: 40, lineBonus: GinRummy.LINE_BONUS, gameBonus: 0, total: 65 })
+    expect(GinRummy.finalOf(hands, players, "b")).toEqual({
+      points: 40,
+      lineBonus: GinRummy.LINE_BONUS,
+      gameBonus: 0,
+      total: 65
+    })
   })
 
   it("doubles the game bonus on a shutout", () => {

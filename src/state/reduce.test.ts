@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest"
+import { describe, expect, it } from "vite-plus/test"
 import { emptyState, readSavedState, type SavedState } from "../games/Game.ts"
 import { GameId } from "../games/registry.ts"
 import { type Env, type GameAction, reduce } from "./reduce.ts"
@@ -142,7 +142,13 @@ describe("Gin Rummy", () => {
 
 describe("history", () => {
   it("discards the game in progress, deletes one game, or clears all", () => {
-    const finished = run(start("rounds"), { _tag: "FinishGame" }, start("gin"), { _tag: "FinishGame" }, start("yahtzee"))
+    const finished = run(
+      start("rounds"),
+      { _tag: "FinishGame" },
+      start("gin"),
+      { _tag: "FinishGame" },
+      start("yahtzee")
+    )
     expect(reduce(finished, { _tag: "DiscardGame" }, testEnv()).current).toBeNull()
     const [newest] = finished.history
     const deleted = reduce(finished, { _tag: "DeleteGame", gameId: newest!.id }, testEnv())

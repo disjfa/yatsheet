@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest"
+import { describe, expect, it } from "vite-plus/test"
 import { catalog, StarId } from "../catalog.ts"
 import { Game, readSavedState } from "./Game.ts"
 import { allGameTypes, GameId, gameTypes } from "./registry.ts"
@@ -26,16 +26,19 @@ describe.each(allGameTypes.map((g) => [g.id, g] as const))("%s", (id, gameType) 
   })
 
   // At both ends of its player count.
-  it.each([gameType.players.min, gameType.players.max])("starts with %i players: saved, read back, all at 0", (count) => {
-    const players = playersFor(count)
-    const sheet = gameType.freshSheet(players)
-    expect(sheet._tag).toBe(id)
-    expect(sheet.version).toBe(gameType.version)
-    const game: typeof Game.Type = { id: "g", title: "t", players, sheet, startedAt: 0, finishedAt: null }
-    expect(readSavedState(JSON.parse(JSON.stringify({ current: game, history: [] }))).current).toEqual(game)
-    for (const p of players) expect(gameType.total(sheet, players, p.id)).toBe(0)
-    expect(gameType.isOver(sheet, players)).toBe(false)
-  })
+  it.each([gameType.players.min, gameType.players.max])(
+    "starts with %i players: saved, read back, all at 0",
+    (count) => {
+      const players = playersFor(count)
+      const sheet = gameType.freshSheet(players)
+      expect(sheet._tag).toBe(id)
+      expect(sheet.version).toBe(gameType.version)
+      const game: typeof Game.Type = { id: "g", title: "t", players, sheet, startedAt: 0, finishedAt: null }
+      expect(readSavedState(JSON.parse(JSON.stringify({ current: game, history: [] }))).current).toEqual(game)
+      for (const p of players) expect(gameType.total(sheet, players, p.id)).toBe(0)
+      expect(gameType.isOver(sheet, players)).toBe(false)
+    }
+  )
 
   it("has breakdown rows with unique labels and a value per player", () => {
     const players = playersFor(gameType.players.min)

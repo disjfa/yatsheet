@@ -14,5 +14,7 @@
     "skipLibCheck": true,
     "noEmit": true
   },
-  "include": ["src"]
+  "include": ["src"],
+  // vite.config.ts has its own settings.
+  "references": [{ "path": "./tsconfig.node.json" }]
 }
