@@ -4,6 +4,7 @@ import { Html } from "effect/ui/html"
 import { Button, buttonClass, Card, Chip, formatDate, medal } from "../../components/Ui.ts"
 import { hasOwnTitle, type Game, presetOf, standings } from "../../domain/Game.ts"
 import * as Cribbage from "../../domain/Cribbage.ts"
+import * as GinRummy from "../../domain/GinRummy.ts"
 import * as OhHell from "../../domain/OhHell.ts"
 import * as Yahtzee from "../../domain/Yahtzee.ts"
 import { Store } from "../../games/GameStore.ts"
@@ -147,6 +148,16 @@ const breakdown = <M>(h: Html.H<M>, game: Game) => {
           label: `Round ${i + 1}`,
           values: game.players.map((p) => (round[p.id] === undefined ? "–" : String(round[p.id])))
         }))
+      : sheet._tag === "GinRummy"
+      ? (() => {
+        const finals = game.players.map((p) => GinRummy.finalOf(sheet.hands, game.players, p.id))
+        return [
+          { label: "Hands won", values: game.players.map((p) => String(GinRummy.handsWon(sheet.hands, game.players, p.id))) },
+          { label: "Points", values: finals.map((f) => String(f.points)) },
+          { label: `Line bonus (${GinRummy.LINE_BONUS} a hand)`, values: finals.map((f) => String(f.lineBonus)) },
+          { label: "Game bonus", values: finals.map((f) => String(f.gameBonus)) }
+        ]
+      })()
       : sheet._tag === "Cribbage"
       ? (() => {
         const points = game.players.map((p) => sheet.pegs.filter((peg) => peg.playerId === p.id).map((peg) => peg.points))

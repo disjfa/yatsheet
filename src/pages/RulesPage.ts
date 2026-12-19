@@ -2,7 +2,7 @@ import type { Html } from "effect/ui/html"
 import { Breadcrumb } from "../components/Breadcrumb.ts"
 import { Emoji } from "../components/Emoji.ts"
 import { buttonClass, Card } from "../components/Ui.ts"
-import { type PresetId, presetById } from "../domain/Game.ts"
+import { playersRange, type PresetId, presetById } from "../domain/Game.ts"
 import { rulesFor, type RulesSection } from "../domain/rules/index.ts"
 import { AppRoute } from "../routes.ts"
 
@@ -44,9 +44,25 @@ const section = <M>(h: Html.H<M>, s: RulesSection) =>
       )
   )
 
+export const RulesIntro = <M>(h: Html.H<M>, presetId: PresetId) =>
+  h.p.class("text-lg text-zinc-600 dark:text-zinc-400").children(rulesFor[presetId].intro)
+
+// The rules below the title and intro: shared by the rules page and the
+// rules dialog on the score sheet.
+export const RulesBody = <M>(h: Html.H<M>, presetId: PresetId) => {
+  const rules = rulesFor[presetId]
+  const players = playersRange(presetById(presetId).players)
+  return [
+    Card(h).class("grid gap-2 p-4 sm:grid-cols-2 sm:p-5").children(
+      h.p.children(h.strong("Players: "), rules.playersNote === undefined ? players : `${players}, ${rules.playersNote}`),
+      h.p.children(h.strong("You need: "), rules.needs)
+    ),
+    ...rules.sections.map((s) => section(h, s))
+  ]
+}
+
 export const RulesPage = <M>(h: Html.H<M>, presetId: PresetId) => {
   const preset = presetById(presetId)
-  const rules = rulesFor[presetId]
   return h.div.class("mx-auto grid max-w-3xl gap-8").children(
     h.div.class("grid gap-2").children(
       Breadcrumb(h, "Rules", [{ label: preset.title, href: AppRoute.NewGame.href({ search: { preset: preset.id } }) }]),
@@ -54,13 +70,9 @@ export const RulesPage = <M>(h: Html.H<M>, presetId: PresetId) => {
         Emoji(h, preset.icon),
         preset.title
       ),
-      h.p.class("text-lg text-zinc-600 dark:text-zinc-400").children(rules.intro)
+      RulesIntro(h, presetId)
     ),
-    Card(h).class("grid gap-2 p-4 sm:grid-cols-2 sm:p-5").children(
-      h.p.children(h.strong("Players: "), rules.players),
-      h.p.children(h.strong("You need: "), rules.needs)
-    ),
-    rules.sections.map((s) => section(h, s)),
+    ...RulesBody(h, presetId),
     h.a
       .class(buttonClass("primary"), "justify-self-start")
       .attr("href", AppRoute.NewGame.href({ search: { preset: preset.id } }))

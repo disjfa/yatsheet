@@ -6,7 +6,6 @@ const rowsFor = (section: Yahtzee.Section) =>
 
 export const yahtzeeRules: GameRules = {
   intro: "Roll five dice, aim for combinations, and fill every box on your scorecard.",
-  players: "1 or more",
   needs: "5 dice",
   sections: [
     {

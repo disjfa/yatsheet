@@ -1,5 +1,6 @@
 import { Effect, Option, Schema } from "effect"
 import * as Cribbage from "./Cribbage.ts"
+import * as GinRummy from "./GinRummy.ts"
 import * as OhHell from "./OhHell.ts"
 import * as Yahtzee from "./Yahtzee.ts"
 import type { EmojiChar } from "../components/Emoji.ts"
@@ -18,7 +19,7 @@ export type Round = typeof Round.Type
 // that type are then dropped on the next load, and all other games are kept.
 // A new game type gets its own sheet below, a version here, and a preset.
 // History: OhHell 2 = rounds start at the most cards and go down (was 1 up to 7 and back).
-export const sheetVersions = { Rounds: 1, Yahtzee: 1, OhHell: 2, Cribbage: 1 } as const
+export const sheetVersions = { Rounds: 1, Yahtzee: 1, OhHell: 2, Cribbage: 1, GinRummy: 1 } as const
 
 // Games saved before versions existed count as version 1.
 const version = Schema.Number.pipe(Schema.withDecodingDefaultKey(Effect.succeed(1)))
@@ -47,7 +48,12 @@ export const CribbageSheet = Schema.TaggedStruct("Cribbage", {
   version,
   pegs: Schema.Array(Cribbage.Peg)
 })
-export const Sheet = Schema.Union([RoundsSheet, YahtzeeSheet, OhHellSheet, CribbageSheet])
+// Gin Rummy: every hand, as entered; the points are worked out from them.
+export const GinRummySheet = Schema.TaggedStruct("GinRummy", {
+  version,
+  hands: Schema.Array(GinRummy.Hand)
+})
+export const Sheet = Schema.Union([RoundsSheet, YahtzeeSheet, OhHellSheet, CribbageSheet, GinRummySheet])
 export type Sheet = typeof Sheet.Type
 
 export const Game = Schema.Struct({
@@ -91,8 +97,18 @@ export const readSavedState = (raw: unknown): SavedState => {
 
 // ---- Game types: what "New game" offers -------------------------------------
 
-export const PresetId = Schema.Literals(["rounds", "yahtzee", "ohhell", "cribbage"])
+export const PresetId = Schema.Literals(["rounds", "yahtzee", "ohhell", "cribbage", "gin"])
 export type PresetId = typeof PresetId.Type
+
+// How many players something takes, both ends included.
+export type PlayerCount = { readonly min: number; readonly max: number }
+
+// "2", "2–3", "1–12".
+export const playersRange = ({ min, max }: PlayerCount): string => (min === max ? `${min}` : `${min}–${max}`)
+
+// "1 player", "2 players", "2–3 players".
+export const playersLabel = (count: PlayerCount): string =>
+  `${playersRange(count)} ${count.max === 1 ? "player" : "players"}`
 
 export type Preset = {
   readonly id: PresetId
@@ -100,9 +116,9 @@ export type Preset = {
   readonly title: string
   readonly description: string
   readonly kind: Sheet["_tag"]
-  // How many players can start this game.
-  readonly minPlayers: number
-  readonly maxPlayers: number
+  // How many players can start this game. New game, the rules and the card
+  // on Home all read it from here.
+  readonly players: PlayerCount
 }
 
 export const presets: ReadonlyArray<Preset> = [
@@ -112,8 +128,7 @@ export const presets: ReadonlyArray<Preset> = [
     title: "Simple rounds",
     description: "Any game. Enter points each round, the totals add up.",
     kind: "Rounds",
-    minPlayers: 1,
-    maxPlayers: 12
+    players: { min: 1, max: 12 }
   },
   {
     id: "yahtzee",
@@ -121,8 +136,7 @@ export const presets: ReadonlyArray<Preset> = [
     title: "Yahtzee",
     description: "The full scorecard with upper bonus and extra Yahtzees.",
     kind: "Yahtzee",
-    minPlayers: 1,
-    maxPlayers: 12
+    players: { min: 1, max: 12 }
   },
   {
     id: "ohhell",
@@ -130,8 +144,7 @@ export const presets: ReadonlyArray<Preset> = [
     title: "Oh Hell",
     description: "Boerenbridge with a normal deck. Bid your tricks, score only if you hit it.",
     kind: "OhHell",
-    minPlayers: 2,
-    maxPlayers: 12
+    players: { min: 2, max: 12 }
   },
   {
     id: "cribbage",
@@ -139,8 +152,15 @@ export const presets: ReadonlyArray<Preset> = [
     title: "Cribbage",
     description: "A pegging board on your phone. Race to 121, with undo.",
     kind: "Cribbage",
-    minPlayers: 2,
-    maxPlayers: 3
+    players: { min: 2, max: 3 }
+  },
+  {
+    id: "gin",
+    icon: "♥️",
+    title: "Gin Rummy",
+    description: "Two players. Enter who knocked and the deadwood; undercuts and bonuses add up.",
+    kind: "GinRummy",
+    players: { min: 2, max: 2 }
   }
 ]
 
@@ -170,6 +190,8 @@ export const totalOf = (game: Game, playerId: string): number => {
       return OhHell.total(sheet.rounds, playerId)
     case "Cribbage":
       return Cribbage.total(sheet.pegs, playerId)
+    case "GinRummy":
+      return GinRummy.finalOf(sheet.hands, game.players, playerId).total
   }
 }
 
@@ -184,7 +206,7 @@ export const standings = (game: Game): ReadonlyArray<Standing> => {
 }
 
 // A Yahtzee game is over when every scorecard is full, Oh Hell after its
-// last round, Cribbage when someone reaches 121. Simple rounds end whenever the players say so.
+// last round, Cribbage at 121, Gin Rummy at 100. Simple rounds end whenever the players say so.
 export const isOver = (game: Game): boolean => {
   const sheet = game.sheet
   switch (sheet._tag) {
@@ -196,5 +218,23 @@ export const isOver = (game: Game): boolean => {
       return OhHell.currentRound(sheet.rounds, game.players) === -1
     case "Cribbage":
       return Cribbage.winner(sheet.pegs, game.players) !== null
+    case "GinRummy":
+      return GinRummy.winner(sheet.hands, game.players) !== null
+  }
+}
+
+// Why a game is over, for the "Game over!" bar.
+export const overReason = (game: Game): string => {
+  switch (game.sheet._tag) {
+    case "Rounds":
+      return "The game is done."
+    case "Yahtzee":
+      return "Every scorecard is full."
+    case "OhHell":
+      return "All rounds are played."
+    case "Cribbage":
+      return `Someone reached ${Cribbage.WIN}.`
+    case "GinRummy":
+      return `Someone reached ${GinRummy.GAME_TO}. The bonuses are added.`
   }
 }

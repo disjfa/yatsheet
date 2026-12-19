@@ -1,11 +1,11 @@
 import { Schema } from "effect"
 import { Atom } from "effect/reactivity"
 import { UiAtom } from "effect/ui"
+import { StarId } from "../catalog.ts"
 import { storage } from "../storage.ts"
 
-// What can be starred on Home: the game types and the tools.
-export const StarId = Schema.Literals(["rounds", "yahtzee", "ohhell", "cribbage", "dice", "list", "timer"])
-export type StarId = typeof StarId.Type
+// What can be starred on Home: everything in the catalog.
+export { StarId }
 
 // What you starred, saved under its own key. Kept apart from the game state
 // so a change here can never break your saved games. Saves from before the

@@ -3,7 +3,6 @@ import type { GameRules } from "./Rules.ts"
 
 export const cribbageRules: GameRules = {
   intro: `A race to ${Cribbage.WIN} points, pegged on a board: score while playing your cards, then again for what's in your hand.`,
-  players: "2 or 3",
   needs: "A normal deck of 52 cards. The app is the board.",
   sections: [
     {

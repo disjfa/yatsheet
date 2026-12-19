@@ -2,6 +2,7 @@ import { Schema } from "effect"
 import { Atom } from "effect/reactivity"
 import { UiAtom } from "effect/ui"
 import * as Cribbage from "../domain/Cribbage.ts"
+import * as GinRummy from "../domain/GinRummy.ts"
 import * as OhHell from "../domain/OhHell.ts"
 import { storage } from "../storage.ts"
 import { emptyState, type Game, type PresetId, presetById, readSavedState, type Round, SavedState, type Sheet, sheetVersions } from "../domain/Game.ts"
@@ -22,6 +23,8 @@ export type GameAction =
   | { readonly _tag: "SetOhHellTricks"; readonly round: number; readonly playerId: string; readonly tricks: number | null }
   | { readonly _tag: "PegCribbage"; readonly playerId: string; readonly points: number }
   | { readonly _tag: "UndoCribbagePeg" }
+  | { readonly _tag: "AddGinHand"; readonly hand: GinRummy.Hand }
+  | { readonly _tag: "UndoGinHand" }
   | { readonly _tag: "FinishGame" }
   | { readonly _tag: "DiscardGame" }
   | { readonly _tag: "DeleteGame"; readonly gameId: string }
@@ -60,6 +63,8 @@ const freshSheet = (kind: Sheet["_tag"], players: number): Sheet => {
       return { _tag: "OhHell", version: sheetVersions.OhHell, rounds: OhHell.roundPlan(players).map(OhHell.emptyRound) }
     case "Cribbage":
       return { _tag: "Cribbage", version: sheetVersions.Cribbage, pegs: [] }
+    case "GinRummy":
+      return { _tag: "GinRummy", version: sheetVersions.GinRummy, hands: [] }
   }
 }
 
@@ -146,6 +151,17 @@ export const reduce = (state: SavedState, action: GameAction, env: Env): SavedSt
     case "UndoCribbagePeg":
       return withCurrent(state, (game) =>
         game.sheet._tag === "Cribbage" ? { ...game, sheet: { ...game.sheet, pegs: game.sheet.pegs.slice(0, -1) } } : game
+      )
+    // A hand. None are added once someone has reached 100.
+    case "AddGinHand":
+      return withCurrent(state, (game) =>
+        game.sheet._tag === "GinRummy" && GinRummy.winner(game.sheet.hands, game.players) === null
+          ? { ...game, sheet: { ...game.sheet, hands: [...game.sheet.hands, action.hand] } }
+          : game
+      )
+    case "UndoGinHand":
+      return withCurrent(state, (game) =>
+        game.sheet._tag === "GinRummy" ? { ...game, sheet: { ...game.sheet, hands: game.sheet.hands.slice(0, -1) } } : game
       )
     case "FinishGame":
       return state.current === null

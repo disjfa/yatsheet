@@ -20,7 +20,9 @@ export type RulesSection = {
 
 export type GameRules = {
   readonly intro: string
-  readonly players: string
+  // The player count comes from the game's preset; this adds to it,
+  // e.g. "best with 3 to 6".
+  readonly playersNote?: string
   readonly needs: string
   readonly sections: ReadonlyArray<RulesSection>
 }

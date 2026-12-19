@@ -2,11 +2,11 @@ import { Schema } from "effect"
 import { Head, UiSchema } from "effect/ui"
 import { Html } from "effect/ui/html"
 import { Button, buttonClass, Card, Chip, medal } from "../components/Ui.ts"
-import { hasOwnTitle, presetOf, presets, standings } from "../domain/Game.ts"
+import { catalog, type Entry } from "../catalog.ts"
+import { hasOwnTitle, playersLabel, presetOf, standings } from "../domain/Game.ts"
 import { Store } from "../games/GameStore.ts"
 import { StarId, Starred, toggle } from "../games/Starred.ts"
 import { AppRoute } from "../routes.ts"
-import { tools } from "./tools/ToolsPage.ts"
 import { Emoji } from "../components/Emoji.ts"
 import { PastGameCard, pastGamesGrid } from "./games/PastGameCard.ts"
 
@@ -43,26 +43,26 @@ export const Home = Html.component({
     // Games and tools share one kind of card: a link, and a star button
     // beside it (a button can't sit inside a link). A game opens New game
     // with it preselected; a tool opens its page.
-    const items = [
-      ...presets.map((p) => ({ ...p, href: AppRoute.NewGame.href({ search: { preset: p.id } }) })),
-      ...tools()
-    ]
-    const card = (item: (typeof items)[number], key: string) => {
+    const items = catalog
+    const card = (item: Entry, key: string) => {
       const isStarred = starred.includes(item.id)
-      // Game types have a rules page; tools don't.
-      const isGame = "kind" in item
+      // Games have a rules link below the card text; tools don't.
+      const hasRules = item.rules !== null
       return h.li.key(key).class("relative").children(
         h.a
           .class(
             "brutal grid h-full content-start gap-1 bg-white p-3 pr-10 sm:p-4 sm:pr-12 dark:bg-zinc-900",
-            isGame && "pb-12 sm:pb-12",
+            hasRules && "pb-12 sm:pb-12",
             "hover:bg-pop hover:text-zinc-950"
           )
-          .attr("href", item.href)
+          .attr("href", item.href())
           .children(
             h.span.class("text-2xl").children(Emoji(h, item.icon)),
             h.span.class("text-sm leading-tight font-semibold sm:text-base").children(item.title),
-            h.span.class("text-sm opacity-70").children(item.description)
+            h.span.class("text-sm opacity-70").children(item.description),
+            // Tools have no players, so no count.
+            item.players !== null &&
+              h.span.class("text-xs font-semibold text-zinc-500").children(playersLabel(item.players))
           ),
         h.button
           .attr("type", "button")
@@ -75,10 +75,10 @@ export const Home = Html.component({
           .on("click", HomeMessage.ToggledStar({ id: item.id }))
           .children(isStarred ? "★" : "☆"),
         // Beside the card link, not in it: a link can't sit inside a link.
-        isGame &&
+        item.rules !== null &&
           h.a
             .class(buttonClass("ghost"), "absolute bottom-2 left-1.5 min-h-9 px-2 py-1 text-xs sm:left-2.5")
-            .attr("href", AppRoute.Rules.href({ params: { preset: item.id } }))
+            .attr("href", AppRoute.Rules.href({ params: { preset: item.rules } }))
             .attr("aria-label", `${item.title} rules`)
             .children(Emoji(h, "📃"), "Rules")
       )

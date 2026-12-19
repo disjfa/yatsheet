@@ -14,6 +14,7 @@ import info from "../emoji/2139.svg"
 import stopwatch from "../emoji/23F1.svg"
 import spade from "../emoji/2660.svg"
 import club from "../emoji/2663.svg"
+import heart from "../emoji/2665.svg"
 import play from "../emoji/25B6.svg"
 
 // Emoji drawn with OpenMoji (https://openmoji.org, CC BY-SA 4.0), so they
@@ -36,7 +37,8 @@ const urls = {
   "⏱️": stopwatch,
   "▶": play,
   "♠️": spade,
-  "♣️": club
+  "♣️": club,
+  "♥️": heart
 } as const
 
 export type EmojiChar = keyof typeof urls
