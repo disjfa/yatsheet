@@ -1,0 +1,5 @@
+# Formatting-only commits, skipped by `git blame`
+# (GitHub reads this file; locally: git config blame.ignoreRevsFile .git-blame-ignore-revs)
+
+# Format the code with vp fmt
+9bd0c1d59c24964cc2ebbb6809937edc8d1b1b59
