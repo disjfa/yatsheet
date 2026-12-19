@@ -6,7 +6,7 @@ import { type PlayerCount, playersLabel } from "../games/Player.ts"
 import { GameId, gameTypeById } from "../games/registry.ts"
 import { Store } from "../state/GameStore.ts"
 import { AppRoute } from "../routes.ts"
-import { RulesLink } from "../components/RulesLink.ts"
+import { RulesButton } from "../components/RulesButton.ts"
 import { PageHeader } from "../components/PageHeader.ts"
 
 const Navigation = Router.navigable(AppRoute)
@@ -100,7 +100,7 @@ export const NewGame = Html.component({
         title: gameType.title,
         icon: gameType.icon,
         crumb: h.props.rematch ? "Rematch" : "New game",
-        aside: RulesLink(h, model.game),
+        aside: RulesButton(h, { key: `rules-${model.game}`, props: { game: model.game } }),
         intro: h.props.rematch ? "Same game and players. Add or remove players before you start." : gameType.description
       }),
 

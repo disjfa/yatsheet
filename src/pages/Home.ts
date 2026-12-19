@@ -5,6 +5,7 @@ import { Button, buttonClass, Card, Chip, medal } from "../components/Ui.ts"
 import { catalog, type Entry } from "../catalog.ts"
 import { gameTypeOfGame, hasOwnTitle, standings } from "../games/Game.ts"
 import { playersLabel } from "../games/Player.ts"
+import { RulesButton } from "../components/RulesButton.ts"
 import { Store } from "../state/GameStore.ts"
 import { StarId, Starred, toggle } from "../state/Starred.ts"
 import { AppRoute } from "../routes.ts"
@@ -41,24 +42,22 @@ export const Home = Html.component({
     const items = catalog
     const card = (item: Entry, key: string) => {
       const isStarred = starred.includes(item.id)
-      const hasRules = item.rules !== null
+      const hasFooter = item.players !== null || item.rules !== null
       return h.li
         .key(key)
-        .class("relative")
+        .class("@container relative")
         .children(
           h.a
             .class(
               "brutal grid h-full content-start gap-1 bg-white p-3 sm:p-4 dark:bg-zinc-900",
-              hasRules && "pb-12 sm:pb-12",
+              hasFooter && "pb-12 sm:pb-12",
               "hover:bg-pop hover:text-zinc-950"
             )
             .attr("href", item.href())
             .children(
               h.span.class("text-2xl").children(Emoji(h, item.icon)),
               h.span.class("text-sm leading-tight font-semibold sm:text-base").children(item.title),
-              h.span.class("text-sm opacity-70").children(item.description),
-              item.players !== null &&
-                h.span.class("text-xs font-semibold text-zinc-500").children(playersLabel(item.players))
+              h.span.class("text-sm opacity-70").children(item.description)
             ),
           h.button
             .attr("type", "button")
@@ -72,12 +71,18 @@ export const Home = Html.component({
             )
             .on("click", HomeMessage.ToggledStar({ id: item.id }))
             .children(isStarred ? "★" : "☆"),
-          item.rules !== null &&
-            h.a
-              .class(buttonClass("ghost"), "absolute bottom-2 left-1.5 min-h-9 px-2 py-1 text-xs sm:left-2.5")
-              .attr("href", AppRoute.Rules.href({ params: { game: item.rules } }))
-              .attr("aria-label", `${item.title} rules`)
-              .children(Emoji(h, "📃"), "Rules")
+          hasFooter &&
+            h.div
+              .class(
+                "pointer-events-none absolute right-1.5 bottom-2 left-3 flex items-center justify-between gap-2 sm:left-4"
+              )
+              .children(
+                h.span
+                  .class("text-xs font-semibold whitespace-nowrap text-zinc-500")
+                  .children(item.players === null ? "" : playersLabel(item.players)),
+                item.rules !== null &&
+                  RulesButton(h, { key: `rules-${key}`, props: { game: item.rules, compact: true } })
+              )
         )
     }
     const starredItems = starred.flatMap((id) => items.filter((item) => item.id === id))

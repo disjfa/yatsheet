@@ -4,13 +4,12 @@ import { Html } from "effect/ui/html"
 import { keepScreenOn } from "../../components/KeepScreenOn.ts"
 import { Button, buttonClass, Card, Chip, medal } from "../../components/Ui.ts"
 import { gameTypeOfGame, hasOwnTitle, isOver, overReason, standings } from "../../games/Game.ts"
-import { type GameId, gameTypeById } from "../../games/registry.ts"
 import { Store } from "../../state/GameStore.ts"
 import { AppRoute } from "../../routes.ts"
 import { ScoreSheet } from "./sheets.ts"
 import { Emoji } from "../../components/Emoji.ts"
 import { Breadcrumb } from "../../components/Breadcrumb.ts"
-import { RulesBody, RulesIntro } from "../RulesPage.ts"
+import { RulesButton } from "../../components/RulesButton.ts"
 import { PageHeader } from "../../components/PageHeader.ts"
 
 const Navigation = Router.navigable(AppRoute)
@@ -18,49 +17,16 @@ const Navigation = Router.navigable(AppRoute)
 const PlayMessage = UiSchema.TaggedEnum({
   ClickedFinish: {},
   ConfirmedFinish: {},
-  ClickedCancel: {},
-  OpenedRules: {},
-  ClosedRules: {}
+  ClickedCancel: {}
 })
-
-const RulesDialog = (h: Html.H<typeof PlayMessage.Type>, id: GameId, open: boolean) => {
-  const gameType = gameTypeById(id)
-  return h.dialog
-    .modal(open)
-    .attr("closedby", "any")
-    .attr("aria-labelledby", "rules-title")
-    .on("cancel", PlayMessage.ClosedRules())
-    .on("close", PlayMessage.ClosedRules())
-    .class(
-      "brutal m-auto max-h-[90dvh] w-[min(48rem,calc(100vw-2rem))] overflow-y-auto overscroll-contain bg-white p-0 " +
-        "text-zinc-900 backdrop:bg-black/50 dark:bg-zinc-900 dark:text-zinc-100"
-    )
-    .children(
-      h.div
-        .class(
-          "sticky top-0 z-10 flex items-center justify-between gap-3 border-b-2 border-[var(--ink)] bg-pop px-5 py-3 text-zinc-950"
-        )
-        .children(
-          h.h2
-            .attr("id", "rules-title")
-            .class("flex items-center gap-2 text-2xl font-light tracking-tight lowercase")
-            .children(Emoji(h, gameType.icon), `${gameType.title} rules`),
-          Button(h, "ghost")
-            .class("min-h-9 px-3 py-1 text-zinc-950 hover:text-zinc-950 dark:text-zinc-950 dark:hover:text-zinc-950")
-            .on("click", PlayMessage.ClosedRules())
-            .children("Close ✕")
-        ),
-      h.div.class("grid gap-8 p-5 sm:p-6").children(RulesIntro(h, id), ...RulesBody(h, id))
-    )
-}
 
 export const PlayPage = Html.component({
   name: "PlayPage",
-  model: Schema.Struct({ confirmingFinish: Schema.Boolean, showingRules: Schema.Boolean }),
+  model: Schema.Struct({ confirmingFinish: Schema.Boolean }),
   message: PlayMessage,
   reads: { state: Store }
 }).make({
-  init: () => ({ confirmingFinish: false, showingRules: false }),
+  init: () => ({ confirmingFinish: false }),
   update: {
     ClickedFinish: ($) => {
       const game = $.reads.state.current
@@ -77,9 +43,7 @@ export const PlayPage = Html.component({
         .run(Store.set({ _tag: "FinishGame" }))
         .run(Navigation.Result.push({ params: { id: game.id } }).pipe(Command.asNoop))
     },
-    ClickedCancel: ($) => $.evolve({ confirmingFinish: false }),
-    OpenedRules: ($) => $.evolve({ showingRules: true }),
-    ClosedRules: ($) => $.evolve({ showingRules: false })
+    ClickedCancel: ($) => $.evolve({ confirmingFinish: false })
   },
   subscriptions: () => [keepScreenOn],
   head: () => [Head.title("Score sheet")],
@@ -102,18 +66,12 @@ export const PlayPage = Html.component({
       PageHeader(h, {
         title: game.title,
         ownTitle: true,
-        aside: Button(h, "ghost")
-          .class("min-h-9 shrink-0 px-2 py-1 text-xs")
-          .attr("aria-haspopup", "dialog")
-          .on("click", PlayMessage.OpenedRules())
-          .children(Emoji(h, "📃"), "Rules"),
-        below: [
-          RulesDialog(h, game.sheet._tag, model.showingRules),
+        aside: RulesButton(h, { key: "rules", props: { game: game.sheet._tag } }),
+        below:
           hasOwnTitle(game) &&
-            Chip(h)
-              .class("justify-self-start")
-              .children(Emoji(h, gameTypeOfGame(game).icon), gameTypeOfGame(game).title)
-        ]
+          Chip(h)
+            .class("justify-self-start")
+            .children(Emoji(h, gameTypeOfGame(game).icon), gameTypeOfGame(game).title)
       }),
       over &&
         h.div

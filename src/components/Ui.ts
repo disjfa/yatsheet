@@ -49,3 +49,19 @@ export const medal = <M>(h: Html.H<M>, rank: number) =>
 
 export const formatDate = (ms: number) =>
   new Date(ms).toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short", year: "numeric" })
+
+export const Toggle = <M>(h: Html.H<M>, selected: boolean) =>
+  h.button
+    .attr("type", "button")
+    .attr("role", "radio")
+    .attr("aria-checked", selected ? "true" : "false")
+    .class("cursor-pointer font-bold", selected ? "bg-pop text-zinc-950" : "bg-white dark:bg-zinc-900")
+
+export const NumberInput = <M>(h: Html.H<M>) =>
+  h.input
+    .attr("type", "number")
+    .attr("inputmode", "numeric")
+    .class(
+      "brutal-sm min-h-11 w-full min-w-0 bg-white px-3 text-base font-semibold tabular-nums dark:bg-zinc-900",
+      "placeholder:font-normal placeholder:text-zinc-500 focus:shadow-[4px_4px_0_0_var(--color-hot)] focus:outline-none"
+    )
