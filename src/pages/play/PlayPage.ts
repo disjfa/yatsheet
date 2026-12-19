@@ -3,14 +3,11 @@ import { Command, Head, Router, UiSchema } from "effect/ui"
 import { Html } from "effect/ui/html"
 import { keepScreenOn } from "../../components/KeepScreenOn.ts"
 import { Button, buttonClass, Card, Chip, medal } from "../../components/Ui.ts"
-import { hasOwnTitle, isOver, overReason, type PresetId, presetById, presetOf, standings } from "../../domain/Game.ts"
-import { Store } from "../../games/GameStore.ts"
+import { gameTypeOfGame, hasOwnTitle, isOver, overReason, standings } from "../../games/Game.ts"
+import { type GameId, gameTypeById } from "../../games/registry.ts"
+import { Store } from "../../state/GameStore.ts"
 import { AppRoute } from "../../routes.ts"
-import { CribbageSheet } from "./CribbageSheet.ts"
-import { GinRummySheet } from "./GinRummySheet.ts"
-import { OhHellSheet } from "./OhHellSheet.ts"
-import { RoundsSheet } from "./RoundsSheet.ts"
-import { YahtzeeSheet } from "./YahtzeeSheet.ts"
+import { ScoreSheet } from "./sheets.ts"
 import { Emoji } from "../../components/Emoji.ts"
 import { Breadcrumb } from "../../components/Breadcrumb.ts"
 import { RulesBody, RulesIntro } from "../RulesPage.ts"
@@ -27,8 +24,8 @@ const PlayMessage = UiSchema.TaggedEnum({
 
 // The game's rules over the sheet. Escape, a tap on the backdrop or Close
 // shut it; the Model decides, so each sends ClosedRules.
-const RulesDialog = (h: Html.H<typeof PlayMessage.Type>, presetId: PresetId, open: boolean) => {
-  const preset = presetById(presetId)
+const RulesDialog = (h: Html.H<typeof PlayMessage.Type>, id: GameId, open: boolean) => {
+  const gameType = gameTypeById(id)
   return h.dialog
     .modal(open)
     .attr("closedby", "any")
@@ -44,15 +41,15 @@ const RulesDialog = (h: Html.H<typeof PlayMessage.Type>, presetId: PresetId, ope
         .class("sticky top-0 z-10 flex items-center justify-between gap-3 border-b-2 border-[var(--ink)] bg-pop px-5 py-3 text-zinc-950")
         .children(
           h.h2.attr("id", "rules-title").class("flex items-center gap-2 text-2xl font-light tracking-tight lowercase").children(
-            Emoji(h, preset.icon),
-            `${preset.title} rules`
+            Emoji(h, gameType.icon),
+            `${gameType.title} rules`
           ),
           Button(h, "ghost")
             .class("min-h-9 px-3 py-1 text-zinc-950 hover:text-zinc-950 dark:text-zinc-950 dark:hover:text-zinc-950")
             .on("click", PlayMessage.ClosedRules())
             .children("Close ✕")
         ),
-      h.div.class("grid gap-8 p-5 sm:p-6").children(RulesIntro(h, presetId), ...RulesBody(h, presetId))
+      h.div.class("grid gap-8 p-5 sm:p-6").children(RulesIntro(h, id), ...RulesBody(h, id))
     )
 }
 
@@ -113,10 +110,10 @@ export const PlayPage = Html.component({
             .on("click", PlayMessage.OpenedRules())
             .children(Emoji(h, "📃"), "Rules")
         ),
-        RulesDialog(h, presetOf(game).id, model.showingRules),
+        RulesDialog(h, game.sheet._tag, model.showingRules),
         h.h1.class("text-5xl font-light tracking-tight break-words sm:text-7xl").children(game.title),
         hasOwnTitle(game) &&
-          Chip(h).class("justify-self-start").children(Emoji(h, presetOf(game).icon), presetOf(game).title)
+          Chip(h).class("justify-self-start").children(Emoji(h, gameTypeOfGame(game).icon), gameTypeOfGame(game).title)
       ),
       over &&
         h.div
@@ -128,17 +125,8 @@ export const PlayPage = Html.component({
           ),
       h.div.class("grid items-start gap-6 lg:grid-cols-[1fr_240px]").children(
         h.div.class("grid gap-6").children(
-          // The sheet for this kind of game. Each one is a component that reads
-          // the store itself.
-          game.sheet._tag === "Rounds"
-          ? RoundsSheet(h, { key: "rounds" })
-          : game.sheet._tag === "Yahtzee"
-          ? YahtzeeSheet(h, { key: "yahtzee" })
-          : game.sheet._tag === "OhHell"
-          ? OhHellSheet(h, { key: "ohhell" })
-          : game.sheet._tag === "Cribbage"
-          ? CribbageSheet(h, { key: "cribbage" })
-          : GinRummySheet(h, { key: "gin" }),
+          // The sheet for this game type (see sheets.ts).
+          ScoreSheet(h, game.sheet._tag),
           // Finishing comes after the scores, out of the way while playing.
           model.confirmingFinish
             ? h.div.class("flex flex-wrap items-center gap-2").children(

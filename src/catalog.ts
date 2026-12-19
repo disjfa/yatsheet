@@ -1,18 +1,19 @@
 import { Schema } from "effect"
 import type { EmojiChar } from "./components/Emoji.ts"
-import { type PlayerCount, PresetId, presets } from "./domain/Game.ts"
+import type { PlayerCount } from "./games/Player.ts"
+import { allGameTypes, GameId } from "./games/registry.ts"
 import { AppRoute } from "./routes.ts"
 
 // Everything Home offers, games and tools alike. Each goes through the same
 // steps: a card on Home, a star, and a start. `players` says what starting
 // asks for: a game asks who's playing, within its count (New game); a tool
 // has none and opens straight away. A new game or tool only needs an entry
-// here (and a game a preset in Game.ts) to show up everywhere.
+// here; games come from the game types (games/registry.ts).
 
 export const ToolId = Schema.Literals(["dice", "list", "timer"])
 export type ToolId = typeof ToolId.Type
 
-export type EntryId = PresetId | ToolId
+export type EntryId = GameId | ToolId
 
 export type Entry = {
   readonly id: EntryId
@@ -22,20 +23,20 @@ export type Entry = {
   // null: no players, like the tools.
   readonly players: PlayerCount | null
   // The game type whose rules page this has, if any.
-  readonly rules: PresetId | null
+  readonly rules: GameId | null
   // A function: links are printed while rendering, when the router knows
   // the `/yatsheet/` base path.
   readonly href: () => string
 }
 
-const games: ReadonlyArray<Entry> = presets.map((p) => ({
-  id: p.id,
-  icon: p.icon,
-  title: p.title,
-  description: p.description,
-  players: p.players,
-  rules: p.id,
-  href: () => AppRoute.NewGame.href({ search: { preset: p.id } })
+const games: ReadonlyArray<Entry> = allGameTypes.map((g) => ({
+  id: g.id,
+  icon: g.icon,
+  title: g.title,
+  description: g.description,
+  players: g.players,
+  rules: g.id,
+  href: () => AppRoute.NewGame.href({ search: { game: g.id } })
 }))
 
 // Each tool exactly once: adding an id to ToolId without an entry here
@@ -73,5 +74,5 @@ export const tools: ReadonlyArray<Entry> = ToolId.literals.map((id) => ({ id, ..
 export const catalog: ReadonlyArray<Entry> = [...games, ...tools]
 
 // What can be starred: everything in the catalog.
-export const StarId = Schema.Literals([...PresetId.literals, ...ToolId.literals])
+export const StarId = Schema.Literals([...GameId.literals, ...ToolId.literals])
 export type StarId = typeof StarId.Type

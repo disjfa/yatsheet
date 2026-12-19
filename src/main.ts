@@ -7,7 +7,7 @@ import { AppRoute } from "./routes.ts"
 import { unlockAudio } from "./tools/Sound.ts"
 
 // The entry module provides only platform Layers: the router, and the
-// AtomRegistry that holds the saved game state (see games/GameStore.ts).
+// AtomRegistry that holds the saved game state (see state/GameStore.ts).
 const Main = Layer.suspend(() =>
   BrowserHost.mount(App, Router.props(AppRoute), document.getElementById("app")!)
 ).pipe(

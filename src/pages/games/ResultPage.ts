@@ -2,12 +2,8 @@ import { Schema } from "effect"
 import { Command, Head, Router, UiSchema } from "effect/ui"
 import { Html } from "effect/ui/html"
 import { Button, buttonClass, Card, Chip, formatDate, medal } from "../../components/Ui.ts"
-import { hasOwnTitle, type Game, presetOf, standings } from "../../domain/Game.ts"
-import * as Cribbage from "../../domain/Cribbage.ts"
-import * as GinRummy from "../../domain/GinRummy.ts"
-import * as OhHell from "../../domain/OhHell.ts"
-import * as Yahtzee from "../../domain/Yahtzee.ts"
-import { Store } from "../../games/GameStore.ts"
+import { type Game, gameTypeOfGame, hasOwnTitle, standings } from "../../games/Game.ts"
+import { Store } from "../../state/GameStore.ts"
 import { AppRoute } from "../../routes.ts"
 import { Emoji } from "../../components/Emoji.ts"
 import { Breadcrumb } from "../../components/Breadcrumb.ts"
@@ -69,7 +65,7 @@ export const ResultPage = Html.component({
           ),
           h.h1.class("text-5xl font-light tracking-tight break-words sm:text-7xl").children(game.title),
           hasOwnTitle(game) &&
-            Chip(h).class("justify-self-start").children(Emoji(h, presetOf(game).icon), presetOf(game).title)
+            Chip(h).class("justify-self-start").children(Emoji(h, gameTypeOfGame(game).icon), gameTypeOfGame(game).title)
         ),
         h.div.class("flex flex-wrap gap-2").children(
           model.confirmingDelete
@@ -81,7 +77,7 @@ export const ResultPage = Html.component({
           // Opens New game filled in with this game, to add or remove players.
           h.a
             .class(buttonClass("primary"))
-            .attr("href", AppRoute.NewGame.href({ search: { preset: presetOf(game).id, from: game.id } }))
+            .attr("href", AppRoute.NewGame.href({ search: { game: game.sheet._tag, from: game.id } }))
             .children("↻ Rematch")
         )
       ),
@@ -137,66 +133,10 @@ export const ResultPage = Html.component({
 // A read-only summary of the sheet: points per round, or the Yahtzee sums.
 // Labels are unique, so they double as row keys.
 const breakdown = <M>(h: Html.H<M>, game: Game) => {
-  const sheet = game.sheet
   const th = "truncate px-1 py-1.5 text-right font-semibold"
   const td = "px-1 py-1.5 text-right tabular-nums"
-  const rows: ReadonlyArray<{ readonly label: string; readonly values: ReadonlyArray<string> }> =
-    sheet._tag === "Rounds"
-      ? sheet.rounds
-        .filter((round) => Object.keys(round).length > 0)
-        .map((round, i) => ({
-          label: `Round ${i + 1}`,
-          values: game.players.map((p) => (round[p.id] === undefined ? "–" : String(round[p.id])))
-        }))
-      : sheet._tag === "GinRummy"
-      ? (() => {
-        const finals = game.players.map((p) => GinRummy.finalOf(sheet.hands, game.players, p.id))
-        return [
-          { label: "Hands won", values: game.players.map((p) => String(GinRummy.handsWon(sheet.hands, game.players, p.id))) },
-          { label: "Points", values: finals.map((f) => String(f.points)) },
-          { label: `Line bonus (${GinRummy.LINE_BONUS} a hand)`, values: finals.map((f) => String(f.lineBonus)) },
-          { label: "Game bonus", values: finals.map((f) => String(f.gameBonus)) }
-        ]
-      })()
-      : sheet._tag === "Cribbage"
-      ? (() => {
-        const points = game.players.map((p) => sheet.pegs.filter((peg) => peg.playerId === p.id).map((peg) => peg.points))
-        const won = Cribbage.winner(sheet.pegs, game.players)
-        return [
-          { label: "Peg moves", values: points.map((x) => String(x.length)) },
-          { label: "Biggest score", values: points.map((x) => (x.length === 0 ? "–" : String(Math.max(...x)))) },
-          // Only once someone reached 121: the others below 91 are skunked.
-          {
-            label: "Skunked",
-            values: game.players.map((p) => {
-              if (won === null || p.id === won.id) return "–"
-              const skunk = Cribbage.skunkOf(Cribbage.total(sheet.pegs, p.id))
-              return skunk === "double" ? "Double" : skunk === "skunk" ? "Yes" : "No"
-            })
-          }
-        ]
-      })()
-      : sheet._tag === "OhHell"
-      // Rounds that were played; a game finished early leaves the rest out.
-      ? sheet.rounds
-        .map((round, i) => ({ round, label: `${i + 1} · ${round.cards} ${round.cards === 1 ? "card" : "cards"}` }))
-        .filter(({ round }) => Object.keys(round.tricks).length > 0)
-        .map(({ round, label }) => ({
-          label,
-          values: game.players.map((p) => {
-            const score = OhHell.scoreOf(round, p.id)
-            return score === null ? "–" : String(score)
-          })
-        }))
-      : (() => {
-        const t = game.players.map((p) => Yahtzee.totals(sheet.columns[p.id] ?? {}, sheet.extraYahtzees[p.id] ?? 0))
-        return [
-          { label: "Upper", values: t.map((x) => String(x.upperSum)) },
-          { label: "Upper bonus", values: t.map((x) => String(x.upperBonus)) },
-          { label: "Lower", values: t.map((x) => String(x.lowerSum)) },
-          { label: "Extra Yahtzees", values: t.map((x) => String(x.yahtzeeBonus)) }
-        ]
-      })()
+  // How the totals came about, as the game type tells it.
+  const rows = gameTypeOfGame(game).breakdown(game.sheet, game.players)
   return h.table.class("w-full table-fixed text-sm").children(
     h.thead.children(
       h.tr.class("border-b-2 border-[var(--ink)] text-zinc-600 dark:text-zinc-400").children(

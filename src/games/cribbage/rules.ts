@@ -1,5 +1,5 @@
-import * as Cribbage from "../Cribbage.ts"
-import type { GameRules } from "./Rules.ts"
+import * as Cribbage from "./Cribbage.ts"
+import type { GameRules } from "../Rules.ts"
 
 export const cribbageRules: GameRules = {
   intro: `A race to ${Cribbage.WIN} points, pegged on a board: score while playing your cards, then again for what's in your hand.`,

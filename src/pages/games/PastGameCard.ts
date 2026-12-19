@@ -1,7 +1,7 @@
 import type { Html } from "effect/ui/html"
 import { Emoji } from "../../components/Emoji.ts"
 import { buttonClass, formatDate } from "../../components/Ui.ts"
-import { type Game, presetOf, standings } from "../../domain/Game.ts"
+import { type Game, standings } from "../../games/Game.ts"
 import { AppRoute } from "../../routes.ts"
 
 // One finished game in a list: Home shows the latest few, Past games all of
@@ -34,7 +34,7 @@ export const PastGameCard = <M>(h: Html.H<M>, game: Game) => {
         buttonClass("ghost"),
         "absolute right-2 bottom-2 px-3 text-xs sm:opacity-0 sm:group-hover:opacity-100 sm:focus-visible:opacity-100"
       )
-      .attr("href", AppRoute.NewGame.href({ search: { preset: presetOf(game).id, from: game.id } }))
+      .attr("href", AppRoute.NewGame.href({ search: { game: game.sheet._tag, from: game.id } }))
       .children("↻ Rematch")
   )
 }

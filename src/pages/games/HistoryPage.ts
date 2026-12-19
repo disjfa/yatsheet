@@ -3,7 +3,7 @@ import { Head, UiSchema } from "effect/ui"
 import { Html } from "effect/ui/html"
 import { Breadcrumb } from "../../components/Breadcrumb.ts"
 import { Button } from "../../components/Ui.ts"
-import { Store } from "../../games/GameStore.ts"
+import { Store } from "../../state/GameStore.ts"
 import { PastGameCard, pastGamesGrid } from "./PastGameCard.ts"
 
 const HistoryMessage = UiSchema.TaggedEnum({

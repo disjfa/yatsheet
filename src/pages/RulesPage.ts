@@ -2,8 +2,9 @@ import type { Html } from "effect/ui/html"
 import { Breadcrumb } from "../components/Breadcrumb.ts"
 import { Emoji } from "../components/Emoji.ts"
 import { buttonClass, Card } from "../components/Ui.ts"
-import { playersRange, type PresetId, presetById } from "../domain/Game.ts"
-import { rulesFor, type RulesSection } from "../domain/rules/index.ts"
+import { playersRange } from "../games/Player.ts"
+import { type GameId, gameTypeById } from "../games/registry.ts"
+import type { RulesSection } from "../games/Rules.ts"
 import { AppRoute } from "../routes.ts"
 
 // A game's rules, as a reminder at the table. A plain view function: it has
@@ -44,14 +45,15 @@ const section = <M>(h: Html.H<M>, s: RulesSection) =>
       )
   )
 
-export const RulesIntro = <M>(h: Html.H<M>, presetId: PresetId) =>
-  h.p.class("text-lg text-zinc-600 dark:text-zinc-400").children(rulesFor[presetId].intro)
+export const RulesIntro = <M>(h: Html.H<M>, id: GameId) =>
+  h.p.class("text-lg text-zinc-600 dark:text-zinc-400").children(gameTypeById(id).rules.intro)
 
 // The rules below the title and intro: shared by the rules page and the
 // rules dialog on the score sheet.
-export const RulesBody = <M>(h: Html.H<M>, presetId: PresetId) => {
-  const rules = rulesFor[presetId]
-  const players = playersRange(presetById(presetId).players)
+export const RulesBody = <M>(h: Html.H<M>, id: GameId) => {
+  const gameType = gameTypeById(id)
+  const rules = gameType.rules
+  const players = playersRange(gameType.players)
   return [
     Card(h).class("grid gap-2 p-4 sm:grid-cols-2 sm:p-5").children(
       h.p.children(h.strong("Players: "), rules.playersNote === undefined ? players : `${players}, ${rules.playersNote}`),
@@ -61,21 +63,21 @@ export const RulesBody = <M>(h: Html.H<M>, presetId: PresetId) => {
   ]
 }
 
-export const RulesPage = <M>(h: Html.H<M>, presetId: PresetId) => {
-  const preset = presetById(presetId)
+export const RulesPage = <M>(h: Html.H<M>, id: GameId) => {
+  const gameType = gameTypeById(id)
   return h.div.class("mx-auto grid max-w-3xl gap-8").children(
     h.div.class("grid gap-2").children(
-      Breadcrumb(h, "Rules", [{ label: preset.title, href: AppRoute.NewGame.href({ search: { preset: preset.id } }) }]),
+      Breadcrumb(h, "Rules", [{ label: gameType.title, href: AppRoute.NewGame.href({ search: { game: id } }) }]),
       h.h1.class("flex items-center gap-3 text-5xl font-light tracking-tight lowercase sm:text-7xl").children(
-        Emoji(h, preset.icon),
-        preset.title
+        Emoji(h, gameType.icon),
+        gameType.title
       ),
-      RulesIntro(h, presetId)
+      RulesIntro(h, id)
     ),
-    ...RulesBody(h, presetId),
+    ...RulesBody(h, id),
     h.a
       .class(buttonClass("primary"), "justify-self-start")
-      .attr("href", AppRoute.NewGame.href({ search: { preset: preset.id } }))
-      .children(`Start a game of ${preset.title} →`)
+      .attr("href", AppRoute.NewGame.href({ search: { game: id } }))
+      .children(`Start a game of ${gameType.title} →`)
   )
 }

@@ -1,4 +1,6 @@
 import { Schema } from "effect"
+import { sheetVersion } from "../GameType.ts"
+import type { PlayerIds } from "../Player.ts"
 
 // Gin Rummy: two players, a normal deck. Per hand the players only enter
 // who knocked, how, and the deadwood left; the app works out who scores
@@ -6,8 +8,8 @@ import { Schema } from "effect"
 // functions, no UI.
 
 // ---- Scoring (standard rules) -------------------------------------------------
-// Change these for another variant, and bump `sheetVersions.GinRummy` in
-// Game.ts if old games shouldn't be scored the new way.
+// Change these for another variant, and bump the version in index.ts if old
+// games shouldn't be scored the new way.
 export const GAME_TO = 100
 export const MAX_KNOCK = 10 // the most deadwood you may knock with
 export const GIN_BONUS = 25
@@ -36,7 +38,7 @@ export type HandResult =
   | { readonly _tag: "Won"; readonly winnerId: string; readonly points: number; readonly how: HandKind | "undercut" }
   | { readonly _tag: "Draw" }
 
-type Ids = ReadonlyArray<{ readonly id: string }>
+type Ids = PlayerIds
 
 // Who scores what for one hand.
 export const handResult = (hand: Hand, players: Ids): HandResult => {
@@ -87,3 +89,12 @@ export const finalOf = (hands: ReadonlyArray<Hand>, players: Ids, playerId: stri
   const gameBonus = playerId === won.id ? GAME_BONUS * (shutout ? 2 : 1) : 0
   return { points: own, lineBonus, gameBonus, total: own + lineBonus + gameBonus }
 }
+
+// ---- The sheet -------------------------------------------------------------------
+// Every hand, as entered; the points are worked out from them.
+
+export const Sheet = Schema.TaggedStruct("gin", {
+  version: sheetVersion,
+  hands: Schema.Array(Hand)
+})
+export type Sheet = typeof Sheet.Type

@@ -2,8 +2,8 @@ import { Schema } from "effect"
 import { UiSchema } from "effect/ui"
 import { Html } from "effect/ui/html"
 import { Button, buttonClass } from "../../components/Ui.ts"
-import * as Cribbage from "../../domain/Cribbage.ts"
-import { Store } from "../../games/GameStore.ts"
+import * as Cribbage from "./Cribbage.ts"
+import { Store } from "../../state/GameStore.ts"
 
 // The cribbage board. On top, the board itself: a lane per player, 120
 // holes snaking in four rows, a front and a back peg each. Below, a panel
@@ -56,7 +56,7 @@ export const CribbageSheet = Html.component({
   },
   view: (h, model) => {
     const game = h.reads.state.current
-    if (game === null || game.sheet._tag !== "Cribbage") return h.p("No cribbage game in progress.")
+    if (game === null || game.sheet._tag !== "cribbage") return h.p("No cribbage game in progress.")
     const { players } = game
     const { pegs } = game.sheet
     const won = Cribbage.winner(pegs, players)

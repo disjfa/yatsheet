@@ -1,5 +1,5 @@
-import * as GinRummy from "../GinRummy.ts"
-import type { GameRules } from "./Rules.ts"
+import * as GinRummy from "./GinRummy.ts"
+import type { GameRules } from "../Rules.ts"
 
 export const ginRules: GameRules = {
   intro: "Make sets and runs from your ten cards, and go out before your opponent does. The first to 100 wins.",

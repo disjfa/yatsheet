@@ -3,9 +3,10 @@ import { Head, UiSchema } from "effect/ui"
 import { Html } from "effect/ui/html"
 import { Button, buttonClass, Card, Chip, medal } from "../components/Ui.ts"
 import { catalog, type Entry } from "../catalog.ts"
-import { hasOwnTitle, playersLabel, presetOf, standings } from "../domain/Game.ts"
-import { Store } from "../games/GameStore.ts"
-import { StarId, Starred, toggle } from "../games/Starred.ts"
+import { gameTypeOfGame, hasOwnTitle, standings } from "../games/Game.ts"
+import { playersLabel } from "../games/Player.ts"
+import { Store } from "../state/GameStore.ts"
+import { StarId, Starred, toggle } from "../state/Starred.ts"
 import { AppRoute } from "../routes.ts"
 import { Emoji } from "../components/Emoji.ts"
 import { PastGameCard, pastGamesGrid } from "./games/PastGameCard.ts"
@@ -78,7 +79,7 @@ export const Home = Html.component({
         item.rules !== null &&
           h.a
             .class(buttonClass("ghost"), "absolute bottom-2 left-1.5 min-h-9 px-2 py-1 text-xs sm:left-2.5")
-            .attr("href", AppRoute.Rules.href({ params: { preset: item.rules } }))
+            .attr("href", AppRoute.Rules.href({ params: { game: item.rules } }))
             .attr("aria-label", `${item.title} rules`)
             .children(Emoji(h, "📃"), "Rules")
       )
@@ -106,7 +107,7 @@ export const Home = Html.component({
               h.p.class("text-xl font-light text-red-600 dark:text-red-400 lowercase").children("in progress"),
               h.h2.class("text-3xl font-light tracking-tight").children(current.title),
               hasOwnTitle(current) &&
-                Chip(h).class("justify-self-start").children(Emoji(h, presetOf(current).icon), presetOf(current).title)
+                Chip(h).class("justify-self-start").children(Emoji(h, gameTypeOfGame(current).icon), gameTypeOfGame(current).title)
             ),
             h.div.class("flex gap-2").children(
               model.confirming === "discard"

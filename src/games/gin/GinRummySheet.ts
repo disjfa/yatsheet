@@ -2,9 +2,9 @@ import { Schema } from "effect"
 import { UiSchema } from "effect/ui"
 import { Html } from "effect/ui/html"
 import { Button } from "../../components/Ui.ts"
-import type { Player } from "../../domain/Game.ts"
-import * as GinRummy from "../../domain/GinRummy.ts"
-import { Store } from "../../games/GameStore.ts"
+import type { Player } from "../Player.ts"
+import * as GinRummy from "./GinRummy.ts"
+import { Store } from "../../state/GameStore.ts"
 
 // The Gin Rummy sheet. On top, the next hand: who went out and how, and the
 // deadwood counts, with a preview of who scores what. Below, every hand,
@@ -88,7 +88,7 @@ export const GinRummySheet = Html.component({
   },
   view: (h, model) => {
     const game = h.reads.state.current
-    if (game === null || game.sheet._tag !== "GinRummy") return h.p("No Gin Rummy game in progress.")
+    if (game === null || game.sheet._tag !== "gin") return h.p("No Gin Rummy game in progress.")
     const { players } = game
     const { hands } = game.sheet
     const won = GinRummy.winner(hands, players)

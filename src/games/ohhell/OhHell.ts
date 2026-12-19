@@ -1,4 +1,6 @@
 import { Schema } from "effect"
+import { sheetVersion } from "../GameType.ts"
+import type { PlayerIds } from "../Player.ts"
 
 // Oh Hell (Boerenbridge): a trick-taking game with a normal 52-card deck.
 // Each round everyone gets the same number of cards, bids how many tricks
@@ -6,8 +8,8 @@ import { Schema } from "effect"
 // Pure data and functions, no UI.
 
 // ---- Scoring (Boerenbridge rules) ---------------------------------------------
-// Change these for another variant, and bump `sheetVersions.OhHell` in
-// Game.ts if old games shouldn't be scored the new way.
+// Change these for another variant, and bump the version in index.ts if old
+// games shouldn't be scored the new way.
 export const EXACT_BONUS = 10 // for hitting your bid exactly
 export const PER_TRICK = 2 // per trick taken, when the bid is exact
 export const PER_MISS = 2 // lost per trick you were off by
@@ -47,7 +49,7 @@ export const bidOrder = <P>(round: number, players: ReadonlyArray<P>): ReadonlyA
 
 const sum = (values: ReadonlyArray<number>) => values.reduce((a, b) => a + b, 0)
 
-type Ids = ReadonlyArray<{ readonly id: string }>
+type Ids = PlayerIds
 
 export const allBid = (round: OhHellRound, players: Ids) => players.every((p) => round.bids[p.id] !== undefined)
 export const bidTotal = (round: OhHellRound) => sum(Object.values(round.bids))
@@ -84,3 +86,13 @@ export const scoreOf = (round: OhHellRound, playerId: string): number | null => 
 
 export const total = (rounds: ReadonlyArray<OhHellRound>, playerId: string) =>
   sum(rounds.map((round) => scoreOf(round, playerId) ?? 0))
+
+// ---- The sheet -------------------------------------------------------------------
+// The rounds are planned when the game starts (cards per hand), and filled
+// in with bids and tricks.
+
+export const Sheet = Schema.TaggedStruct("ohhell", {
+  version: sheetVersion,
+  rounds: Schema.Array(OhHellRound)
+})
+export type Sheet = typeof Sheet.Type

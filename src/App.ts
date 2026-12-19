@@ -2,8 +2,9 @@ import { Schema } from "effect"
 import { Command, Head, Router, UiSchema } from "effect/ui"
 import { Html, HtmlHead } from "effect/ui/html"
 import { Button } from "./components/Ui.ts"
-import { presetById, presetOf } from "./domain/Game.ts"
-import { Store } from "./games/GameStore.ts"
+import { gameTypeOfGame } from "./games/Game.ts"
+import { gameTypeById } from "./games/registry.ts"
+import { Store } from "./state/GameStore.ts"
 import { AboutPage } from "./pages/AboutPage.ts"
 import { RulesPage } from "./pages/RulesPage.ts"
 import { HistoryPage } from "./pages/games/HistoryPage.ts"
@@ -54,7 +55,7 @@ export const App = Html.component({
     // components, so their titles are set here.
     ...(model.route._tag === "Tools" ? [Head.title("Tools")] : []),
     ...(model.route._tag === "About" ? [Head.title("About")] : []),
-    ...(model.route._tag === "Rules" ? [Head.title(`${presetById(model.route.params.preset).title} rules`)] : [])
+    ...(model.route._tag === "Rules" ? [Head.title(`${gameTypeById(model.route.params.game).title} rules`)] : [])
   ],
   view: (h, { route }) => {
     const current = h.reads.state.current
@@ -88,7 +89,7 @@ export const App = Html.component({
       // Its icon is the game being played (🗒️ or 🎲), or ▶ before one starts.
       {
         label: "Game",
-        icon: current === null ? "▶" : presetOf(current).icon,
+        icon: current === null ? "▶" : gameTypeOfGame(current).icon,
         href: AppRoute.Play.href(),
         active: route._tag === "Play",
         disabled: current === null
@@ -126,16 +127,16 @@ export const App = Html.component({
           Index: (route) => Home(h, { key: AppRoute.printPath(route) }),
           NewGame: (route) => {
             // A rematch starts from an earlier game: same type, name and players.
-            const { from: fromId, preset } = route.search
+            const { from: fromId, game } = route.search
             const from = fromId === undefined
               ? undefined
               : [current, ...h.reads.state.history].find((g) => g?.id === fromId) ?? undefined
             return NewGame(h, {
-              // Keyed on both, so another preset or rematch starts a fresh form.
-              key: `new:${preset}:${fromId ?? ""}`,
+              // Keyed on both, so another game type or rematch starts a fresh form.
+              key: `new:${game}:${fromId ?? ""}`,
               props: from === undefined
-                ? { preset, title: "", playerNames: [], rematch: false }
-                : { preset: presetOf(from).id, title: from.title, playerNames: from.players.map((p) => p.name), rematch: true }
+                ? { game, title: "", playerNames: [], rematch: false }
+                : { game: from.sheet._tag, title: from.title, playerNames: from.players.map((p) => p.name), rematch: true }
             })
           },
           Play: (route) => PlayPage(h, { key: AppRoute.printPath(route) }),
@@ -143,7 +144,7 @@ export const App = Html.component({
           Result: (route) => ResultPage(h, { key: AppRoute.printPath(route), props: { id: route.params.id } }),
           Tools: () => ToolsPage(h),
           About: () => AboutPage(h),
-          Rules: (route) => RulesPage(h, route.params.preset),
+          Rules: (route) => RulesPage(h, route.params.game),
           Dice: () => DicePage(h, { key: "dice" }),
           List: () => ListPage(h, { key: "list" }),
           Timer: () => TimerPage(h, { key: "timer" }),

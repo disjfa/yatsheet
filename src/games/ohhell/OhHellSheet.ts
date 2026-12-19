@@ -2,9 +2,9 @@ import { Schema } from "effect"
 import { UiSchema } from "effect/ui"
 import { Html } from "effect/ui/html"
 import { Button, medal } from "../../components/Ui.ts"
-import { standings } from "../../domain/Game.ts"
-import * as OhHell from "../../domain/OhHell.ts"
-import { Store } from "../../games/GameStore.ts"
+import { standings } from "../Game.ts"
+import * as OhHell from "./OhHell.ts"
+import { Store } from "../../state/GameStore.ts"
 
 // The Oh Hell sheet. On top, the round being played: everyone's bid, in
 // bidding order, then the tricks they took. It checks the two rules people
@@ -38,7 +38,7 @@ export const OhHellSheet = Html.component({
     // Only rounds up to the one being played can be opened.
     SelectedRound: ($, { round }) => {
       const game = $.reads.state.current
-      if (game === null || game.sheet._tag !== "OhHell") return $.model
+      if (game === null || game.sheet._tag !== "ohhell") return $.model
       const current = OhHell.currentRound(game.sheet.rounds, game.players)
       return current === -1 || round <= current ? $.evolve({ viewing: round }) : $.model
     },
@@ -46,7 +46,7 @@ export const OhHellSheet = Html.component({
   },
   view: (h, model) => {
     const game = h.reads.state.current
-    if (game === null || game.sheet._tag !== "OhHell") return h.p("No Oh Hell game in progress.")
+    if (game === null || game.sheet._tag !== "ohhell") return h.p("No Oh Hell game in progress.")
     const { players } = game
     const { rounds } = game.sheet
     const current = OhHell.currentRound(rounds, players)

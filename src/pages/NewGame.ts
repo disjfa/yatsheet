@@ -2,8 +2,9 @@ import { Schema } from "effect"
 import { Command, Head, Router, UiSchema } from "effect/ui"
 import { Html, HtmlCommand } from "effect/ui/html"
 import { Alert, Button, TextInput } from "../components/Ui.ts"
-import { type Preset, PresetId, playersLabel, presetById } from "../domain/Game.ts"
-import { Store } from "../games/GameStore.ts"
+import { type PlayerCount, playersLabel } from "../games/Player.ts"
+import { GameId, gameTypeById } from "../games/registry.ts"
+import { Store } from "../state/GameStore.ts"
 import { AppRoute } from "../routes.ts"
 import { Emoji } from "../components/Emoji.ts"
 import { Breadcrumb } from "../components/Breadcrumb.ts"
@@ -15,7 +16,7 @@ const Navigation = Router.navigable(AppRoute)
 const SOLO_NAME = "Player 1"
 
 // "Gin Rummy is for 2 players." / "Cribbage is for 2–3 players."
-const playersRule = (preset: Preset) => `${preset.title} is for ${playersLabel(preset.players)}.`
+const playersRule = (gameType: { readonly title: string; readonly players: PlayerCount }) => `${gameType.title} is for ${playersLabel(gameType.players)}.`
 
 // The player name field, so focus can go back to it after adding a player.
 const PlayerName = Html.ref("PlayerName", "input")
@@ -37,13 +38,13 @@ export const NewGame = Html.component({
   // Where the form starts: the game type picked on Home, or, for a rematch,
   // the earlier game's type, name and players.
   props: Schema.Struct({
-    preset: PresetId,
+    game: GameId,
     title: Schema.String,
     playerNames: Schema.Array(Schema.String),
     rematch: Schema.Boolean
   }),
   model: Schema.Struct({
-    preset: PresetId,
+    game: GameId,
     title: Schema.String,
     names: Schema.Array(Schema.String),
     draft: Schema.String,
@@ -52,15 +53,15 @@ export const NewGame = Html.component({
   message: NewGameMessage,
   reads: { state: Store }
 }).make({
-  init: ($) => ({ preset: $.props.preset, title: $.props.title, names: $.props.playerNames, draft: "", error: null }),
+  init: ($) => ({ game: $.props.game, title: $.props.title, names: $.props.playerNames, draft: "", error: null }),
   update: {
     UpdatedTitle: ($, { title }) => $.evolve({ title }),
     UpdatedDraft: ($, { name }) => $.evolve({ draft: name, error: null }),
     SubmittedPlayer: ($) => {
       const name = $.model.draft.trim()
       if (name === "") return $.model
-      const preset = presetById($.model.preset)
-      if ($.model.names.length >= preset.players.max) return $.evolve({ error: playersRule(preset) })
+      const gameType = gameTypeById($.model.game)
+      if ($.model.names.length >= gameType.players.max) return $.evolve({ error: playersRule(gameType) })
       // Back to the name field, ready for the next player (tapping Add moves
       // focus to the button).
       return $.evolve({ names: (names) => [...names, name], draft: "", error: null })
@@ -75,29 +76,29 @@ export const NewGame = Html.component({
     // `$.reads` gives update the saved state too.
     UsedLastPlayers: ($) => {
       const last = $.reads.state.current ?? $.reads.state.history[0]
-      const max = presetById($.model.preset).players.max
+      const max = gameTypeById($.model.game).players.max
       return last === undefined || last.players.length > max ? $.model : $.evolve({ names: last.players.map((p) => p.name), error: null })
     },
     ClickedStart: ($) => {
       // A name still in the box counts too: an easy one to forget.
       const draft = $.model.draft.trim()
-      const preset = presetById($.model.preset)
-      const { min, max } = preset.players
+      const gameType = gameTypeById($.model.game)
+      const { min, max } = gameType.players
       // Once full, the name field is gone, so what's left in it doesn't count.
       const named = draft === "" || $.model.names.length >= max ? $.model.names : [...$.model.names, draft]
       // Playing alone needs no name.
       const playerNames = named.length === 0 && min <= 1 ? [SOLO_NAME] : named
-      if (playerNames.length < min || playerNames.length > max) return $.evolve({ error: playersRule(preset) })
+      if (playerNames.length < min || playerNames.length > max) return $.evolve({ error: playersRule(gameType) })
       // Two Commands: save the new game, then go to its score sheet.
-      return $.run(Store.set({ _tag: "StartGame", title: $.model.title, playerNames, preset: $.model.preset }))
+      return $.run(Store.set({ _tag: "StartGame", gameType: $.model.game, title: $.model.title, playerNames }))
         .run(Navigation.Play.push().pipe(Command.asNoop))
     }
   },
   head: () => [Head.title("New game")],
   view: (h, model) => {
-    const preset = presetById(model.preset)
+    const gameType = gameTypeById(model.game)
     const lastGame = h.reads.state.current ?? h.reads.state.history[0]
-    const { min, max } = preset.players
+    const { min, max } = gameType.players
     const full = model.names.length >= max
 
     return h.div.class("mx-auto grid max-w-3xl gap-8").children(
@@ -105,21 +106,21 @@ export const NewGame = Html.component({
         // The game was picked on Home; the way back is up here.
         h.div.class("flex items-center justify-between gap-3").children(
           Breadcrumb(h, h.props.rematch ? "Rematch" : "New game"),
-          RulesLink(h, preset.id)
+          RulesLink(h, model.game)
         ),
         h.h1.class("flex items-center gap-3 text-5xl font-light tracking-tight break-words sm:text-7xl lowercase").children(
-          Emoji(h, preset.icon),
-          preset.title
+          Emoji(h, gameType.icon),
+          gameType.title
         ),
         h.p.class("text-zinc-600 dark:text-zinc-400").children(
-          h.props.rematch ? "Same game and players. Add or remove players before you start." : preset.description
+          h.props.rematch ? "Same game and players. Add or remove players before you start." : gameType.description
         )
       ),
 
       h.label.class("grid gap-1.5").children(
         h.span.class("text-sm text-zinc-600 dark:text-zinc-400").children("Name (optional)"),
         TextInput(h)
-          .attr("placeholder", preset.title)
+          .attr("placeholder", gameType.title)
           .value(model.title)
           .on("input", ({ value }) => NewGameMessage.UpdatedTitle({ title: value }))
       ),
@@ -135,8 +136,8 @@ export const NewGame = Html.component({
         ),
         h.p.class("-mt-2 text-sm text-zinc-600 dark:text-zinc-400").children(
           min <= 1 && model.names.length === 0
-            ? `${playersRule(preset)} Playing alone? Just start, no name needed.`
-            : playersRule(preset)
+            ? `${playersRule(gameType)} Playing alone? Just start, no name needed.`
+            : playersRule(gameType)
         ),
         // Once the game is full, the field goes until someone is removed.
         !full &&

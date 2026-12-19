@@ -1,3 +1,6 @@
+import { Schema } from "effect"
+import { sheetVersion } from "../GameType.ts"
+
 // The Yahtzee scorecard: its categories and the sums and bonuses it adds up.
 // Pure data and functions, no UI.
 
@@ -69,3 +72,17 @@ export const totals = (column: Column, extraYahtzees: number) => {
 export const filledCount = (column: Column) => categories.filter((c) => column[c.id] !== undefined).length
 
 export const isColumnComplete = (column: Column) => filledCount(column) === categories.length
+
+// ---- The sheet -------------------------------------------------------------------
+
+export const Sheet = Schema.TaggedStruct("yahtzee", {
+  version: sheetVersion,
+  // player id → (category id → score)
+  columns: Schema.Record(Schema.String, Schema.Record(Schema.String, Schema.Number)),
+  // player id → number of extra Yahtzees (100 points each)
+  extraYahtzees: Schema.Record(Schema.String, Schema.Number)
+})
+export type Sheet = typeof Sheet.Type
+
+export const totalsOf = (sheet: Sheet, playerId: string) =>
+  totals(sheet.columns[playerId] ?? {}, sheet.extraYahtzees[playerId] ?? 0)

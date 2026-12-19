@@ -1,5 +1,5 @@
-import * as Yahtzee from "../Yahtzee.ts"
-import type { GameRules } from "./Rules.ts"
+import * as Yahtzee from "./Yahtzee.ts"
+import type { GameRules } from "../Rules.ts"
 
 const rowsFor = (section: Yahtzee.Section) =>
   Yahtzee.categories.filter((c) => c.section === section).map((c) => [c.label, c.hint] as const)

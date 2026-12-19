@@ -1,4 +1,4 @@
-import type { GameRules } from "./Rules.ts"
+import type { GameRules } from "../Rules.ts"
 
 // Simple rounds is a sheet for any game, so it explains the sheet.
 export const roundsRules: GameRules = {

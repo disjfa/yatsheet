@@ -18,6 +18,7 @@ The SVGs used are copied into `src/emoji/`; see `src/components/Emoji.ts`.
 vp install
 vp run dev        # http://localhost:5173/yatsheet/
 vp run typecheck
+vp run test       # unit tests (Vitest)
 vp run build      # output in dist/
 ```
 

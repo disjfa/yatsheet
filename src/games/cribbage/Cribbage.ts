@@ -1,4 +1,5 @@
 import { Schema } from "effect"
+import { sheetVersion } from "../GameType.ts"
 
 // Cribbage: a race to 121 on a pegging board. The app is the board: each
 // score is a peg move, so the board can show a front and a back peg like a
@@ -50,3 +51,13 @@ export const holePosition = (hole: number): { readonly row: number; readonly col
   const along = index % HOLES_PER_ROW
   return { row, column: row % 2 === 0 ? along : HOLES_PER_ROW - 1 - along }
 }
+
+// ---- The sheet -------------------------------------------------------------------
+// Every peg move, in order, so the board can show the back peg and the last
+// move can be undone.
+
+export const Sheet = Schema.TaggedStruct("cribbage", {
+  version: sheetVersion,
+  pegs: Schema.Array(Peg)
+})
+export type Sheet = typeof Sheet.Type

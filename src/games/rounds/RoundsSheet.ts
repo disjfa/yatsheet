@@ -2,8 +2,8 @@ import { Schema } from "effect"
 import { UiSchema } from "effect/ui"
 import { Html } from "effect/ui/html"
 import { medal } from "../../components/Ui.ts"
-import { standings } from "../../domain/Game.ts"
-import { Store } from "../../games/GameStore.ts"
+import { standings } from "../Game.ts"
+import { Store } from "../../state/GameStore.ts"
 
 // The score sheet for round-based games: one table, players across, rounds
 // down, every cell an input. Once everyone has a score in the last row, the
@@ -34,7 +34,7 @@ export const RoundsSheet = Html.component({
   },
   view: (h) => {
     const game = h.reads.state.current
-    if (game === null || game.sheet._tag !== "Rounds") return h.p("No round-based game in progress.")
+    if (game === null || game.sheet._tag !== "rounds") return h.p("No round-based game in progress.")
     const { rounds } = game.sheet
     const ranks = new Map(standings(game).map((s) => [s.player.id, s]))
     const last = rounds.length - 1

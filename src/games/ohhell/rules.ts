@@ -1,5 +1,5 @@
-import * as OhHell from "../OhHell.ts"
-import type { GameRules } from "./Rules.ts"
+import * as OhHell from "./OhHell.ts"
+import type { GameRules } from "../Rules.ts"
 
 export const ohHellRules: GameRules = {
   intro: "A trick-taking game where you have to say beforehand exactly how many tricks you'll take. Known in the Netherlands as Boerenbridge.",

@@ -8,6 +8,7 @@
     "build": "tsc --noEmit && vite build && cp dist/index.html dist/404.html",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
+    "test": "vitest run",
     "deploy": "vp run build && gh-pages -d dist --nojekyll"
   },
   "dependencies": {
@@ -19,7 +20,8 @@
     "gh-pages": "^6.3.0",
     "tailwindcss": "^4.3.5",
     "typescript": "^7.0.2",
-    "vite": "^8.4.4"
+    "vite": "^8.4.4",
+    "vitest": "^5.1.2"
   },
   "description": "Keep score at game night. Built with Effect UI."
 }
