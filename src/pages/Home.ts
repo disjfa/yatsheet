@@ -48,7 +48,7 @@ export const Home = Html.component({
         .children(
           h.a
             .class(
-              "brutal grid h-full content-start gap-1 bg-white p-3 pr-10 sm:p-4 sm:pr-12 dark:bg-zinc-900",
+              "brutal grid h-full content-start gap-1 bg-white p-3 sm:p-4 dark:bg-zinc-900",
               hasRules && "pb-12 sm:pb-12",
               "hover:bg-pop hover:text-zinc-950"
             )
