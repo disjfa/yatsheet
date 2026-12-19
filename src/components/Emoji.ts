@@ -33,7 +33,7 @@ const urls = {
   "🥇": gold,
   "🥈": silver,
   "🥉": bronze,
-  "ℹ️": info,
+  ℹ️: info,
   "⏱️": stopwatch,
   "▶": play,
   "♠️": spade,

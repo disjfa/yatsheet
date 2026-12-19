@@ -28,8 +28,10 @@ export const backPeg = (pegs: ReadonlyArray<Peg>, playerId: string) => {
   return Math.min(WIN, sum(points.slice(0, -1)))
 }
 
-export const winner = <P extends { readonly id: string }>(pegs: ReadonlyArray<Peg>, players: ReadonlyArray<P>): P | null =>
-  players.find((p) => total(pegs, p.id) >= WIN) ?? null
+export const winner = <P extends { readonly id: string }>(
+  pegs: ReadonlyArray<Peg>,
+  players: ReadonlyArray<P>
+): P | null => players.find((p) => total(pegs, p.id) >= WIN) ?? null
 
 export type Skunk = "none" | "skunk" | "double"
 

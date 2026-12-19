@@ -18,7 +18,8 @@ const buttonVariants: Record<ButtonVariant, string> = {
   // Sharp, flat colors with the `brutal` outline and hard shadow (style.css).
   primary: "brutal bg-hot text-zinc-950 hover:brightness-105",
   secondary: "brutal bg-pop text-zinc-950 hover:brightness-105",
-  ghost: "text-zinc-600 dark:text-zinc-400 hover:bg-black/5 dark:hover:bg-white/5 hover:text-zinc-950 dark:hover:text-white"
+  ghost:
+    "text-zinc-600 dark:text-zinc-400 hover:bg-black/5 dark:hover:bg-white/5 hover:text-zinc-950 dark:hover:text-white"
 }
 
 // A class string, for when a link should look like a button.
@@ -34,20 +35,25 @@ export const TextInput = <M>(h: Html.H<M>) =>
       "placeholder:text-zinc-500 focus:bg-pop/40 dark:focus:bg-zinc-800 focus:shadow-[4px_4px_0_0_var(--color-hot)] focus:outline-none"
   )
 
-export const Card = <M>(h: Html.H<M>) =>
-  h.div.class("brutal bg-white p-6 dark:bg-zinc-900")
+export const Card = <M>(h: Html.H<M>) => h.div.class("brutal bg-white p-6 dark:bg-zinc-900")
 
 export const Alert = <M>(h: Html.H<M>) =>
-  h.p
-    .attr("role", "alert")
-    .class("brutal-sm bg-hot px-4 py-2.5 text-sm font-bold text-zinc-950")
+  h.p.attr("role", "alert").class("brutal-sm bg-hot px-4 py-2.5 text-sm font-bold text-zinc-950")
 
 export const Chip = <M>(h: Html.H<M>) =>
-  h.span.class("inline-flex items-center gap-1 rounded-[4px] border-2 border-[var(--ink)] bg-pop px-2 py-0.5 text-xs font-bold text-zinc-950")
+  h.span.class(
+    "inline-flex items-center gap-1 rounded-[4px] border-2 border-[var(--ink)] bg-pop px-2 py-0.5 text-xs font-bold text-zinc-950"
+  )
 
 // A medal for the top three, the rank number for the rest.
 export const medal = <M>(h: Html.H<M>, rank: number) =>
-  rank === 1 ? Emoji(h, "🥇", "1st") : rank === 2 ? Emoji(h, "🥈", "2nd") : rank === 3 ? Emoji(h, "🥉", "3rd") : `#${rank}`
+  rank === 1
+    ? Emoji(h, "🥇", "1st")
+    : rank === 2
+      ? Emoji(h, "🥈", "2nd")
+      : rank === 3
+        ? Emoji(h, "🥉", "3rd")
+        : `#${rank}`
 
 export const formatDate = (ms: number) =>
   new Date(ms).toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short", year: "numeric" })

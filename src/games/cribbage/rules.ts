@@ -21,7 +21,7 @@ export const cribbageRules: GameRules = {
     {
       title: "The play",
       text: [
-        "Take turns laying a card face up and saying the running total, starting with the player left of the dealer. The total may not go over 31. Can't play? Say \"go\". After 31 or a go, start again from 0."
+        'Take turns laying a card face up and saying the running total, starting with the player left of the dealer. The total may not go over 31. Can\'t play? Say "go". After 31 or a go, start again from 0.'
       ],
       table: {
         head: ["While playing", "Points"],

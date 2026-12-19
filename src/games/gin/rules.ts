@@ -34,7 +34,10 @@ export const ginRules: GameRules = {
         head: ["Result", "Points"],
         rows: [
           ["Knock, with less deadwood", "The difference, to the knocker"],
-          ["Undercut: the other has as little deadwood or less", `The difference + ${GinRummy.UNDERCUT_BONUS}, to the other player`],
+          [
+            "Undercut: the other has as little deadwood or less",
+            `The difference + ${GinRummy.UNDERCUT_BONUS}, to the other player`
+          ],
           ["Gin", `${GinRummy.GIN_BONUS} + the other's deadwood`],
           ["Big gin: all 11 cards in melds, after drawing", `${GinRummy.BIG_GIN_BONUS} + the other's deadwood`],
           ["Draw", "Nothing"]

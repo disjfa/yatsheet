@@ -38,12 +38,14 @@ const RulesDialog = (h: Html.H<typeof PlayMessage.Type>, id: GameId, open: boole
     )
     .children(
       h.div
-        .class("sticky top-0 z-10 flex items-center justify-between gap-3 border-b-2 border-[var(--ink)] bg-pop px-5 py-3 text-zinc-950")
+        .class(
+          "sticky top-0 z-10 flex items-center justify-between gap-3 border-b-2 border-[var(--ink)] bg-pop px-5 py-3 text-zinc-950"
+        )
         .children(
-          h.h2.attr("id", "rules-title").class("flex items-center gap-2 text-2xl font-light tracking-tight lowercase").children(
-            Emoji(h, gameType.icon),
-            `${gameType.title} rules`
-          ),
+          h.h2
+            .attr("id", "rules-title")
+            .class("flex items-center gap-2 text-2xl font-light tracking-tight lowercase")
+            .children(Emoji(h, gameType.icon), `${gameType.title} rules`),
           Button(h, "ghost")
             .class("min-h-9 px-3 py-1 text-zinc-950 hover:text-zinc-950 dark:text-zinc-950 dark:hover:text-zinc-950")
             .on("click", PlayMessage.ClosedRules())
@@ -66,8 +68,9 @@ export const PlayPage = Html.component({
       const game = $.reads.state.current
       if (game === null) return $.model
       if (!isOver(game)) return $.evolve({ confirmingFinish: true })
-      return $.run(Store.set({ _tag: "FinishGame" }))
-        .run(Navigation.Result.push({ params: { id: game.id } }).pipe(Command.asNoop))
+      return $.run(Store.set({ _tag: "FinishGame" })).run(
+        Navigation.Result.push({ params: { id: game.id } }).pipe(Command.asNoop)
+      )
     },
     // Save the game to history, then show its results.
     ConfirmedFinish: ($) => {
@@ -91,29 +94,35 @@ export const PlayPage = Html.component({
     if (game === null) {
       return h.div.class("grid gap-6").children(
         Breadcrumb(h, "Current game"),
-        Card(h).class("mx-auto grid max-w-md justify-items-center gap-4 py-12 text-center").children(
-          h.p.class("text-5xl").children(Emoji(h, "🎲")),
-          h.h1.class("text-4xl font-light tracking-tight sm:text-5xl lowercase").children("No game in progress"),
-          h.a.class(buttonClass("primary")).attr("href", AppRoute.NewGame.href()).children("+ New game")
-        )
+        Card(h)
+          .class("mx-auto grid max-w-md justify-items-center gap-4 py-12 text-center")
+          .children(
+            h.p.class("text-5xl").children(Emoji(h, "🎲")),
+            h.h1.class("text-4xl font-light tracking-tight sm:text-5xl lowercase").children("No game in progress"),
+            h.a.class(buttonClass("primary")).attr("href", AppRoute.NewGame.href()).children("+ New game")
+          )
       )
     }
     const over = isOver(game)
     return h.div.class("grid gap-6").children(
       h.div.class("grid gap-2").children(
         // Rules top right: check a rule mid-game without leaving the sheet.
-        h.div.class("flex items-center justify-between gap-3").children(
-          Breadcrumb(h, game.title),
-          Button(h, "ghost")
-            .class("min-h-9 shrink-0 px-2 py-1 text-xs")
-            .attr("aria-haspopup", "dialog")
-            .on("click", PlayMessage.OpenedRules())
-            .children(Emoji(h, "📃"), "Rules")
-        ),
+        h.div
+          .class("flex items-center justify-between gap-3")
+          .children(
+            Breadcrumb(h, game.title),
+            Button(h, "ghost")
+              .class("min-h-9 shrink-0 px-2 py-1 text-xs")
+              .attr("aria-haspopup", "dialog")
+              .on("click", PlayMessage.OpenedRules())
+              .children(Emoji(h, "📃"), "Rules")
+          ),
         RulesDialog(h, game.sheet._tag, model.showingRules),
         h.h1.class("text-5xl font-light tracking-tight break-words sm:text-7xl").children(game.title),
         hasOwnTitle(game) &&
-          Chip(h).class("justify-self-start").children(Emoji(h, gameTypeOfGame(game).icon), gameTypeOfGame(game).title)
+          Chip(h)
+            .class("justify-self-start")
+            .children(Emoji(h, gameTypeOfGame(game).icon), gameTypeOfGame(game).title)
       ),
       over &&
         h.div
@@ -129,35 +138,38 @@ export const PlayPage = Html.component({
           ScoreSheet(h, game.sheet._tag),
           // Finishing comes after the scores, out of the way while playing.
           model.confirmingFinish
-            ? h.div.class("flex flex-wrap items-center gap-2").children(
-              h.span.class("text-sm text-zinc-600 dark:text-zinc-400").children("Finish now and save the result?"),
-              Button(h, "ghost").on("click", PlayMessage.ClickedCancel()).children("Keep playing"),
-              Button(h, "primary").on("click", PlayMessage.ConfirmedFinish()).children("Finish")
-            )
-            : Button(h, over ? "primary" : "secondary")
-              .class("justify-self-start")
-              .on("click", PlayMessage.ClickedFinish())
-              .children(Emoji(h, "🏁"), "Finish game")
-        ),
-        Card(h).class("grid gap-3 p-5 lg:sticky lg:top-24").children(
-          h.h2.class("text-3xl font-light tracking-tight lowercase").children("Leaderboard"),
-          h.ol.class("grid gap-1").children(
-            standings(game).map((s) =>
-              h.li
-                .key(s.player.id)
-                .class(
-                  "flex items-center justify-between gap-3 rounded-[4px] border-2 border-transparent px-3 py-2",
-                  s.rank === 1 ? "border-[var(--ink)] bg-pop text-zinc-950" : "border-black/10 dark:border-white/10"
-                )
+            ? h.div
+                .class("flex flex-wrap items-center gap-2")
                 .children(
-                  h.span.class("truncate").children(medal(h, s.rank), " ", s.player.name),
-                  h.span.class("font-bold tabular-nums").children(String(s.total))
+                  h.span.class("text-sm text-zinc-600 dark:text-zinc-400").children("Finish now and save the result?"),
+                  Button(h, "ghost").on("click", PlayMessage.ClickedCancel()).children("Keep playing"),
+                  Button(h, "primary").on("click", PlayMessage.ConfirmedFinish()).children("Finish")
                 )
+            : Button(h, over ? "primary" : "secondary")
+                .class("justify-self-start")
+                .on("click", PlayMessage.ClickedFinish())
+                .children(Emoji(h, "🏁"), "Finish game")
+        ),
+        Card(h)
+          .class("grid gap-3 p-5 lg:sticky lg:top-24")
+          .children(
+            h.h2.class("text-3xl font-light tracking-tight lowercase").children("Leaderboard"),
+            h.ol.class("grid gap-1").children(
+              standings(game).map((s) =>
+                h.li
+                  .key(s.player.id)
+                  .class(
+                    "flex items-center justify-between gap-3 rounded-[4px] border-2 border-transparent px-3 py-2",
+                    s.rank === 1 ? "border-[var(--ink)] bg-pop text-zinc-950" : "border-black/10 dark:border-white/10"
+                  )
+                  .children(
+                    h.span.class("truncate").children(medal(h, s.rank), " ", s.player.name),
+                    h.span.class("font-bold tabular-nums").children(String(s.total))
+                  )
+              )
             )
           )
-        )
       )
     )
   }
 })
-

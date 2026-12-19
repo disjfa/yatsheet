@@ -27,7 +27,8 @@ export const AppMessage = UiSchema.TaggedEnum({
   ClickedHome: {}
 })
 
-const menuLink = "rounded-lg px-3 py-1.5 text-sm font-medium text-zinc-600 dark:text-zinc-400 transition hover:bg-black/5 dark:hover:bg-white/5 hover:text-zinc-950 dark:hover:text-white " +
+const menuLink =
+  "rounded-lg px-3 py-1.5 text-sm font-medium text-zinc-600 dark:text-zinc-400 transition hover:bg-black/5 dark:hover:bg-white/5 hover:text-zinc-950 dark:hover:text-white " +
   "aria-[current=page]:bg-black/10 dark:aria-[current=page]:bg-white/10 aria-[current=page]:text-zinc-950 dark:aria-[current=page]:text-white " +
   // A tab without a link yet (Current game, before a game starts).
   "aria-disabled:pointer-events-none aria-disabled:opacity-40"
@@ -98,27 +99,35 @@ export const App = Html.component({
     return h.div.class("min-h-dvh").children(
       // ---- Top bar: logo everywhere, menu only on wider screens ----------------
       h.header
-        .class("sticky top-0 z-20 border-b-2 border-[var(--ink)] bg-zinc-50/85 dark:bg-zinc-950/85 pt-[env(safe-area-inset-top)] backdrop-blur-lg")
+        .class(
+          "sticky top-0 z-20 border-b-2 border-[var(--ink)] bg-zinc-50/85 dark:bg-zinc-950/85 pt-[env(safe-area-inset-top)] backdrop-blur-lg"
+        )
         .children(
           h.div.class("mx-auto flex h-14 max-w-6xl items-center gap-4 px-4 sm:h-16").children(
             h.a
               .class("flex items-center gap-2 text-3xl font-light tracking-tight lowercase")
               .attr("href", AppRoute.Index.href())
               .children(
-                h.img.attr("src", `${import.meta.env.BASE_URL}icon.svg`).attr("alt", "").class("size-8"),
+                h.img
+                  .attr("src", `${import.meta.env.BASE_URL}icon.svg`)
+                  .attr("alt", "")
+                  .class("size-8"),
                 "Yatsheet"
               ),
-            h.nav.class("hidden gap-1 sm:flex").attr("aria-label", "Main").children(
-              tabs.map((tab) =>
-                h.a
-                  .key(tab.label)
-                  .attr("href", tab.disabled ? undefined : tab.href)
-                  .attr("aria-current", tab.active ? "page" : undefined)
-                  .attr("aria-disabled", tab.disabled ? "true" : undefined)
-                  .class(menuLink)
-                  .children(...(tab.label === "Game" ? [Emoji(h, tab.icon), " Current game"] : [tab.label]))
+            h.nav
+              .class("hidden gap-1 sm:flex")
+              .attr("aria-label", "Main")
+              .children(
+                tabs.map((tab) =>
+                  h.a
+                    .key(tab.label)
+                    .attr("href", tab.disabled ? undefined : tab.href)
+                    .attr("aria-current", tab.active ? "page" : undefined)
+                    .attr("aria-disabled", tab.disabled ? "true" : undefined)
+                    .class(menuLink)
+                    .children(...(tab.label === "Game" ? [Emoji(h, tab.icon), " Current game"] : [tab.label]))
+                )
               )
-            )
           )
         ),
       // Extra bottom padding on phones so the tab bar never covers content.
@@ -128,15 +137,22 @@ export const App = Html.component({
           NewGame: (route) => {
             // A rematch starts from an earlier game: same type, name and players.
             const { from: fromId, game } = route.search
-            const from = fromId === undefined
-              ? undefined
-              : [current, ...h.reads.state.history].find((g) => g?.id === fromId) ?? undefined
+            const from =
+              fromId === undefined
+                ? undefined
+                : ([current, ...h.reads.state.history].find((g) => g?.id === fromId) ?? undefined)
             return NewGame(h, {
               // Keyed on both, so another game type or rematch starts a fresh form.
               key: `new:${game}:${fromId ?? ""}`,
-              props: from === undefined
-                ? { game, title: "", playerNames: [], rematch: false }
-                : { game: from.sheet._tag, title: from.title, playerNames: from.players.map((p) => p.name), rematch: true }
+              props:
+                from === undefined
+                  ? { game, title: "", playerNames: [], rematch: false }
+                  : {
+                      game: from.sheet._tag,
+                      title: from.title,
+                      playerNames: from.players.map((p) => p.name),
+                      rematch: true
+                    }
             })
           },
           Play: (route) => PlayPage(h, { key: AppRoute.printPath(route) }),
@@ -149,14 +165,18 @@ export const App = Html.component({
           List: () => ListPage(h, { key: "list" }),
           Timer: () => TimerPage(h, { key: "timer" }),
           NotFound: () =>
-            h.div.class("grid gap-6").children(
-              Breadcrumb(h, "Not found"),
-              h.section.class("grid place-items-center gap-4 py-24 text-center").children(
-                h.p.class("text-9xl font-thin text-red-600").children("404"),
-                h.h1.class("text-4xl font-light tracking-tight sm:text-5xl lowercase").children("Page not found"),
-                Button(h, "secondary").on("click", AppMessage.ClickedHome()).children("Go home")
+            h.div
+              .class("grid gap-6")
+              .children(
+                Breadcrumb(h, "Not found"),
+                h.section
+                  .class("grid place-items-center gap-4 py-24 text-center")
+                  .children(
+                    h.p.class("text-9xl font-thin text-red-600").children("404"),
+                    h.h1.class("text-4xl font-light tracking-tight sm:text-5xl lowercase").children("Page not found"),
+                    Button(h, "secondary").on("click", AppMessage.ClickedHome()).children("Go home")
+                  )
               )
-            )
         })
       ),
       // ---- Bottom tab bar: phones only, within thumb reach ---------------------

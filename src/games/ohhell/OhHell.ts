@@ -68,9 +68,7 @@ export const forbiddenBid = (round: OhHellRound, index: number, players: Ids): n
 
 // Done: everyone bid, everyone's tricks are in, and they add up to the cards.
 export const isRoundComplete = (round: OhHellRound, players: Ids) =>
-  allBid(round, players) &&
-  players.every((p) => round.tricks[p.id] !== undefined) &&
-  trickTotal(round) === round.cards
+  allBid(round, players) && players.every((p) => round.tricks[p.id] !== undefined) && trickTotal(round) === round.cards
 
 // The round being played: the first one that isn't complete, or -1 when the
 // game is done.

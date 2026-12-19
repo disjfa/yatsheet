@@ -53,7 +53,12 @@ export const handResult = (hand: Hand, players: Ids): HandResult => {
       // The other player with as little deadwood or less: an undercut.
       return hand.knockerDeadwood < hand.otherDeadwood
         ? { _tag: "Won", winnerId: hand.knocker, points: hand.otherDeadwood - hand.knockerDeadwood, how: "knock" }
-        : { _tag: "Won", winnerId: other, points: hand.knockerDeadwood - hand.otherDeadwood + UNDERCUT_BONUS, how: "undercut" }
+        : {
+            _tag: "Won",
+            winnerId: other,
+            points: hand.knockerDeadwood - hand.otherDeadwood + UNDERCUT_BONUS,
+            how: "undercut"
+          }
   }
 }
 
@@ -67,8 +72,10 @@ export const handsWon = (hands: ReadonlyArray<Hand>, players: Ids, playerId: str
   results(hands, players).filter((r) => r._tag === "Won" && r.winnerId === playerId).length
 
 // The game ends once someone reaches 100 points.
-export const winner = <P extends { readonly id: string }>(hands: ReadonlyArray<Hand>, players: ReadonlyArray<P>): P | null =>
-  players.find((p) => points(hands, players, p.id) >= GAME_TO) ?? null
+export const winner = <P extends { readonly id: string }>(
+  hands: ReadonlyArray<Hand>,
+  players: ReadonlyArray<P>
+): P | null => players.find((p) => points(hands, players, p.id) >= GAME_TO) ?? null
 
 export type Final = {
   readonly points: number

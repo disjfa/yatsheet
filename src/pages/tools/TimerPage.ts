@@ -34,11 +34,12 @@ const TimerMessage = UiSchema.TaggedEnum({
 // Time's up: a buzz on phones that can (not iPhones) and the air horn. When
 // the horn has stopped, report back.
 const Alarm = Command.make("tools/Alarm", {}, () =>
-  Effect.gen(function*() {
+  Effect.gen(function* () {
     navigator.vibrate?.([300, 150, 300, 150, 300])
     yield* airhorn
     return TimerMessage.Rang()
-  }))
+  })
+)
 
 const silence = StopSound.make().pipe(Command.asNoop)
 
@@ -47,8 +48,12 @@ const click = Click.make().pipe(Command.asNoop)
 // Everything back to zero, not running.
 const stopped = { running: false, banked: 0, startedAt: null, done: false, ringing: false }
 
-const elapsedMs = (m: { readonly running: boolean; readonly banked: number; readonly startedAt: number | null; readonly now: number }) =>
-  m.banked + (m.running && m.startedAt !== null ? m.now - m.startedAt : 0)
+const elapsedMs = (m: {
+  readonly running: boolean
+  readonly banked: number
+  readonly startedAt: number | null
+  readonly now: number
+}) => m.banked + (m.running && m.startedAt !== null ? m.now - m.startedAt : 0)
 
 const clock = (totalSeconds: number) => {
   const s = Math.max(0, totalSeconds)
@@ -74,7 +79,16 @@ export const TimerPage = Html.component({
   }),
   message: TimerMessage
 }).make({
-  init: () => ({ mode: "timer" as const, duration: 60, running: false, banked: 0, startedAt: null, now: 0, done: false, ringing: false }),
+  init: () => ({
+    mode: "timer" as const,
+    duration: 60,
+    running: false,
+    banked: 0,
+    startedAt: null,
+    now: 0,
+    done: false,
+    ringing: false
+  }),
   update: {
     // Changing anything also silences the air horn.
     PickedMode: ($, { mode }) => $.evolve({ mode, ...stopped }).run(silence),
@@ -113,63 +127,96 @@ export const TimerPage = Html.component({
     const display = isTimer ? clock(Math.ceil(remaining)) : elapsed < 60 ? elapsed.toFixed(1) : clock(elapsed)
 
     return h.div.class("mx-auto grid max-w-xl gap-8").children(
-      h.div.class("grid gap-2").children(
-        Breadcrumb(h, "Timer"),
-        h.h1.class("text-5xl font-light tracking-tight lowercase sm:text-7xl").children("Timer")
-      ),
-      Card(h).class("grid justify-items-center gap-6 py-8").children(
-        // Countdown or stopwatch.
-        h.div.class("flex gap-3").attr("role", "radiogroup").attr("aria-label", "Mode").children(
-          ([["timer", "Countdown"], ["stopwatch", "Stopwatch"]] as const).map(([mode, label]) =>
-            h.button
-              .key(mode)
-              .attr("type", "button")
-              .attr("role", "radio")
-              .attr("aria-checked", model.mode === mode ? "true" : "false")
-              .class("brutal min-h-11 cursor-pointer px-4 font-bold", model.mode === mode ? "bg-pop text-zinc-950" : "bg-white dark:bg-zinc-900")
-              .on("click", TimerMessage.PickedMode({ mode }))
-              .children(label)
-          )
+      h.div
+        .class("grid gap-2")
+        .children(
+          Breadcrumb(h, "Timer"),
+          h.h1.class("text-5xl font-light tracking-tight lowercase sm:text-7xl").children("Timer")
         ),
-        isTimer &&
-          h.div.class("flex flex-wrap justify-center gap-2").attr("aria-label", "Length").children(
-            durations.map((seconds) =>
-              h.button
-                .key(String(seconds))
-                .attr("type", "button")
-                .attr("aria-pressed", model.duration === seconds ? "true" : "false")
-                .class(
-                  "brutal-sm min-h-10 min-w-14 cursor-pointer px-2 text-sm font-bold tabular-nums",
-                  model.duration === seconds ? "bg-pop text-zinc-950" : "bg-white dark:bg-zinc-900"
-                )
-                .on("click", TimerMessage.PickedDuration({ seconds }))
-                .children(seconds < 60 ? `${seconds}s` : `${seconds / 60}m`)
-            )
-          ),
-        h.div
-          .class("grid size-60 place-items-center rounded-full p-3", model.done && "animate-pulse")
-          .attr("style", `background: conic-gradient(var(--color-hot) ${progress * 360}deg, var(--track) 0)`)
-          .children(
-            h.div
-              .class("grid size-full place-items-center rounded-full", model.done ? "bg-hot text-zinc-950" : "bg-white dark:bg-zinc-900")
-              .attr("aria-live", "polite")
-              .children(
-                model.done
-                  ? h.p.class("text-4xl font-light lowercase").children("Time's up")
-                  : h.p.class("text-6xl font-light tabular-nums").children(display)
+      Card(h)
+        .class("grid justify-items-center gap-6 py-8")
+        .children(
+          // Countdown or stopwatch.
+          h.div
+            .class("flex gap-3")
+            .attr("role", "radiogroup")
+            .attr("aria-label", "Mode")
+            .children(
+              (
+                [
+                  ["timer", "Countdown"],
+                  ["stopwatch", "Stopwatch"]
+                ] as const
+              ).map(([mode, label]) =>
+                h.button
+                  .key(mode)
+                  .attr("type", "button")
+                  .attr("role", "radio")
+                  .attr("aria-checked", model.mode === mode ? "true" : "false")
+                  .class(
+                    "brutal min-h-11 cursor-pointer px-4 font-bold",
+                    model.mode === mode ? "bg-pop text-zinc-950" : "bg-white dark:bg-zinc-900"
+                  )
+                  .on("click", TimerMessage.PickedMode({ mode }))
+                  .children(label)
               )
-          ),
-        h.div.class("flex gap-3").children(
-          model.ringing
-            ? Button(h, "primary").class("min-h-14 w-32 text-base").on("click", TimerMessage.ClickedSilence()).children("Stop")
-            : model.running
-            ? Button(h, "secondary").class("min-h-14 w-32 text-base").on("click", TimerMessage.ClickedStop()).children("Stop")
-            : Button(h, "primary").class("min-h-14 w-32 text-base").on("click", TimerMessage.ClickedStart()).children(
-              model.done ? "Again" : model.banked > 0 ? "Resume" : "Start"
             ),
-          Button(h, "ghost").class("min-h-14").on("click", TimerMessage.ClickedReset()).disabled(elapsedMs(model) === 0 && !model.running && !model.done).children("Reset")
+          isTimer &&
+            h.div
+              .class("flex flex-wrap justify-center gap-2")
+              .attr("aria-label", "Length")
+              .children(
+                durations.map((seconds) =>
+                  h.button
+                    .key(String(seconds))
+                    .attr("type", "button")
+                    .attr("aria-pressed", model.duration === seconds ? "true" : "false")
+                    .class(
+                      "brutal-sm min-h-10 min-w-14 cursor-pointer px-2 text-sm font-bold tabular-nums",
+                      model.duration === seconds ? "bg-pop text-zinc-950" : "bg-white dark:bg-zinc-900"
+                    )
+                    .on("click", TimerMessage.PickedDuration({ seconds }))
+                    .children(seconds < 60 ? `${seconds}s` : `${seconds / 60}m`)
+                )
+              ),
+          h.div
+            .class("grid size-60 place-items-center rounded-full p-3", model.done && "animate-pulse")
+            .attr("style", `background: conic-gradient(var(--color-hot) ${progress * 360}deg, var(--track) 0)`)
+            .children(
+              h.div
+                .class(
+                  "grid size-full place-items-center rounded-full",
+                  model.done ? "bg-hot text-zinc-950" : "bg-white dark:bg-zinc-900"
+                )
+                .attr("aria-live", "polite")
+                .children(
+                  model.done
+                    ? h.p.class("text-4xl font-light lowercase").children("Time's up")
+                    : h.p.class("text-6xl font-light tabular-nums").children(display)
+                )
+            ),
+          h.div.class("flex gap-3").children(
+            model.ringing
+              ? Button(h, "primary")
+                  .class("min-h-14 w-32 text-base")
+                  .on("click", TimerMessage.ClickedSilence())
+                  .children("Stop")
+              : model.running
+                ? Button(h, "secondary")
+                    .class("min-h-14 w-32 text-base")
+                    .on("click", TimerMessage.ClickedStop())
+                    .children("Stop")
+                : Button(h, "primary")
+                    .class("min-h-14 w-32 text-base")
+                    .on("click", TimerMessage.ClickedStart())
+                    .children(model.done ? "Again" : model.banked > 0 ? "Resume" : "Start"),
+            Button(h, "ghost")
+              .class("min-h-14")
+              .on("click", TimerMessage.ClickedReset())
+              .disabled(elapsedMs(model) === 0 && !model.running && !model.done)
+              .children("Reset")
+          )
         )
-      )
     )
   }
 })

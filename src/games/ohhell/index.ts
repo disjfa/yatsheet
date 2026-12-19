@@ -13,7 +13,11 @@ export const ohhell: GameType<OhHell.Sheet> = {
   description: "Boerenbridge with a normal deck. Bid your tricks, score only if you hit it.",
   players: { min: 2, max: 12 },
   rules: ohHellRules,
-  freshSheet: (players) => ({ _tag: "ohhell", version, rounds: OhHell.roundPlan(players.length).map(OhHell.emptyRound) }),
+  freshSheet: (players) => ({
+    _tag: "ohhell",
+    version,
+    rounds: OhHell.roundPlan(players.length).map(OhHell.emptyRound)
+  }),
   total: (sheet, _, playerId) => OhHell.total(sheet.rounds, playerId),
   isOver: (sheet, players) => OhHell.currentRound(sheet.rounds, players) === -1,
   overReason: "All rounds are played.",

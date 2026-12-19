@@ -103,7 +103,12 @@ export const GinRummySheet = Html.component({
         "brutal-sm min-h-11 cursor-pointer px-3 py-2 text-sm font-bold transition active:scale-95",
         selected ? "bg-pop text-zinc-950" : "bg-white dark:bg-zinc-900"
       ] as const
-    const numberInput = (label: string, value: string, max: number, onInput: (value: string) => typeof GinRummySheetMessage.Type) =>
+    const numberInput = (
+      label: string,
+      value: string,
+      max: number,
+      onInput: (value: string) => typeof GinRummySheetMessage.Type
+    ) =>
       h.label.class("grid gap-1.5").children(
         h.span.class("text-sm text-zinc-600 dark:text-zinc-400").children(label),
         h.input
@@ -125,35 +130,46 @@ export const GinRummySheet = Html.component({
       .on("submit", GinRummySheetMessage.SubmittedHand())
       .children(
         h.h2.class("text-3xl font-light tracking-tight lowercase").children(`Hand ${hands.length + 1}`),
-        h.div.class("grid grid-cols-4 gap-2").attr("role", "radiogroup").attr("aria-label", "How the hand ended").children(
-          kinds.map((k) =>
-            h.button
-              .key(k.id)
-              .attr("type", "button")
-              .attr("role", "radio")
-              .attr("aria-checked", model.kind === k.id ? "true" : "false")
-              .class(...toggle(model.kind === k.id), "px-1")
-              .on("click", GinRummySheetMessage.PickedKind({ kind: k.id }))
-              .children(k.label)
-          )
-        ),
-        model.kind !== "draw" &&
-          h.div.class("grid gap-1.5").children(
-            h.span.class("text-sm text-zinc-600 dark:text-zinc-400").children(model.kind === "knock" ? "Who knocked?" : "Who went gin?"),
-            h.div.class("grid grid-cols-2 gap-2").attr("role", "radiogroup").children(
-              players.map((p) =>
-                h.button
-                  .key(p.id)
-                  .attr("type", "button")
-                  .attr("role", "radio")
-                  .attr("aria-checked", model.knocker === p.id ? "true" : "false")
-                  .class(...toggle(model.knocker === p.id), "truncate")
-                  .on("click", GinRummySheetMessage.PickedKnocker({ playerId: p.id }))
-                  .children(p.name)
-              )
+        h.div
+          .class("grid grid-cols-4 gap-2")
+          .attr("role", "radiogroup")
+          .attr("aria-label", "How the hand ended")
+          .children(
+            kinds.map((k) =>
+              h.button
+                .key(k.id)
+                .attr("type", "button")
+                .attr("role", "radio")
+                .attr("aria-checked", model.kind === k.id ? "true" : "false")
+                .class(...toggle(model.kind === k.id), "px-1")
+                .on("click", GinRummySheetMessage.PickedKind({ kind: k.id }))
+                .children(k.label)
             )
           ),
-        model.kind !== "draw" && knocker !== undefined && other !== undefined &&
+        model.kind !== "draw" &&
+          h.div.class("grid gap-1.5").children(
+            h.span
+              .class("text-sm text-zinc-600 dark:text-zinc-400")
+              .children(model.kind === "knock" ? "Who knocked?" : "Who went gin?"),
+            h.div
+              .class("grid grid-cols-2 gap-2")
+              .attr("role", "radiogroup")
+              .children(
+                players.map((p) =>
+                  h.button
+                    .key(p.id)
+                    .attr("type", "button")
+                    .attr("role", "radio")
+                    .attr("aria-checked", model.knocker === p.id ? "true" : "false")
+                    .class(...toggle(model.knocker === p.id), "truncate")
+                    .on("click", GinRummySheetMessage.PickedKnocker({ playerId: p.id }))
+                    .children(p.name)
+                )
+              )
+          ),
+        model.kind !== "draw" &&
+          knocker !== undefined &&
+          other !== undefined &&
           h.div.class("grid gap-3", model.kind === "knock" && "grid-cols-2").children(
             model.kind === "knock" &&
               numberInput(`${knocker.name}'s deadwood`, model.knockerDeadwood, GinRummy.MAX_KNOCK, (value) =>
@@ -168,15 +184,18 @@ export const GinRummySheet = Html.component({
           ),
         h.p
           .attr("aria-live", "polite")
-          .class("text-sm font-semibold", preview?._tag === "Won" && preview.how === "undercut" && "text-red-700 dark:text-red-300")
+          .class(
+            "text-sm font-semibold",
+            preview?._tag === "Won" && preview.how === "undercut" && "text-red-700 dark:text-red-300"
+          )
           .children(
             "missing" in result
               ? h.span.class("font-normal text-zinc-600 dark:text-zinc-400").children(result.missing)
               : preview?._tag === "Draw"
-              ? "A draw: nobody scores."
-              : preview?._tag === "Won"
-              ? `${preview.how === "undercut" ? "Undercut! " : ""}${nameOf(preview.winnerId)} scores ${preview.points}.`
-              : ""
+                ? "A draw: nobody scores."
+                : preview?._tag === "Won"
+                  ? `${preview.how === "undercut" ? "Undercut! " : ""}${nameOf(preview.winnerId)} scores ${preview.points}.`
+                  : ""
           ),
         h.button
           .attr("type", "submit")
@@ -195,73 +214,102 @@ export const GinRummySheet = Html.component({
         h.thead.children(
           h.tr.class("border-b-2 border-[var(--ink)]").children(
             h.th.class("w-24 py-2 text-left text-xs font-normal text-zinc-500 sm:w-32").children(""),
-            players.map((p: Player) => h.th.key(p.id).class("truncate px-1 py-2 text-center text-sm font-bold").children(p.name))
+            players.map((p: Player) =>
+              h.th.key(p.id).class("truncate px-1 py-2 text-center text-sm font-bold").children(p.name)
+            )
           )
         ),
         h.tbody.children(
           hands.length === 0
             ? h.tr.children(
-              h.td.attr("colspan", String(players.length + 1)).class("px-3 py-4 text-center text-sm text-zinc-500").children(
-                "No hands yet."
+                h.td
+                  .attr("colspan", String(players.length + 1))
+                  .class("px-3 py-4 text-center text-sm text-zinc-500")
+                  .children("No hands yet.")
               )
-            )
             : hands.map((hand, i) => {
-              const r = GinRummy.handResult(hand, players)
-              return h.tr.key(String(i)).class("border-b border-black/5 dark:border-white/5").children(
-                h.th.class("px-3 py-2 text-left text-sm font-normal text-zinc-500").children(
-                  `Hand ${i + 1}`,
-                  r._tag === "Draw" && h.span.class("ml-1 text-xs").children("· draw")
-                ),
-                players.map((p) =>
-                  h.td.key(p.id).class(cell).children(
-                    r._tag === "Won" && r.winnerId === p.id
-                      ? [
-                        h.div.key("pts").class("font-bold").children(`+${r.points}`),
-                        h.div.key("how").class(
-                          "text-[11px] leading-tight",
-                          r.how === "undercut" ? "text-red-700 dark:text-red-300" : "text-zinc-500"
-                        ).children(howLabel[r.how])
-                      ]
-                      : h.span.class("text-zinc-400").children("–")
+                const r = GinRummy.handResult(hand, players)
+                return h.tr
+                  .key(String(i))
+                  .class("border-b border-black/5 dark:border-white/5")
+                  .children(
+                    h.th
+                      .class("px-3 py-2 text-left text-sm font-normal text-zinc-500")
+                      .children(`Hand ${i + 1}`, r._tag === "Draw" && h.span.class("ml-1 text-xs").children("· draw")),
+                    players.map((p) =>
+                      h.td
+                        .key(p.id)
+                        .class(cell)
+                        .children(
+                          r._tag === "Won" && r.winnerId === p.id
+                            ? [
+                                h.div.key("pts").class("font-bold").children(`+${r.points}`),
+                                h.div
+                                  .key("how")
+                                  .class(
+                                    "text-[11px] leading-tight",
+                                    r.how === "undercut" ? "text-red-700 dark:text-red-300" : "text-zinc-500"
+                                  )
+                                  .children(howLabel[r.how])
+                              ]
+                            : h.span.class("text-zinc-400").children("–")
+                        )
+                    )
                   )
-                )
-              )
-            })
+              })
         ),
         h.tfoot.children(
           won !== null &&
-            h.tr.key("bonus").class("border-t border-black/10 text-sm dark:border-white/10").children(
-              h.th.class("px-3 py-2 text-left font-normal text-zinc-600 dark:text-zinc-400").children("Bonuses"),
-              finals.map((f) =>
-                h.td.key(f.player.id).class(cell).children(
-                  h.div.class("font-semibold").children(`+${f.lineBonus + f.gameBonus}`),
-                  h.div.class("text-[11px] leading-tight text-zinc-500").children(
-                    f.gameBonus > 0 ? `game ${f.gameBonus} · line ${f.lineBonus}` : `line ${f.lineBonus}`
-                  )
+            h.tr
+              .key("bonus")
+              .class("border-t border-black/10 text-sm dark:border-white/10")
+              .children(
+                h.th.class("px-3 py-2 text-left font-normal text-zinc-600 dark:text-zinc-400").children("Bonuses"),
+                finals.map((f) =>
+                  h.td
+                    .key(f.player.id)
+                    .class(cell)
+                    .children(
+                      h.div.class("font-semibold").children(`+${f.lineBonus + f.gameBonus}`),
+                      h.div
+                        .class("text-[11px] leading-tight text-zinc-500")
+                        .children(f.gameBonus > 0 ? `game ${f.gameBonus} · line ${f.lineBonus}` : `line ${f.lineBonus}`)
+                    )
                 )
-              )
-            ),
-          h.tr.key("total").class("border-t-2 border-[var(--ink)] bg-pop text-zinc-950").children(
-            h.th.class("px-3 text-left text-xs font-semibold text-zinc-600 uppercase").children("Total"),
-            finals.map((f) =>
-              h.td.key(f.player.id).class(cell).children(
-                h.div.class("text-xl font-black sm:text-2xl").children(String(f.total)),
-                won === null && h.div.class("text-[11px] text-zinc-600").children(`${Math.max(0, GinRummy.GAME_TO - f.points)} to go`)
+              ),
+          h.tr
+            .key("total")
+            .class("border-t-2 border-[var(--ink)] bg-pop text-zinc-950")
+            .children(
+              h.th.class("px-3 text-left text-xs font-semibold text-zinc-600 uppercase").children("Total"),
+              finals.map((f) =>
+                h.td
+                  .key(f.player.id)
+                  .class(cell)
+                  .children(
+                    h.div.class("text-xl font-black sm:text-2xl").children(String(f.total)),
+                    won === null &&
+                      h.div
+                        .class("text-[11px] text-zinc-600")
+                        .children(`${Math.max(0, GinRummy.GAME_TO - f.points)} to go`)
+                  )
               )
             )
-          )
         )
       )
     )
 
     const last = hands[hands.length - 1]
-    return h.section.class("grid gap-4").children(
-      won === null && form,
-      table,
-      last !== undefined &&
-        Button(h, "ghost").class("justify-self-start").on("click", GinRummySheetMessage.ClickedUndo()).children(
-          `↶ Undo hand ${hands.length}`
-        )
-    )
+    return h.section
+      .class("grid gap-4")
+      .children(
+        won === null && form,
+        table,
+        last !== undefined &&
+          Button(h, "ghost")
+            .class("justify-self-start")
+            .on("click", GinRummySheetMessage.ClickedUndo())
+            .children(`↶ Undo hand ${hands.length}`)
+      )
   }
 })

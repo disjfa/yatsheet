@@ -14,19 +14,29 @@ export const Breadcrumb = <M>(h: Html.H<M>, current: string, between: ReadonlyAr
   // Links are printed while rendering: only then does the router know the
   // `/yatsheet/` base path.
   const trail: ReadonlyArray<Crumb> = [{ label: "Games", href: AppRoute.Index.href() }, ...between]
-  return h.nav.attr("aria-label", "Breadcrumb").class("min-w-0").children(
-    h.ol.class("flex min-w-0 items-center gap-2 text-sm text-zinc-500").children(
-      trail.flatMap((crumb, i) => [
-        h.li.key(`crumb-${i}`).class("shrink-0").children(
-          h.a
-            .class("font-medium hover:text-zinc-950 hover:underline dark:hover:text-white")
-            .attr("href", crumb.href)
-            .children(crumb.label)
-        ),
-        h.li.key(`sep-${i}`).attr("aria-hidden", "true").children("›")
-      ]),
-      // A long game name is cut off rather than wrapping the trail.
-      h.li.key("current").attr("aria-current", "page").class("truncate text-zinc-950 dark:text-white").children(current)
+  return h.nav
+    .attr("aria-label", "Breadcrumb")
+    .class("min-w-0")
+    .children(
+      h.ol.class("flex min-w-0 items-center gap-2 text-sm text-zinc-500").children(
+        trail.flatMap((crumb, i) => [
+          h.li
+            .key(`crumb-${i}`)
+            .class("shrink-0")
+            .children(
+              h.a
+                .class("font-medium hover:text-zinc-950 hover:underline dark:hover:text-white")
+                .attr("href", crumb.href)
+                .children(crumb.label)
+            ),
+          h.li.key(`sep-${i}`).attr("aria-hidden", "true").children("›")
+        ]),
+        // A long game name is cut off rather than wrapping the trail.
+        h.li
+          .key("current")
+          .attr("aria-current", "page")
+          .class("truncate text-zinc-950 dark:text-white")
+          .children(current)
+      )
     )
-  )
 }

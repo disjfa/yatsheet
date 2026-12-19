@@ -7,10 +7,10 @@
    (https://flatuicolors.com/palette/fr). Change them here and every button,
    chip and highlight follows. */
 @theme {
-  --color-pop: #fad390;       /* Flat Flesh */
-  --color-hot: #e55039;       /* Mandarin Red */
-  --color-sapphire: #0c2461;  /* Dark Sapphire: outlines on light */
-  --color-livid: #6a89cc;     /* Livid: outlines on dark */
+  --color-pop: #fad390; /* Flat Flesh */
+  --color-hot: #e55039; /* Mandarin Red */
+  --color-sapphire: #0c2461; /* Dark Sapphire: outlines on light */
+  --color-livid: #6a89cc; /* Livid: outlines on dark */
 }
 
 /* Light by default, dark when the device is set to dark. Tailwind's `dark:`
@@ -22,23 +22,46 @@
     --track: var(--color-zinc-200);
   }
   @media (prefers-color-scheme: dark) {
-    :root { --track: var(--color-zinc-800); }
+    :root {
+      --track: var(--color-zinc-800);
+    }
   }
   /* Outline and hard-shadow color of the neo-brutalist actions:
      black on light, near-white on dark so it stays visible. */
-  :root { --ink: var(--color-sapphire); }
-  @media (prefers-color-scheme: dark) {
-    :root { --ink: var(--color-livid); }
+  :root {
+    --ink: var(--color-sapphire);
   }
-  body { @apply bg-zinc-50 text-zinc-900 antialiased dark:bg-zinc-950 dark:text-zinc-100; }
-  ::selection { @apply bg-red-600 text-white; }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --ink: var(--color-livid);
+    }
+  }
+  body {
+    @apply bg-zinc-50 text-zinc-900 antialiased dark:bg-zinc-950 dark:text-zinc-100;
+  }
+  ::selection {
+    @apply bg-red-600 text-white;
+  }
   /* Phones: no grey flash on tap, no double-tap zoom on controls. */
-  html { -webkit-tap-highlight-color: transparent; }
-  button, a, select, input, label { touch-action: manipulation; }
+  html {
+    -webkit-tap-highlight-color: transparent;
+  }
+  button,
+  a,
+  select,
+  input,
+  label {
+    touch-action: manipulation;
+  }
   /* Number inputs: no spinner arrows, they're too small for thumbs. */
-  input[type="number"] { -moz-appearance: textfield; }
+  input[type="number"] {
+    -moz-appearance: textfield;
+  }
   input[type="number"]::-webkit-inner-spin-button,
-  input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+  input[type="number"]::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
 }
 
 /* Neo-brutalist actions: thick outline, hard offset shadow, 4px corners.
@@ -48,18 +71,38 @@
   border: 2px solid var(--ink);
   border-radius: 4px;
   box-shadow: 4px 4px 0 0 var(--ink);
-  transition: translate 80ms, box-shadow 80ms, background-color 120ms, color 120ms;
+  transition:
+    translate 80ms,
+    box-shadow 80ms,
+    background-color 120ms,
+    color 120ms;
   @media (hover: hover) {
-    &:is(a, button):hover { translate: -1px -1px; box-shadow: 5px 5px 0 0 var(--ink); }
+    &:is(a, button):hover {
+      translate: -1px -1px;
+      box-shadow: 5px 5px 0 0 var(--ink);
+    }
   }
-  &:is(a, button):active { translate: 4px 4px; box-shadow: 0 0 0 0 var(--ink); }
-  &:disabled { translate: none; box-shadow: 2px 2px 0 0 var(--ink); }
+  &:is(a, button):active {
+    translate: 4px 4px;
+    box-shadow: 0 0 0 0 var(--ink);
+  }
+  &:disabled {
+    translate: none;
+    box-shadow: 2px 2px 0 0 var(--ink);
+  }
 }
 
 @utility brutal-sm {
   border: 2px solid var(--ink);
   border-radius: 4px;
   box-shadow: 2px 2px 0 0 var(--ink);
-  transition: translate 80ms, box-shadow 80ms, background-color 120ms, color 120ms;
-  &:is(button, a):active { translate: 2px 2px; box-shadow: 0 0 0 0 var(--ink); }
+  transition:
+    translate 80ms,
+    box-shadow 80ms,
+    background-color 120ms,
+    color 120ms;
+  &:is(button, a):active {
+    translate: 2px 2px;
+    box-shadow: 0 0 0 0 var(--ink);
+  }
 }

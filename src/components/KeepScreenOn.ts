@@ -16,32 +16,34 @@ type WakeLockNavigator = Navigator & { wakeLock?: { request: (type: "screen") =>
 
 export const keepScreenOn = Subscription.make(
   "keepScreenOn",
-  Stream.callback<never>(Effect.fnUntraced(function*() {
-    const wakeLock = (navigator as WakeLockNavigator).wakeLock
-    if (wakeLock === undefined) return
+  Stream.callback<never>(
+    Effect.fnUntraced(function* () {
+      const wakeLock = (navigator as WakeLockNavigator).wakeLock
+      if (wakeLock === undefined) return
 
-    let sentinel: Sentinel | undefined
-    const request = () => {
-      if (document.visibilityState !== "visible") return
-      wakeLock.request("screen").then(
-        (s) => (sentinel = s),
-        () => {} // Refused, e.g. battery saver. Not worth bothering anyone about.
-      )
-    }
+      let sentinel: Sentinel | undefined
+      const request = () => {
+        if (document.visibilityState !== "visible") return
+        wakeLock.request("screen").then(
+          (s) => (sentinel = s),
+          () => {} // Refused, e.g. battery saver. Not worth bothering anyone about.
+        )
+      }
 
-    // Each `acquireRelease` pairs a setup with its cleanup in this Scope.
-    yield* Effect.acquireRelease(
-      Effect.sync(() => {
-        request()
-        document.addEventListener("visibilitychange", request)
-      }),
-      () =>
+      // Each `acquireRelease` pairs a setup with its cleanup in this Scope.
+      yield* Effect.acquireRelease(
         Effect.sync(() => {
-          document.removeEventListener("visibilitychange", request)
-          void sentinel?.release()
-        })
-    )
-    // Stay open until the Scope closes.
-    yield* Effect.never
-  }))
+          request()
+          document.addEventListener("visibilitychange", request)
+        }),
+        () =>
+          Effect.sync(() => {
+            document.removeEventListener("visibilitychange", request)
+            void sentinel?.release()
+          })
+      )
+      // Stay open until the Scope closes.
+      yield* Effect.never
+    })
+  )
 )

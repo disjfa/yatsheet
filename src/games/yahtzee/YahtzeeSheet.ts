@@ -60,7 +60,12 @@ export const YahtzeeSheet = Html.component({
     const { columns, extraYahtzees } = game.sheet
     const players = game.players.map((p) => {
       const column = columns[p.id] ?? {}
-      return { ...p, column, totals: Yahtzee.totals(column, extraYahtzees[p.id] ?? 0), filled: Yahtzee.filledCount(column) }
+      return {
+        ...p,
+        column,
+        totals: Yahtzee.totals(column, extraYahtzees[p.id] ?? 0),
+        filled: Yahtzee.filledCount(column)
+      }
     })
     // Whose turn: the player with the fewest boxes filled (first one on a tie).
     const fewest = Math.min(...players.map((p) => p.filled))
@@ -74,59 +79,87 @@ export const YahtzeeSheet = Html.component({
       "h-11 w-full min-w-0 rounded-[4px] px-0 text-center text-base font-semibold tabular-nums transition sm:px-2"
 
     const categoryRow = (category: Yahtzee.Category) =>
-      h.tr.key(category.id).class("border-b border-black/5 dark:border-white/5").children(
-        h.th.class(labelCell).children(
-          h.div.class("text-sm leading-tight font-medium sm:text-base").children(category.label),
-          h.div.class("hidden text-xs font-normal text-zinc-500 sm:block").children(category.hint)
-        ),
-        players.map((p) => {
-          const score = p.column[category.id]
-          return h.td.key(p.id).class(cell, p.id === upNext && "bg-red-500/[.06]").children(
-            category.input._tag === "fixed"
-              ? h.button
-                .attr("type", "button")
-                .attr("aria-label", `${p.name}, ${category.label}`)
-                .class(
-                  control,
-                  "cursor-pointer active:scale-95",
-                  score === undefined
-                    ? "border-2 border-dashed border-black/20 text-zinc-400 dark:border-white/20 dark:text-zinc-600"
-                    : score === 0
-                    ? "bg-black/5 dark:bg-white/5 text-zinc-500 line-through"
-                    : "brutal-sm bg-pop font-bold text-zinc-950"
-                )
-                .on(
-                  "click",
-                  YahtzeeSheetMessage.TappedFixed({ playerId: p.id, category: category.id, points: category.input.points })
-                )
-                .children(score === undefined ? String(category.input.points) : String(score))
-              : h.select
-                .attr("aria-label", `${p.name}, ${category.label}`)
-                .class(
-                  control,
-                  "cursor-pointer appearance-none bg-transparent [text-align-last:center] focus:bg-pop focus:text-zinc-950 focus:shadow-[4px_4px_0_0_var(--color-hot)] focus:outline-none",
-                  score === undefined ? "text-zinc-400 dark:text-zinc-600" : score === 0 ? "text-zinc-500" : "text-zinc-950 dark:text-white"
-                )
-                .value(score === undefined ? "" : String(score))
-                .on("change", ({ value }) => YahtzeeSheetMessage.PickedScore({ playerId: p.id, category: category.id, value }))
-                .children(
-                  h.option.attr("value", "").children("–"),
-                  optionsFor(category).map((n) =>
-                    h.option.key(String(n)).attr("value", String(n)).children(n === 0 ? "0 ✕" : String(n))
-                  )
-                )
-          )
-        })
-      )
+      h.tr
+        .key(category.id)
+        .class("border-b border-black/5 dark:border-white/5")
+        .children(
+          h.th
+            .class(labelCell)
+            .children(
+              h.div.class("text-sm leading-tight font-medium sm:text-base").children(category.label),
+              h.div.class("hidden text-xs font-normal text-zinc-500 sm:block").children(category.hint)
+            ),
+          players.map((p) => {
+            const score = p.column[category.id]
+            return h.td
+              .key(p.id)
+              .class(cell, p.id === upNext && "bg-red-500/[.06]")
+              .children(
+                category.input._tag === "fixed"
+                  ? h.button
+                      .attr("type", "button")
+                      .attr("aria-label", `${p.name}, ${category.label}`)
+                      .class(
+                        control,
+                        "cursor-pointer active:scale-95",
+                        score === undefined
+                          ? "border-2 border-dashed border-black/20 text-zinc-400 dark:border-white/20 dark:text-zinc-600"
+                          : score === 0
+                            ? "bg-black/5 dark:bg-white/5 text-zinc-500 line-through"
+                            : "brutal-sm bg-pop font-bold text-zinc-950"
+                      )
+                      .on(
+                        "click",
+                        YahtzeeSheetMessage.TappedFixed({
+                          playerId: p.id,
+                          category: category.id,
+                          points: category.input.points
+                        })
+                      )
+                      .children(score === undefined ? String(category.input.points) : String(score))
+                  : h.select
+                      .attr("aria-label", `${p.name}, ${category.label}`)
+                      .class(
+                        control,
+                        "cursor-pointer appearance-none bg-transparent [text-align-last:center] focus:bg-pop focus:text-zinc-950 focus:shadow-[4px_4px_0_0_var(--color-hot)] focus:outline-none",
+                        score === undefined
+                          ? "text-zinc-400 dark:text-zinc-600"
+                          : score === 0
+                            ? "text-zinc-500"
+                            : "text-zinc-950 dark:text-white"
+                      )
+                      .value(score === undefined ? "" : String(score))
+                      .on("change", ({ value }) =>
+                        YahtzeeSheetMessage.PickedScore({ playerId: p.id, category: category.id, value })
+                      )
+                      .children(
+                        h.option.attr("value", "").children("–"),
+                        optionsFor(category).map((n) =>
+                          h.option
+                            .key(String(n))
+                            .attr("value", String(n))
+                            .children(n === 0 ? "0 ✕" : String(n))
+                        )
+                      )
+              )
+          })
+        )
 
-    const sumRow = (label: string, values: ReadonlyArray<{ readonly main: string; readonly sub?: string }>, strong = false) =>
+    const sumRow = (
+      label: string,
+      values: ReadonlyArray<{ readonly main: string; readonly sub?: string }>,
+      strong = false
+    ) =>
       h.tr.class("border-y-2 border-[var(--ink)] bg-pop text-zinc-950").children(
         h.th.class(labelCell, "text-xs font-semibold text-zinc-600 dark:text-zinc-400 uppercase").children(label),
         values.map((v, i) =>
-          h.td.key(String(i)).class(cell, "py-2 text-center tabular-nums").children(
-            h.div.class(strong ? "text-xl font-black sm:text-2xl" : "font-semibold").children(v.main),
-            v.sub !== undefined && h.div.class("text-[11px] text-zinc-500").children(v.sub)
-          )
+          h.td
+            .key(String(i))
+            .class(cell, "py-2 text-center tabular-nums")
+            .children(
+              h.div.class(strong ? "text-xl font-black sm:text-2xl" : "font-semibold").children(v.main),
+              v.sub !== undefined && h.div.class("text-[11px] text-zinc-500").children(v.sub)
+            )
         )
       )
 
@@ -136,12 +169,18 @@ export const YahtzeeSheet = Html.component({
           h.tr.class("border-b border-black/10 dark:border-white/10").children(
             h.th.class(labelCell, "py-3 text-xs font-semibold text-zinc-500 uppercase").children(""),
             players.map((p) =>
-              h.th.key(p.id).class(cell, "py-3 text-center").children(
-                h.div.class("truncate font-semibold").children(p.name),
-                h.div.class("text-[11px] font-normal", p.id === upNext ? "text-red-600 dark:text-red-400" : "text-zinc-500").children(
-                  p.id === upNext ? "● turn" : `${p.filled}/${Yahtzee.categories.length}`
+              h.th
+                .key(p.id)
+                .class(cell, "py-3 text-center")
+                .children(
+                  h.div.class("truncate font-semibold").children(p.name),
+                  h.div
+                    .class(
+                      "text-[11px] font-normal",
+                      p.id === upNext ? "text-red-600 dark:text-red-400" : "text-zinc-500"
+                    )
+                    .children(p.id === upNext ? "● turn" : `${p.filled}/${Yahtzee.categories.length}`)
                 )
-              )
             )
           )
         ),
@@ -166,26 +205,40 @@ export const YahtzeeSheet = Html.component({
               const count = extraYahtzees[p.id] ?? 0
               // Only with a scored (not scratched) Yahtzee box.
               const allowed = p.column["yahtzee"] === 50
-              return h.td.key(p.id).class(cell).children(
-                h.select
-                  .attr("aria-label", `${p.name}, extra Yahtzees`)
-                  .class(
-                    control,
-                    "cursor-pointer appearance-none bg-transparent [text-align-last:center] focus:bg-pop focus:text-zinc-950 focus:shadow-[4px_4px_0_0_var(--color-hot)] focus:outline-none disabled:opacity-30",
-                    count > 0 ? "text-red-800 dark:text-red-200" : "text-zinc-400 dark:text-zinc-600"
-                  )
-                  .disabled(!allowed && count === 0)
-                  .value(String(count))
-                  .on("change", ({ value }) =>
-                    YahtzeeSheetMessage.ChangedExtraYahtzees({ playerId: p.id, delta: Number(value) - count })
-                  )
-                  .children([0, 1, 2, 3, 4, 5].map((n) => h.option.key(String(n)).attr("value", String(n)).children(n === 0 ? "0" : `${n}×`)))
-              )
+              return h.td
+                .key(p.id)
+                .class(cell)
+                .children(
+                  h.select
+                    .attr("aria-label", `${p.name}, extra Yahtzees`)
+                    .class(
+                      control,
+                      "cursor-pointer appearance-none bg-transparent [text-align-last:center] focus:bg-pop focus:text-zinc-950 focus:shadow-[4px_4px_0_0_var(--color-hot)] focus:outline-none disabled:opacity-30",
+                      count > 0 ? "text-red-800 dark:text-red-200" : "text-zinc-400 dark:text-zinc-600"
+                    )
+                    .disabled(!allowed && count === 0)
+                    .value(String(count))
+                    .on("change", ({ value }) =>
+                      YahtzeeSheetMessage.ChangedExtraYahtzees({ playerId: p.id, delta: Number(value) - count })
+                    )
+                    .children(
+                      [0, 1, 2, 3, 4, 5].map((n) =>
+                        h.option
+                          .key(String(n))
+                          .attr("value", String(n))
+                          .children(n === 0 ? "0" : `${n}×`)
+                      )
+                    )
+                )
             })
           )
         ),
         h.tfoot.children(
-          sumRow("Total", players.map((p) => ({ main: String(p.totals.total) })), true)
+          sumRow(
+            "Total",
+            players.map((p) => ({ main: String(p.totals.total) })),
+            true
+          )
         )
       )
     )

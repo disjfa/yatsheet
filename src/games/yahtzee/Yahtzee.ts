@@ -39,8 +39,20 @@ export const categories: ReadonlyArray<Category> = [
   { id: "threeKind", label: "Three of a kind", section: "lower", hint: "Sum of all dice", input: { _tag: "sum" } },
   { id: "fourKind", label: "Four of a kind", section: "lower", hint: "Sum of all dice", input: { _tag: "sum" } },
   { id: "fullHouse", label: "Full house", section: "lower", hint: "25 points", input: { _tag: "fixed", points: 25 } },
-  { id: "smallStraight", label: "Small straight", section: "lower", hint: "30 points", input: { _tag: "fixed", points: 30 } },
-  { id: "largeStraight", label: "Large straight", section: "lower", hint: "40 points", input: { _tag: "fixed", points: 40 } },
+  {
+    id: "smallStraight",
+    label: "Small straight",
+    section: "lower",
+    hint: "30 points",
+    input: { _tag: "fixed", points: 30 }
+  },
+  {
+    id: "largeStraight",
+    label: "Large straight",
+    section: "lower",
+    hint: "40 points",
+    input: { _tag: "fixed", points: 40 }
+  },
   { id: "yahtzee", label: "Yahtzee", section: "lower", hint: "50 points", input: { _tag: "fixed", points: 50 } },
   { id: "chance", label: "Chance", section: "lower", hint: "Sum of all dice", input: { _tag: "sum" } }
 ]

@@ -54,44 +54,54 @@ export const RoundsSheet = Html.component({
           h.tbody.children(
             rounds.map((round, r) => {
               const open = r === last
-              return h.tr.key(String(r)).class("border-b border-black/5 dark:border-white/5", open && "bg-pop/25").children(
-                // Tap a round number to remove that round.
-                h.th.class("px-0.5").children(
-                  open
-                    ? h.span.class("grid h-12 place-items-center text-sm text-zinc-500 tabular-nums").children(String(r + 1))
-                    : h.button
-                      .attr("type", "button")
-                      .attr("aria-label", `Remove round ${r + 1}`)
-                      .attr("title", "Remove round")
-                      .class(
-                        "group grid h-12 w-full cursor-pointer place-items-center rounded-[4px] text-sm text-zinc-500 tabular-nums",
-                        "hover:bg-hot hover:text-zinc-950"
-                      )
-                      .on("click", RoundsSheetMessage.ClickedRemoveRound({ round: r }))
+              return h.tr
+                .key(String(r))
+                .class("border-b border-black/5 dark:border-white/5", open && "bg-pop/25")
+                .children(
+                  // Tap a round number to remove that round.
+                  h.th.class("px-0.5").children(
+                    open
+                      ? h.span
+                          .class("grid h-12 place-items-center text-sm text-zinc-500 tabular-nums")
+                          .children(String(r + 1))
+                      : h.button
+                          .attr("type", "button")
+                          .attr("aria-label", `Remove round ${r + 1}`)
+                          .attr("title", "Remove round")
+                          .class(
+                            "group grid h-12 w-full cursor-pointer place-items-center rounded-[4px] text-sm text-zinc-500 tabular-nums",
+                            "hover:bg-hot hover:text-zinc-950"
+                          )
+                          .on("click", RoundsSheetMessage.ClickedRemoveRound({ round: r }))
+                          .children(
+                            h.span.class("group-hover:hidden").children(String(r + 1)),
+                            h.span.class("hidden group-hover:inline").children("✕")
+                          )
+                  ),
+                  game.players.map((p) =>
+                    h.td
+                      .key(p.id)
+                      .class("px-0.5 py-1 sm:px-1")
                       .children(
-                        h.span.class("group-hover:hidden").children(String(r + 1)),
-                        h.span.class("hidden group-hover:inline").children("✕")
+                        h.input
+                          .attr("type", "number")
+                          // "Next" on the phone keyboard jumps to the next player's box.
+                          .attr("enterkeyhint", "next")
+                          .attr("placeholder", open ? "–" : "0")
+                          .attr("aria-label", `${p.name}, round ${r + 1}`)
+                          .class(
+                            "h-12 w-full min-w-0 rounded-[4px] px-0 text-center text-lg font-bold tabular-nums",
+                            "placeholder:text-zinc-300 dark:placeholder:text-zinc-700",
+                            "focus:bg-pop focus:text-zinc-950 focus:shadow-[4px_4px_0_0_var(--color-hot)] focus:outline-none",
+                            open ? "brutal-sm bg-white dark:bg-zinc-950" : "bg-transparent"
+                          )
+                          .value(round[p.id] === undefined ? "" : String(round[p.id]))
+                          .on("input", ({ value }) =>
+                            RoundsSheetMessage.EnteredScore({ round: r, playerId: p.id, value })
+                          )
                       )
-                ),
-                game.players.map((p) =>
-                  h.td.key(p.id).class("px-0.5 py-1 sm:px-1").children(
-                    h.input
-                      .attr("type", "number")
-                      // "Next" on the phone keyboard jumps to the next player's box.
-                      .attr("enterkeyhint", "next")
-                      .attr("placeholder", open ? "–" : "0")
-                      .attr("aria-label", `${p.name}, round ${r + 1}`)
-                      .class(
-                        "h-12 w-full min-w-0 rounded-[4px] px-0 text-center text-lg font-bold tabular-nums",
-                        "placeholder:text-zinc-300 dark:placeholder:text-zinc-700",
-                        "focus:bg-pop focus:text-zinc-950 focus:shadow-[4px_4px_0_0_var(--color-hot)] focus:outline-none",
-                        open ? "brutal-sm bg-white dark:bg-zinc-950" : "bg-transparent"
-                      )
-                      .value(round[p.id] === undefined ? "" : String(round[p.id]))
-                      .on("input", ({ value }) => RoundsSheetMessage.EnteredScore({ round: r, playerId: p.id, value }))
                   )
                 )
-              )
             })
           ),
           h.tfoot.children(
@@ -99,18 +109,21 @@ export const RoundsSheet = Html.component({
               h.th.class("py-2 text-xs font-normal").children("Σ"),
               game.players.map((p) => {
                 const s = ranks.get(p.id)
-                return h.td.key(p.id).class("px-0.5 py-2 text-center").children(
-                  h.div.class("text-xl font-black tabular-nums sm:text-2xl").children(String(s?.total ?? 0)),
-                  h.div.class("text-sm leading-none").children(s === undefined ? "" : medal(h, s.rank))
-                )
+                return h.td
+                  .key(p.id)
+                  .class("px-0.5 py-2 text-center")
+                  .children(
+                    h.div.class("text-xl font-black tabular-nums sm:text-2xl").children(String(s?.total ?? 0)),
+                    h.div.class("text-sm leading-none").children(s === undefined ? "" : medal(h, s.rank))
+                  )
               })
             )
           )
         )
       ),
-      h.p.class("px-1 text-xs text-zinc-500").children(
-        "A new row appears when everyone has a score. Type 0 for no points. Tap a round number to remove it."
-      )
+      h.p
+        .class("px-1 text-xs text-zinc-500")
+        .children("A new row appears when everyone has a score. Type 0 for no points. Tap a round number to remove it.")
     )
   }
 })

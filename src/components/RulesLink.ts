@@ -10,4 +10,3 @@ export const RulesLink = <M>(h: Html.H<M>, game: GameId) =>
     .class(buttonClass("ghost"), "min-h-9 shrink-0 px-2 py-1 text-xs")
     .attr("href", AppRoute.Rules.href({ params: { game } }))
     .children(Emoji(h, "📃"), "Rules")
-

@@ -8,15 +8,21 @@ const FILES = __FILES__
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
-    caches.open(CACHE).then((cache) => cache.addAll(FILES)).then(() => self.skipWaiting())
+    caches
+      .open(CACHE)
+      .then((cache) => cache.addAll(FILES))
+      .then(() => self.skipWaiting())
   )
 })
 
 // Drop the files of older versions.
 self.addEventListener("activate", (event) => {
   event.waitUntil(
-    caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k.startsWith("yatsheet-") && k !== CACHE).map((k) => caches.delete(k))))
+    caches
+      .keys()
+      .then((keys) =>
+        Promise.all(keys.filter((k) => k.startsWith("yatsheet-") && k !== CACHE).map((k) => caches.delete(k)))
+      )
       .then(() => self.clients.claim())
   )
 })
@@ -35,9 +41,7 @@ self.addEventListener("fetch", (event) => {
   }
 
   // Built files have a hash in their name, so a saved copy is never stale.
-  event.respondWith(
-    caches.match(request).then((cached) => cached ?? fetch(request))
-  )
+  event.respondWith(caches.match(request).then((cached) => cached ?? fetch(request)))
 })
 
 const networkFirst = async (request) => {

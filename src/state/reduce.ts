@@ -12,13 +12,28 @@ import * as Rounds from "../games/rounds/Rounds.ts"
 // two cells) can't overwrite each other that way.
 
 export type GameAction =
-  | { readonly _tag: "StartGame"; readonly gameType: GameId; readonly title: string; readonly playerNames: ReadonlyArray<string> }
+  | {
+      readonly _tag: "StartGame"
+      readonly gameType: GameId
+      readonly title: string
+      readonly playerNames: ReadonlyArray<string>
+    }
   | { readonly _tag: "SetRoundScore"; readonly round: number; readonly playerId: string; readonly score: number | null }
   | { readonly _tag: "RemoveRound"; readonly round: number }
-  | { readonly _tag: "SetYahtzeeScore"; readonly playerId: string; readonly category: string; readonly score: number | null }
+  | {
+      readonly _tag: "SetYahtzeeScore"
+      readonly playerId: string
+      readonly category: string
+      readonly score: number | null
+    }
   | { readonly _tag: "SetExtraYahtzees"; readonly playerId: string; readonly count: number }
   | { readonly _tag: "SetOhHellBid"; readonly round: number; readonly playerId: string; readonly bid: number | null }
-  | { readonly _tag: "SetOhHellTricks"; readonly round: number; readonly playerId: string; readonly tricks: number | null }
+  | {
+      readonly _tag: "SetOhHellTricks"
+      readonly round: number
+      readonly playerId: string
+      readonly tricks: number | null
+    }
   | { readonly _tag: "PegCribbage"; readonly playerId: string; readonly points: number }
   | { readonly _tag: "UndoCribbagePeg" }
   | { readonly _tag: "AddGinHand"; readonly hand: GinRummy.Hand }
@@ -85,7 +100,10 @@ export const reduce = (state: SavedState, action: GameAction, env: Env): SavedSt
         extraYahtzees: { ...sheet.extraYahtzees, [action.playerId]: Math.max(0, action.count) }
       }))
     case "SetOhHellBid":
-      return withOhHellRound(state, action.round, (round) => ({ ...round, bids: setKey(round.bids, action.playerId, action.bid) }))
+      return withOhHellRound(state, action.round, (round) => ({
+        ...round,
+        bids: setKey(round.bids, action.playerId, action.bid)
+      }))
     case "SetOhHellTricks":
       return withOhHellRound(state, action.round, (round) => ({
         ...round,

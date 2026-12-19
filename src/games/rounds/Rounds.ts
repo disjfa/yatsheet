@@ -48,4 +48,7 @@ export const setScore = (
   )
 
 export const removeRound = (rounds: ReadonlyArray<Round>, players: PlayerIds, index: number) =>
-  withOpenRow(rounds.filter((_, i) => i !== index), players)
+  withOpenRow(
+    rounds.filter((_, i) => i !== index),
+    players
+  )

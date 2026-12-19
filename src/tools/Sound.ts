@@ -15,10 +15,10 @@ let audio: AudioContext | undefined
 // The air horn, decoded once and kept, so it plays instantly.
 let airhornBuffer: Promise<AudioBuffer | undefined> | undefined
 const loadAirhorn = (ctx: AudioContext) =>
-  airhornBuffer ??= fetch(`${import.meta.env.BASE_URL}airhorn.mp3`)
+  (airhornBuffer ??= fetch(`${import.meta.env.BASE_URL}airhorn.mp3`)
     .then((response) => response.arrayBuffer())
     .then((bytes) => ctx.decodeAudioData(bytes))
-    .catch(() => undefined)
+    .catch(() => undefined))
 
 const unlock = () => {
   audio ??= new AudioContext()
@@ -90,7 +90,8 @@ export const Click = Command.make("tools/Click", {}, () =>
     } catch {
       // No sound available.
     }
-  }))
+  })
+)
 
 // The air horn, as an Effect that finishes when the horn has stopped (played
 // out or stopped early). The timer's Alarm Command runs it, so it can show

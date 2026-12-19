@@ -34,7 +34,9 @@ export const OhHellSheet = Html.component({
     PickedBid: ($, { round, playerId, value }) =>
       $.evolve({ viewing: round }).run(Store.set({ _tag: "SetOhHellBid", round, playerId, bid: toNumber(value) })),
     PickedTricks: ($, { round, playerId, value }) =>
-      $.evolve({ viewing: round }).run(Store.set({ _tag: "SetOhHellTricks", round, playerId, tricks: toNumber(value) })),
+      $.evolve({ viewing: round }).run(
+        Store.set({ _tag: "SetOhHellTricks", round, playerId, tricks: toNumber(value) })
+      ),
     // Only rounds up to the one being played can be opened.
     SelectedRound: ($, { round }) => {
       const game = $.reads.state.current
@@ -82,21 +84,28 @@ export const OhHellSheet = Html.component({
       // what doesn't add up.
       const bidStatus = !allBid
         ? {
-          tone: "muted",
-          text: forbidden !== null && dealer !== undefined
-            ? `${dealer.name} deals and bids last, and can't bid ${forbidden}.`
-            : `Bids first, starting left of the dealer.`
-        }
+            tone: "muted",
+            text:
+              forbidden !== null && dealer !== undefined
+                ? `${dealer.name} deals and bids last, and can't bid ${forbidden}.`
+                : `Bids first, starting left of the dealer.`
+          }
         : bidsOver === 0
-        ? { tone: "error", text: `The bids add up to ${round.cards}: the dealer has to change theirs.` }
-        : { tone: "muted", text: `Bids are ${Math.abs(bidsOver)} ${bidsOver > 0 ? "over" : "under"}: someone will miss.` }
+          ? { tone: "error", text: `The bids add up to ${round.cards}: the dealer has to change theirs.` }
+          : {
+              tone: "muted",
+              text: `Bids are ${Math.abs(bidsOver)} ${bidsOver > 0 ? "over" : "under"}: someone will miss.`
+            }
       const trickStatus = !allBid
         ? null
         : done
-        ? { tone: "ok", text: "Round done." }
-        : allTricks
-        ? { tone: "error", text: `The tricks add up to ${OhHell.trickTotal(round)}, but there ${round.cards === 1 ? "was 1 trick" : `were ${round.cards} tricks`}.` }
-        : { tone: "muted", text: "Now play, then enter the tricks everyone took." }
+          ? { tone: "ok", text: "Round done." }
+          : allTricks
+            ? {
+                tone: "error",
+                text: `The tricks add up to ${OhHell.trickTotal(round)}, but there ${round.cards === 1 ? "was 1 trick" : `were ${round.cards} tricks`}.`
+              }
+            : { tone: "muted", text: "Now play, then enter the tricks everyone took." }
       const statusLine = (s: { readonly tone: string; readonly text: string }) =>
         h.p
           .attr("role", s.tone === "error" ? "alert" : undefined)
@@ -109,65 +118,85 @@ export const OhHellSheet = Html.component({
           .children(s.text)
 
       return h.div.class("brutal grid gap-4 bg-white p-4 sm:p-5 dark:bg-zinc-900").children(
-        h.div.class("flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1").children(
-          h.h2.class("text-3xl font-light tracking-tight lowercase").children(`Round ${shown + 1} of ${rounds.length}`),
-          h.p.class("text-sm font-semibold").children(
-            `${round.cards} ${round.cards === 1 ? "card" : "cards"}`,
-            dealer !== undefined && h.span.class("font-normal text-zinc-500").children(` · ${dealer.name} deals`)
-          )
-        ),
+        h.div
+          .class("flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1")
+          .children(
+            h.h2
+              .class("text-3xl font-light tracking-tight lowercase")
+              .children(`Round ${shown + 1} of ${rounds.length}`),
+            h.p
+              .class("text-sm font-semibold")
+              .children(
+                `${round.cards} ${round.cards === 1 ? "card" : "cards"}`,
+                dealer !== undefined && h.span.class("font-normal text-zinc-500").children(` · ${dealer.name} deals`)
+              )
+          ),
         h.table.class("w-full table-fixed border-collapse").children(
           h.thead.children(
-            h.tr.class("text-xs text-zinc-500 uppercase").children(
-              h.th.class("py-1 text-left font-semibold").children("Player"),
-              h.th.class("w-20 py-1 font-semibold sm:w-24").children("Bid"),
-              h.th.class("w-20 py-1 font-semibold sm:w-24").children("Took"),
-              h.th.class("w-14 py-1 text-right font-semibold").children("Pts")
-            )
+            h.tr
+              .class("text-xs text-zinc-500 uppercase")
+              .children(
+                h.th.class("py-1 text-left font-semibold").children("Player"),
+                h.th.class("w-20 py-1 font-semibold sm:w-24").children("Bid"),
+                h.th.class("w-20 py-1 font-semibold sm:w-24").children("Took"),
+                h.th.class("w-14 py-1 text-right font-semibold").children("Pts")
+              )
           ),
           h.tbody.children(
             OhHell.bidOrder(shown, players).map((p) => {
               const isDealer = p.id === dealer?.id
               const score = OhHell.scoreOf(round, p.id)
-              return h.tr.key(p.id).class("border-t border-black/5 dark:border-white/5").children(
-                h.th.class("truncate py-1.5 pr-2 text-left font-medium").children(
-                  p.name,
-                  isDealer && h.span.class("ml-1.5 text-xs font-normal text-zinc-500").children("deals")
-                ),
-                h.td.class("px-1 py-1.5").children(
-                  h.select
-                    .attr("aria-label", `${p.name}, bid`)
-                    .class(select)
-                    .value(round.bids[p.id] === undefined ? "" : String(round.bids[p.id]))
-                    .on("change", ({ value }) => OhHellSheetMessage.PickedBid({ round: shown, playerId: p.id, value }))
-                    .children(options(round.cards, isDealer ? forbidden : null))
-                ),
-                h.td.class("px-1 py-1.5").children(
-                  h.select
-                    .attr("aria-label", `${p.name}, tricks taken`)
-                    .class(select)
-                    // Tricks come after bidding.
-                    .disabled(!allBid && round.tricks[p.id] === undefined)
-                    .value(round.tricks[p.id] === undefined ? "" : String(round.tricks[p.id]))
-                    .on("change", ({ value }) => OhHellSheetMessage.PickedTricks({ round: shown, playerId: p.id, value }))
-                    .children(options(round.cards))
-                ),
-                h.td
-                  .class(
-                    "py-1.5 text-right text-lg font-black tabular-nums",
-                    score !== null && score < 0 && "text-red-700 dark:text-red-300"
-                  )
-                  .children(score === null ? "" : score > 0 ? `+${score}` : String(score))
-              )
+              return h.tr
+                .key(p.id)
+                .class("border-t border-black/5 dark:border-white/5")
+                .children(
+                  h.th
+                    .class("truncate py-1.5 pr-2 text-left font-medium")
+                    .children(
+                      p.name,
+                      isDealer && h.span.class("ml-1.5 text-xs font-normal text-zinc-500").children("deals")
+                    ),
+                  h.td.class("px-1 py-1.5").children(
+                    h.select
+                      .attr("aria-label", `${p.name}, bid`)
+                      .class(select)
+                      .value(round.bids[p.id] === undefined ? "" : String(round.bids[p.id]))
+                      .on("change", ({ value }) =>
+                        OhHellSheetMessage.PickedBid({ round: shown, playerId: p.id, value })
+                      )
+                      .children(options(round.cards, isDealer ? forbidden : null))
+                  ),
+                  h.td.class("px-1 py-1.5").children(
+                    h.select
+                      .attr("aria-label", `${p.name}, tricks taken`)
+                      .class(select)
+                      // Tricks come after bidding.
+                      .disabled(!allBid && round.tricks[p.id] === undefined)
+                      .value(round.tricks[p.id] === undefined ? "" : String(round.tricks[p.id]))
+                      .on("change", ({ value }) =>
+                        OhHellSheetMessage.PickedTricks({ round: shown, playerId: p.id, value })
+                      )
+                      .children(options(round.cards))
+                  ),
+                  h.td
+                    .class(
+                      "py-1.5 text-right text-lg font-black tabular-nums",
+                      score !== null && score < 0 && "text-red-700 dark:text-red-300"
+                    )
+                    .children(score === null ? "" : score > 0 ? `+${score}` : String(score))
+                )
             })
           )
         ),
         h.div.class("grid gap-1").children(statusLine(bidStatus), trickStatus !== null && statusLine(trickStatus)),
         // Back to the game after finishing (or fixing) a round.
-        done && shown !== current && current !== -1 &&
-          Button(h, "primary").class("justify-self-start").on("click", OhHellSheetMessage.ClickedNextRound()).children(
-            `Next round · ${rounds[current]?.cards ?? ""} cards →`
-          )
+        done &&
+          shown !== current &&
+          current !== -1 &&
+          Button(h, "primary")
+            .class("justify-self-start")
+            .on("click", OhHellSheetMessage.ClickedNextRound())
+            .children(`Next round · ${rounds[current]?.cards ?? ""} cards →`)
       )
     }
 
@@ -175,7 +204,8 @@ export const OhHellSheet = Html.component({
     const cellText = (round: OhHell.OhHellRound, playerId: string) => {
       const score = OhHell.scoreOf(round, playerId)
       const bid = round.bids[playerId]
-      if (score !== null) return { main: score > 0 ? `+${score}` : String(score), sub: `${bid}/${round.tricks[playerId]}`, score }
+      if (score !== null)
+        return { main: score > 0 ? `+${score}` : String(score), sub: `${bid}/${round.tricks[playerId]}`, score }
       if (bid !== undefined) return { main: "", sub: `bid ${bid}`, score: null }
       return { main: "", sub: "", score: null }
     }
@@ -184,8 +214,13 @@ export const OhHellSheet = Html.component({
       h.table.class("w-full table-fixed border-collapse").children(
         h.thead.children(
           h.tr.class("border-b-2 border-[var(--ink)]").children(
-            h.th.class("w-12 py-2 text-xs font-normal text-zinc-500").attr("title", "Cards this round").children("cards"),
-            players.map((p) => h.th.key(p.id).class("truncate px-0.5 py-2 text-center text-sm font-bold").children(p.name))
+            h.th
+              .class("w-12 py-2 text-xs font-normal text-zinc-500")
+              .attr("title", "Cards this round")
+              .children("cards"),
+            players.map((p) =>
+              h.th.key(p.id).class("truncate px-0.5 py-2 text-center text-sm font-bold").children(p.name)
+            )
           )
         ),
         h.tbody.children(
@@ -211,13 +246,18 @@ export const OhHellSheet = Html.component({
                 ),
                 players.map((p) => {
                   const cell = cellText(round, p.id)
-                  return h.td.key(p.id).class("px-0.5 py-1 text-center tabular-nums").children(
-                    h.div.class(
-                      "font-bold leading-tight",
-                      cell.score !== null && cell.score < 0 && "text-red-700 dark:text-red-300"
-                    ).children(cell.main),
-                    cell.sub !== "" && h.div.class("text-[11px] leading-tight text-zinc-500").children(cell.sub)
-                  )
+                  return h.td
+                    .key(p.id)
+                    .class("px-0.5 py-1 text-center tabular-nums")
+                    .children(
+                      h.div
+                        .class(
+                          "font-bold leading-tight",
+                          cell.score !== null && cell.score < 0 && "text-red-700 dark:text-red-300"
+                        )
+                        .children(cell.main),
+                      cell.sub !== "" && h.div.class("text-[11px] leading-tight text-zinc-500").children(cell.sub)
+                    )
                 })
               )
           })
@@ -227,23 +267,30 @@ export const OhHellSheet = Html.component({
             h.th.class("text-xs font-semibold text-zinc-600").children("Σ"),
             players.map((p) => {
               const s = ranks.get(p.id)
-              return h.td.key(p.id).class("px-0.5 py-2 text-center").children(
-                h.div.class("text-xl font-black tabular-nums sm:text-2xl").children(String(s?.total ?? 0)),
-                h.div.class("text-sm leading-none").children(s === undefined ? "" : medal(h, s.rank))
-              )
+              return h.td
+                .key(p.id)
+                .class("px-0.5 py-2 text-center")
+                .children(
+                  h.div.class("text-xl font-black tabular-nums sm:text-2xl").children(String(s?.total ?? 0)),
+                  h.div.class("text-sm leading-none").children(s === undefined ? "" : medal(h, s.rank))
+                )
             })
           )
         )
       )
     )
 
-    return h.section.class("grid gap-4").children(
-      roundPanel(),
-      table,
-      h.p.class("px-1 text-xs text-zinc-500").children(
-        `Hit your bid: ${OhHell.EXACT_BONUS} + ${OhHell.PER_TRICK} per trick. Miss: −${OhHell.PER_MISS} per trick off. `,
-        "Tap a round to change it."
+    return h.section
+      .class("grid gap-4")
+      .children(
+        roundPanel(),
+        table,
+        h.p
+          .class("px-1 text-xs text-zinc-500")
+          .children(
+            `Hit your bid: ${OhHell.EXACT_BONUS} + ${OhHell.PER_TRICK} per trick. Miss: −${OhHell.PER_MISS} per trick off. `,
+            "Tap a round to change it."
+          )
       )
-    )
   }
 })
