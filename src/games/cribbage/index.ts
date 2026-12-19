@@ -4,7 +4,7 @@ import { cribbageRules } from "./rules.ts"
 
 const version = 1
 
-export const cribbage: GameType<Cribbage.Sheet> = {
+export const cribbage: GameType<Cribbage.Sheet, Cribbage.Action> = {
   id: "cribbage",
   version,
   icon: "♣️",
@@ -13,6 +13,7 @@ export const cribbage: GameType<Cribbage.Sheet> = {
   players: { min: 2, max: 3 },
   rules: cribbageRules,
   freshSheet: () => ({ _tag: "cribbage", version, pegs: [] }),
+  update: Cribbage.update,
   total: (sheet, _, playerId) => Cribbage.total(sheet.pegs, playerId),
   isOver: (sheet, players) => Cribbage.winner(sheet.pegs, players) !== null,
   overReason: `Someone reached ${Cribbage.WIN}.`,

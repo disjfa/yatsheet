@@ -1,6 +1,7 @@
-import { Schema } from "effect"
+import { Number, Schema } from "effect"
 import { sheetVersion } from "../GameType.ts"
 import type { PlayerIds } from "../Player.ts"
+import { setKey } from "../records.ts"
 
 // Oh Hell (Boerenbridge): a trick-taking game with a normal 52-card deck.
 // Each round everyone gets the same number of cards, bids how many tricks
@@ -47,13 +48,11 @@ export const bidOrder = <P>(round: number, players: ReadonlyArray<P>): ReadonlyA
   return [...players.slice(start), ...players.slice(0, start)]
 }
 
-const sum = (values: ReadonlyArray<number>) => values.reduce((a, b) => a + b, 0)
-
 type Ids = PlayerIds
 
 export const allBid = (round: OhHellRound, players: Ids) => players.every((p) => round.bids[p.id] !== undefined)
-export const bidTotal = (round: OhHellRound) => sum(Object.values(round.bids))
-export const trickTotal = (round: OhHellRound) => sum(Object.values(round.tricks))
+export const bidTotal = (round: OhHellRound) => Number.sumAll(Object.values(round.bids))
+export const trickTotal = (round: OhHellRound) => Number.sumAll(Object.values(round.tricks))
 
 // The dealer's bid may not make the bids add up to the number of cards, so
 // someone always misses. Returns the bid the dealer can't make, or null.
@@ -62,7 +61,7 @@ export const forbiddenBid = (round: OhHellRound, index: number, players: Ids): n
   if (dealer === undefined || players.length < 2) return null
   const others = players.filter((p) => p.id !== dealer.id)
   if (!others.every((p) => round.bids[p.id] !== undefined)) return null
-  const left = round.cards - sum(others.map((p) => round.bids[p.id]!))
+  const left = round.cards - Number.sumAll(others.map((p) => round.bids[p.id]!))
   return left >= 0 && left <= round.cards ? left : null
 }
 
@@ -83,7 +82,7 @@ export const scoreOf = (round: OhHellRound, playerId: string): number | null => 
 }
 
 export const total = (rounds: ReadonlyArray<OhHellRound>, playerId: string) =>
-  sum(rounds.map((round) => scoreOf(round, playerId) ?? 0))
+  Number.sumAll(rounds.map((round) => scoreOf(round, playerId) ?? 0))
 
 // ---- The sheet -------------------------------------------------------------------
 // The rounds are planned when the game starts (cards per hand), and filled
@@ -94,3 +93,23 @@ export const Sheet = Schema.TaggedStruct("ohhell", {
   rounds: Schema.Array(OhHellRound)
 })
 export type Sheet = typeof Sheet.Type
+
+// ---- Playing ----------------------------------------------------------------------
+
+// What the sheet sends: a bid or the tricks taken in one round (null clears it).
+export type Action =
+  | { readonly _tag: "SetBid"; readonly round: number; readonly playerId: string; readonly bid: number | null }
+  | { readonly _tag: "SetTricks"; readonly round: number; readonly playerId: string; readonly tricks: number | null }
+
+export const update = (sheet: Sheet, action: Action): Sheet => {
+  const inRound = (f: (round: OhHellRound) => OhHellRound): Sheet => ({
+    ...sheet,
+    rounds: sheet.rounds.map((round, i) => (i === action.round ? f(round) : round))
+  })
+  switch (action._tag) {
+    case "SetBid":
+      return inRound((round) => ({ ...round, bids: setKey(round.bids, action.playerId, action.bid) }))
+    case "SetTricks":
+      return inRound((round) => ({ ...round, tricks: setKey(round.tricks, action.playerId, action.tricks) }))
+  }
+}

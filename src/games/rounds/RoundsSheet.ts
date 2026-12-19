@@ -4,6 +4,7 @@ import { Html } from "effect/ui/html"
 import { medal } from "../../components/Ui.ts"
 import { standings } from "../Game.ts"
 import { Store } from "../../state/GameStore.ts"
+import { sheetAction } from "../../state/reduce.ts"
 
 // The score sheet for round-based games: one table, players across, rounds
 // down, every cell an input. Once everyone has a score in the last row, the
@@ -26,11 +27,14 @@ export const RoundsSheet = Html.component({
   update: {
     EnteredScore: ($, { round, playerId, value }) => {
       // Empty clears the box. Half-typed text like "-" is ignored until it's a number.
-      if (value.trim() === "") return $.run(Store.set({ _tag: "SetRoundScore", round, playerId, score: null }))
+      if (value.trim() === "")
+        return $.run(Store.set(sheetAction("rounds", { _tag: "SetScore", round, playerId, score: null })))
       const score = Number(value)
-      return Number.isFinite(score) ? $.run(Store.set({ _tag: "SetRoundScore", round, playerId, score })) : $.model
+      return Number.isFinite(score)
+        ? $.run(Store.set(sheetAction("rounds", { _tag: "SetScore", round, playerId, score })))
+        : $.model
     },
-    ClickedRemoveRound: ($, { round }) => $.run(Store.set({ _tag: "RemoveRound", round }))
+    ClickedRemoveRound: ($, { round }) => $.run(Store.set(sheetAction("rounds", { _tag: "RemoveRound", round })))
   },
   view: (h) => {
     const game = h.reads.state.current

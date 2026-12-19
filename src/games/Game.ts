@@ -1,7 +1,6 @@
 import { Option, Schema } from "effect"
 import { Player } from "./Player.ts"
-import { type GameId, gameTypeById, gameTypeOf, Sheet } from "./registry.ts"
-import type { GameType } from "./GameType.ts"
+import { type AnyGameType, type GameId, gameTypeById, gameTypeOf, Sheet } from "./registry.ts"
 
 // A game, in progress or finished, and everything the app saves. What's
 // particular to a game type lives in its folder; this file only works
@@ -71,7 +70,7 @@ export const readSavedState = (raw: unknown): SavedState => {
 
 // ---- A game, through its game type ---------------------------------------------
 
-export const gameTypeOfGame = (game: Game): GameType<Sheet> => gameTypeOf(game.sheet)
+export const gameTypeOfGame = (game: Game): AnyGameType => gameTypeOf(game.sheet)
 
 // A new game, not started yet: the sheet its game type starts with.
 export const newGame = (

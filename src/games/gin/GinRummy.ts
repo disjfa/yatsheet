@@ -105,3 +105,18 @@ export const Sheet = Schema.TaggedStruct("gin", {
   hands: Schema.Array(Hand)
 })
 export type Sheet = typeof Sheet.Type
+
+// ---- Playing ----------------------------------------------------------------------
+
+// What the sheet sends: a hand added, or the last one undone.
+export type Action = { readonly _tag: "AddHand"; readonly hand: Hand } | { readonly _tag: "Undo" }
+
+// No hands are added once someone has reached 100.
+export const update = (sheet: Sheet, action: Action, players: PlayerIds): Sheet => {
+  switch (action._tag) {
+    case "AddHand":
+      return winner(sheet.hands, players) === null ? { ...sheet, hands: [...sheet.hands, action.hand] } : sheet
+    case "Undo":
+      return { ...sheet, hands: sheet.hands.slice(0, -1) }
+  }
+}

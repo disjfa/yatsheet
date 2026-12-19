@@ -5,6 +5,7 @@ import { Button, medal } from "../../components/Ui.ts"
 import { standings } from "../Game.ts"
 import * as OhHell from "./OhHell.ts"
 import { Store } from "../../state/GameStore.ts"
+import { sheetAction } from "../../state/reduce.ts"
 
 // The Oh Hell sheet. On top, the round being played: everyone's bid, in
 // bidding order, then the tricks they took. It checks the two rules people
@@ -32,10 +33,12 @@ export const OhHellSheet = Html.component({
   init: () => ({ viewing: null }),
   update: {
     PickedBid: ($, { round, playerId, value }) =>
-      $.evolve({ viewing: round }).run(Store.set({ _tag: "SetOhHellBid", round, playerId, bid: toNumber(value) })),
+      $.evolve({ viewing: round }).run(
+        Store.set(sheetAction("ohhell", { _tag: "SetBid", round, playerId, bid: toNumber(value) }))
+      ),
     PickedTricks: ($, { round, playerId, value }) =>
       $.evolve({ viewing: round }).run(
-        Store.set({ _tag: "SetOhHellTricks", round, playerId, tricks: toNumber(value) })
+        Store.set(sheetAction("ohhell", { _tag: "SetTricks", round, playerId, tricks: toNumber(value) }))
       ),
     // Only rounds up to the one being played can be opened.
     SelectedRound: ($, { round }) => {

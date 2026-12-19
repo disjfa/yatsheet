@@ -4,6 +4,7 @@ import { Html } from "effect/ui/html"
 import { Button, buttonClass } from "../../components/Ui.ts"
 import * as Cribbage from "./Cribbage.ts"
 import { Store } from "../../state/GameStore.ts"
+import { sheetAction } from "../../state/reduce.ts"
 
 // The cribbage board. On top, the board itself: a lane per player, 120
 // holes snaking in four rows, a front and a back peg each. Below, a panel
@@ -43,16 +44,16 @@ export const CribbageSheet = Html.component({
 }).make({
   init: () => ({ counts: {} }),
   update: {
-    Pegged: ($, { playerId, points }) => $.run(Store.set({ _tag: "PegCribbage", playerId, points })),
+    Pegged: ($, { playerId, points }) => $.run(Store.set(sheetAction("cribbage", { _tag: "Peg", playerId, points }))),
     UpdatedCount: ($, { playerId, value }) => $.evolve({ counts: (counts) => ({ ...counts, [playerId]: value }) }),
     SubmittedCount: ($, { playerId }) => {
       const points = Number($.model.counts[playerId] ?? "")
       const cleared = $.evolve({ counts: (counts) => ({ ...counts, [playerId]: "" }) })
       return Number.isInteger(points) && points > 0 && points <= MAX_COUNT
-        ? cleared.run(Store.set({ _tag: "PegCribbage", playerId, points }))
+        ? cleared.run(Store.set(sheetAction("cribbage", { _tag: "Peg", playerId, points })))
         : cleared
     },
-    ClickedUndo: ($) => $.run(Store.set({ _tag: "UndoCribbagePeg" }))
+    ClickedUndo: ($) => $.run(Store.set(sheetAction("cribbage", { _tag: "Undo" })))
   },
   view: (h, model) => {
     const game = h.reads.state.current

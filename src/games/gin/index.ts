@@ -4,7 +4,7 @@ import { ginRules } from "./rules.ts"
 
 const version = 1
 
-export const gin: GameType<GinRummy.Sheet> = {
+export const gin: GameType<GinRummy.Sheet, GinRummy.Action> = {
   id: "gin",
   version,
   icon: "♥️",
@@ -13,6 +13,7 @@ export const gin: GameType<GinRummy.Sheet> = {
   players: { min: 2, max: 2 },
   rules: ginRules,
   freshSheet: () => ({ _tag: "gin", version, hands: [] }),
+  update: GinRummy.update,
   total: (sheet, players, playerId) => GinRummy.finalOf(sheet.hands, players, playerId).total,
   isOver: (sheet, players) => GinRummy.winner(sheet.hands, players) !== null,
   overReason: `Someone reached ${GinRummy.GAME_TO}. The bonuses are added.`,

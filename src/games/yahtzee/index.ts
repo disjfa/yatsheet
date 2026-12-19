@@ -4,7 +4,7 @@ import * as Yahtzee from "./Yahtzee.ts"
 
 const version = 1
 
-export const yahtzee: GameType<Yahtzee.Sheet> = {
+export const yahtzee: GameType<Yahtzee.Sheet, Yahtzee.Action> = {
   id: "yahtzee",
   version,
   icon: "🎲",
@@ -13,6 +13,7 @@ export const yahtzee: GameType<Yahtzee.Sheet> = {
   players: { min: 1, max: 12 },
   rules: yahtzeeRules,
   freshSheet: () => ({ _tag: "yahtzee", version, columns: {}, extraYahtzees: {} }),
+  update: Yahtzee.update,
   total: (sheet, _, playerId) => Yahtzee.totalsOf(sheet, playerId).total,
   isOver: (sheet, players) => players.every((p) => Yahtzee.isColumnComplete(sheet.columns[p.id] ?? {})),
   overReason: "Every scorecard is full.",

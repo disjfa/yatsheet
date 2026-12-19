@@ -1,6 +1,7 @@
 import { Schema } from "effect"
 import type { PlayerIds } from "../Player.ts"
 import { sheetVersion } from "../GameType.ts"
+import { setKey } from "../records.ts"
 
 // Simple rounds: a score sheet for any game played in rounds. Players
 // across, rounds down; the app only adds up. Pure data and functions, no UI.
@@ -30,25 +31,31 @@ export const played = (rounds: ReadonlyArray<Round>) => rounds.filter((r) => Obj
 export const total = (rounds: ReadonlyArray<Round>, playerId: string) =>
   rounds.reduce((sum, round) => sum + (round[playerId] ?? 0), 0)
 
-// Sets or (with null) clears one score, keeping the open row.
-export const setScore = (
-  rounds: ReadonlyArray<Round>,
-  players: PlayerIds,
-  index: number,
-  playerId: string,
-  score: number | null
-): ReadonlyArray<Round> =>
-  withOpenRow(
-    rounds.map((round, i) => {
-      if (i !== index) return round
-      const { [playerId]: _, ...rest } = round
-      return score === null ? rest : { ...rest, [playerId]: score }
-    }),
-    players
-  )
+// ---- Playing ----------------------------------------------------------------------
 
-export const removeRound = (rounds: ReadonlyArray<Round>, players: PlayerIds, index: number) =>
-  withOpenRow(
-    rounds.filter((_, i) => i !== index),
-    players
-  )
+// What the sheet sends: a score typed (null clears it), or a round removed.
+export type Action =
+  | { readonly _tag: "SetScore"; readonly round: number; readonly playerId: string; readonly score: number | null }
+  | { readonly _tag: "RemoveRound"; readonly round: number }
+
+// Either way the sheet keeps its open row.
+export const update = (sheet: Sheet, action: Action, players: PlayerIds): Sheet => {
+  switch (action._tag) {
+    case "SetScore":
+      return {
+        ...sheet,
+        rounds: withOpenRow(
+          sheet.rounds.map((round, i) => (i === action.round ? setKey(round, action.playerId, action.score) : round)),
+          players
+        )
+      }
+    case "RemoveRound":
+      return {
+        ...sheet,
+        rounds: withOpenRow(
+          sheet.rounds.filter((_, i) => i !== action.round),
+          players
+        )
+      }
+  }
+}

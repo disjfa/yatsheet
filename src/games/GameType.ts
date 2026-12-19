@@ -8,14 +8,16 @@ import type { GameRules } from "./Rules.ts"
 // that puts them together as a GameType. registry.ts lists them all.
 //
 // `S` is the game's sheet: what's saved while playing. Its `_tag` is the
-// game's id, the same one that's in URLs, stars and saved games.
+// game's id, the same one that's in URLs, stars and saved games. `A` is
+// what can happen on the sheet while playing: the game's own actions, which
+// its score sheet sends and `update` applies.
 
 export type SheetBase = { readonly _tag: string; readonly version: number }
 
 // One row of the results breakdown: a label and a value per player.
 export type BreakdownRow = { readonly label: string; readonly values: ReadonlyArray<string> }
 
-export type GameType<S extends SheetBase> = {
+export type GameType<S extends SheetBase, A = unknown> = {
   readonly id: S["_tag"]
   // The version of this game's scoring and sheet. Bump it when they change
   // in a way older games can't follow: saved games of this type are then
@@ -33,6 +35,9 @@ export type GameType<S extends SheetBase> = {
   // ---- Scoring: pure functions over the sheet ---------------------------------------
   // The sheet a new game starts with, stamped with `version`.
   readonly freshSheet: (players: ReadonlyArray<Player>) => S
+  // Applies one of the game's actions to its sheet. Pure: the store calls
+  // it with the latest sheet.
+  readonly update: (sheet: S, action: A, players: ReadonlyArray<Player>) => S
   readonly total: (sheet: S, players: ReadonlyArray<Player>, playerId: string) => number
   // Some games end by themselves (a full scorecard, 121 on the board); the
   // players can always finish early.

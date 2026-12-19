@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vite-plus/test"
 import { emptyState, readSavedState, type SavedState } from "../games/Game.ts"
 import { GameId } from "../games/registry.ts"
-import { type Env, type GameAction, reduce } from "./reduce.ts"
+import { type Env, type GameAction, reduce, sheetAction } from "./reduce.ts"
 
 // A clock and ids that count up, so results are the same every run.
 const testEnv = (): Env => {
@@ -43,20 +43,20 @@ describe("Simple rounds", () => {
     let state = run(start("rounds"))
     const [a, b] = state.current!.players
     const env = testEnv()
-    state = reduce(state, { _tag: "SetRoundScore", round: 0, playerId: a!.id, score: 5 }, env)
+    state = reduce(state, sheetAction("rounds", { _tag: "SetScore", round: 0, playerId: a!.id, score: 5 }), env)
     expect(state.current?.sheet).toMatchObject({ rounds: [{ [a!.id]: 5 }] })
-    state = reduce(state, { _tag: "SetRoundScore", round: 0, playerId: b!.id, score: 0 }, env)
+    state = reduce(state, sheetAction("rounds", { _tag: "SetScore", round: 0, playerId: b!.id, score: 0 }), env)
     expect(state.current?.sheet).toMatchObject({ rounds: [{ [a!.id]: 5, [b!.id]: 0 }, {}] })
-    state = reduce(state, { _tag: "SetRoundScore", round: 0, playerId: a!.id, score: null }, env)
+    state = reduce(state, sheetAction("rounds", { _tag: "SetScore", round: 0, playerId: a!.id, score: null }), env)
     expect(state.current?.sheet).toMatchObject({ rounds: [{ [b!.id]: 0 }, {}] })
-    state = reduce(state, { _tag: "RemoveRound", round: 0 }, env)
+    state = reduce(state, sheetAction("rounds", { _tag: "RemoveRound", round: 0 }), env)
     expect(state.current?.sheet).toMatchObject({ rounds: [{}] })
   })
 
   it("saves a finished game without its open row", () => {
     let state = run(start("rounds", ["Ann"]))
     const [a] = state.current!.players
-    state = reduce(state, { _tag: "SetRoundScore", round: 0, playerId: a!.id, score: 3 }, testEnv())
+    state = reduce(state, sheetAction("rounds", { _tag: "SetScore", round: 0, playerId: a!.id, score: 3 }), testEnv())
     state = reduce(state, { _tag: "FinishGame" }, testEnv())
     expect(state.current).toBeNull()
     expect(state.history[0]?.sheet).toMatchObject({ rounds: [{ [a!.id]: 3 }] })
@@ -69,17 +69,17 @@ describe("actions for another game type", () => {
     const state = run(start("yahtzee"))
     const playerId = state.current!.players[0]!.id
     for (const action of [
-      { _tag: "SetRoundScore", round: 0, playerId, score: 1 },
-      { _tag: "PegCribbage", playerId, points: 2 },
-      { _tag: "AddGinHand", hand: { _tag: "Draw" } },
-      { _tag: "SetOhHellBid", round: 0, playerId, bid: 1 }
-    ] as const) {
+      sheetAction("rounds", { _tag: "SetScore", round: 0, playerId, score: 1 }),
+      sheetAction("cribbage", { _tag: "Peg", playerId, points: 2 }),
+      sheetAction("gin", { _tag: "AddHand", hand: { _tag: "Draw" } }),
+      sheetAction("ohhell", { _tag: "SetBid", round: 0, playerId, bid: 1 })
+    ]) {
       expect(reduce(state, action, testEnv())).toEqual(state)
     }
   })
 
   it("and without a game in progress, nothing happens", () => {
-    expect(run({ _tag: "UndoGinHand" }, { _tag: "FinishGame" })).toEqual(emptyState)
+    expect(run(sheetAction("gin", { _tag: "Undo" }), { _tag: "FinishGame" })).toEqual(emptyState)
   })
 })
 
@@ -88,11 +88,15 @@ describe("Yahtzee", () => {
     let state = run(start("yahtzee"))
     const playerId = state.current!.players[0]!.id
     const env = testEnv()
-    state = reduce(state, { _tag: "SetYahtzeeScore", playerId, category: "fullHouse", score: 25 }, env)
+    state = reduce(state, sheetAction("yahtzee", { _tag: "SetScore", playerId, category: "fullHouse", score: 25 }), env)
     expect(state.current?.sheet).toMatchObject({ columns: { [playerId]: { fullHouse: 25 } } })
-    state = reduce(state, { _tag: "SetYahtzeeScore", playerId, category: "fullHouse", score: null }, env)
+    state = reduce(
+      state,
+      sheetAction("yahtzee", { _tag: "SetScore", playerId, category: "fullHouse", score: null }),
+      env
+    )
     expect(state.current?.sheet).toMatchObject({ columns: { [playerId]: {} } })
-    state = reduce(state, { _tag: "SetExtraYahtzees", playerId, count: -1 }, env)
+    state = reduce(state, sheetAction("yahtzee", { _tag: "SetExtraYahtzees", playerId, count: -1 }), env)
     expect(state.current?.sheet).toMatchObject({ extraYahtzees: { [playerId]: 0 } })
   })
 })
@@ -101,8 +105,8 @@ describe("Oh Hell", () => {
   it("sets bids and tricks in one round only", () => {
     let state = run(start("ohhell", ["Ann", "Bob", "Cas"]))
     const playerId = state.current!.players[0]!.id
-    state = reduce(state, { _tag: "SetOhHellBid", round: 1, playerId, bid: 2 }, testEnv())
-    state = reduce(state, { _tag: "SetOhHellTricks", round: 1, playerId, tricks: 1 }, testEnv())
+    state = reduce(state, sheetAction("ohhell", { _tag: "SetBid", round: 1, playerId, bid: 2 }), testEnv())
+    state = reduce(state, sheetAction("ohhell", { _tag: "SetTricks", round: 1, playerId, tricks: 1 }), testEnv())
     const sheet = state.current!.sheet
     if (sheet._tag !== "ohhell") throw new Error("not Oh Hell")
     expect(sheet.rounds[0]).toEqual({ cards: 17, bids: {}, tricks: {} })
@@ -115,14 +119,14 @@ describe("Cribbage", () => {
     let state = run(start("cribbage"))
     const [a, b] = state.current!.players
     const peg = (playerId: string, points: number) =>
-      (state = reduce(state, { _tag: "PegCribbage", playerId, points }, testEnv()))
+      (state = reduce(state, sheetAction("cribbage", { _tag: "Peg", playerId, points }), testEnv()))
     peg(a!.id, 0)
     expect(state.current?.sheet).toMatchObject({ pegs: [] })
     peg(a!.id, 100)
     peg(a!.id, 21)
     peg(b!.id, 5) // someone has won: no more moves
     expect(state.current?.sheet).toMatchObject({ pegs: [{ points: 100 }, { points: 21 }] })
-    state = reduce(state, { _tag: "UndoCribbagePeg" }, testEnv())
+    state = reduce(state, sheetAction("cribbage", { _tag: "Undo" }), testEnv())
     expect(state.current?.sheet).toMatchObject({ pegs: [{ points: 100 }] })
   })
 })
@@ -132,10 +136,10 @@ describe("Gin Rummy", () => {
     let state = run(start("gin"))
     const [a] = state.current!.players
     const gin = { _tag: "Knock", knocker: a!.id, kind: "gin", knockerDeadwood: 0, otherDeadwood: 80 } as const
-    state = reduce(state, { _tag: "AddGinHand", hand: gin }, testEnv()) // 25 + 80 = 105
-    state = reduce(state, { _tag: "AddGinHand", hand: { _tag: "Draw" } }, testEnv())
+    state = reduce(state, sheetAction("gin", { _tag: "AddHand", hand: gin }), testEnv()) // 25 + 80 = 105
+    state = reduce(state, sheetAction("gin", { _tag: "AddHand", hand: { _tag: "Draw" } }), testEnv())
     expect(state.current?.sheet).toMatchObject({ hands: [gin] })
-    state = reduce(state, { _tag: "UndoGinHand" }, testEnv())
+    state = reduce(state, sheetAction("gin", { _tag: "Undo" }), testEnv())
     expect(state.current?.sheet).toMatchObject({ hands: [] })
   })
 })

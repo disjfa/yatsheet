@@ -3,6 +3,7 @@ import { UiSchema } from "effect/ui"
 import { Html } from "effect/ui/html"
 import * as Yahtzee from "./Yahtzee.ts"
 import { Store } from "../../state/GameStore.ts"
+import { sheetAction } from "../../state/reduce.ts"
 
 // The Yahtzee scorecard: a row per category, a column per player. No typing:
 // pick the score from a list, or tap a fixed-score box to cycle
@@ -38,20 +39,24 @@ export const YahtzeeSheet = Html.component({
   init: () => null,
   update: {
     PickedScore: ($, { playerId, category, value }) =>
-      $.run(Store.set({ _tag: "SetYahtzeeScore", playerId, category, score: value === "" ? null : Number(value) })),
+      $.run(
+        Store.set(
+          sheetAction("yahtzee", { _tag: "SetScore", playerId, category, score: value === "" ? null : Number(value) })
+        )
+      ),
     TappedFixed: ($, { playerId, category, points }) => {
       const game = $.reads.state.current
       if (game === null || game.sheet._tag !== "yahtzee") return $.model
       const now = game.sheet.columns[playerId]?.[category]
       // empty → points → 0 (scratched) → empty
       const next = now === undefined ? points : now === points ? 0 : null
-      return $.run(Store.set({ _tag: "SetYahtzeeScore", playerId, category, score: next }))
+      return $.run(Store.set(sheetAction("yahtzee", { _tag: "SetScore", playerId, category, score: next })))
     },
     ChangedExtraYahtzees: ($, { playerId, delta }) => {
       const game = $.reads.state.current
       if (game === null || game.sheet._tag !== "yahtzee") return $.model
       const count = (game.sheet.extraYahtzees[playerId] ?? 0) + delta
-      return $.run(Store.set({ _tag: "SetExtraYahtzees", playerId, count }))
+      return $.run(Store.set(sheetAction("yahtzee", { _tag: "SetExtraYahtzees", playerId, count })))
     }
   },
   view: (h) => {

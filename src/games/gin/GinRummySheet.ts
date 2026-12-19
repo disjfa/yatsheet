@@ -5,6 +5,7 @@ import { Button } from "../../components/Ui.ts"
 import type { Player } from "../Player.ts"
 import * as GinRummy from "./GinRummy.ts"
 import { Store } from "../../state/GameStore.ts"
+import { sheetAction } from "../../state/reduce.ts"
 
 // The Gin Rummy sheet. On top, the next hand: who went out and how, and the
 // deadwood counts, with a preview of who scores what. Below, every hand,
@@ -82,9 +83,11 @@ export const GinRummySheet = Html.component({
     UpdatedOtherDeadwood: ($, { value }) => $.evolve({ otherDeadwood: value }),
     SubmittedHand: ($) => {
       const result = handFrom($.model)
-      return "hand" in result ? $.evolve(emptyDraft).run(Store.set({ _tag: "AddGinHand", hand: result.hand })) : $.model
+      return "hand" in result
+        ? $.evolve(emptyDraft).run(Store.set(sheetAction("gin", { _tag: "AddHand", hand: result.hand })))
+        : $.model
     },
-    ClickedUndo: ($) => $.run(Store.set({ _tag: "UndoGinHand" }))
+    ClickedUndo: ($) => $.run(Store.set(sheetAction("gin", { _tag: "Undo" })))
   },
   view: (h, model) => {
     const game = h.reads.state.current

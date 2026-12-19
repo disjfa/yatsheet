@@ -1,5 +1,6 @@
 import { Schema } from "effect"
 import { sheetVersion } from "../GameType.ts"
+import { setKey } from "../records.ts"
 
 // The Yahtzee scorecard: its categories and the sums and bonuses it adds up.
 // Pure data and functions, no UI.
@@ -98,3 +99,27 @@ export type Sheet = typeof Sheet.Type
 
 export const totalsOf = (sheet: Sheet, playerId: string) =>
   totals(sheet.columns[playerId] ?? {}, sheet.extraYahtzees[playerId] ?? 0)
+
+// ---- Playing ----------------------------------------------------------------------
+
+// What the scorecard sends: a box filled in (null empties it), or the count
+// of extra Yahtzees.
+export type Action =
+  | { readonly _tag: "SetScore"; readonly playerId: string; readonly category: string; readonly score: number | null }
+  | { readonly _tag: "SetExtraYahtzees"; readonly playerId: string; readonly count: number }
+
+export const update = (sheet: Sheet, action: Action): Sheet => {
+  switch (action._tag) {
+    case "SetScore":
+      return {
+        ...sheet,
+        columns: {
+          ...sheet.columns,
+          [action.playerId]: setKey(sheet.columns[action.playerId] ?? {}, action.category, action.score)
+        }
+      }
+    // Never below 0.
+    case "SetExtraYahtzees":
+      return { ...sheet, extraYahtzees: { ...sheet.extraYahtzees, [action.playerId]: Math.max(0, action.count) } }
+  }
+}

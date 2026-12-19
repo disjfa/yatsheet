@@ -4,7 +4,7 @@ import { roundsRules } from "./rules.ts"
 
 const version = 1
 
-export const rounds: GameType<Rounds.Sheet> = {
+export const rounds: GameType<Rounds.Sheet, Rounds.Action> = {
   id: "rounds",
   version,
   icon: "🗒️",
@@ -13,6 +13,7 @@ export const rounds: GameType<Rounds.Sheet> = {
   players: { min: 1, max: 12 },
   rules: roundsRules,
   freshSheet: () => ({ _tag: "rounds", version, rounds: [{}] }),
+  update: Rounds.update,
   total: (sheet, _, playerId) => Rounds.total(sheet.rounds, playerId),
   // Simple rounds end whenever the players say so.
   isOver: () => false,

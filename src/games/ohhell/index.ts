@@ -5,7 +5,7 @@ import { ohHellRules } from "./rules.ts"
 // 2 = rounds start at the most cards and go down (was 1 up to 7 and back).
 const version = 2
 
-export const ohhell: GameType<OhHell.Sheet> = {
+export const ohhell: GameType<OhHell.Sheet, OhHell.Action> = {
   id: "ohhell",
   version,
   icon: "♠️",
@@ -18,6 +18,7 @@ export const ohhell: GameType<OhHell.Sheet> = {
     version,
     rounds: OhHell.roundPlan(players.length).map(OhHell.emptyRound)
   }),
+  update: OhHell.update,
   total: (sheet, _, playerId) => OhHell.total(sheet.rounds, playerId),
   isOver: (sheet, players) => OhHell.currentRound(sheet.rounds, players) === -1,
   overReason: "All rounds are played.",

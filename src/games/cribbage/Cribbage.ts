@@ -1,4 +1,5 @@
-import { Schema } from "effect"
+import { Number, Schema } from "effect"
+import type { PlayerIds } from "../Player.ts"
 import { sheetVersion } from "../GameType.ts"
 
 // Cribbage: a race to 121 on a pegging board. The app is the board: each
@@ -14,18 +15,17 @@ export const DOUBLE_SKUNK_LINE = 61
 export const Peg = Schema.Struct({ playerId: Schema.String, points: Schema.Number })
 export type Peg = typeof Peg.Type
 
-const sum = (values: ReadonlyArray<number>) => values.reduce((a, b) => a + b, 0)
-
 const pointsOf = (pegs: ReadonlyArray<Peg>, playerId: string) =>
   pegs.filter((p) => p.playerId === playerId).map((p) => p.points)
 
 // Where the front peg is. The board ends at 121.
-export const total = (pegs: ReadonlyArray<Peg>, playerId: string) => Math.min(WIN, sum(pointsOf(pegs, playerId)))
+export const total = (pegs: ReadonlyArray<Peg>, playerId: string) =>
+  Math.min(WIN, Number.sumAll(pointsOf(pegs, playerId)))
 
 // Where the back peg is: the score before the last move.
 export const backPeg = (pegs: ReadonlyArray<Peg>, playerId: string) => {
   const points = pointsOf(pegs, playerId)
-  return Math.min(WIN, sum(points.slice(0, -1)))
+  return Math.min(WIN, Number.sumAll(points.slice(0, -1)))
 }
 
 export const winner = <P extends { readonly id: string }>(
@@ -63,3 +63,22 @@ export const Sheet = Schema.TaggedStruct("cribbage", {
   pegs: Schema.Array(Peg)
 })
 export type Sheet = typeof Sheet.Type
+
+// ---- Playing ----------------------------------------------------------------------
+
+// What the board sends: points pegged, or the last move undone.
+export type Action =
+  | { readonly _tag: "Peg"; readonly playerId: string; readonly points: number }
+  | { readonly _tag: "Undo" }
+
+// Nothing moves once someone has won, and only points above 0 count.
+export const update = (sheet: Sheet, action: Action, players: PlayerIds): Sheet => {
+  switch (action._tag) {
+    case "Peg":
+      return action.points > 0 && winner(sheet.pegs, players) === null
+        ? { ...sheet, pegs: [...sheet.pegs, { playerId: action.playerId, points: action.points }] }
+        : sheet
+    case "Undo":
+      return { ...sheet, pegs: sheet.pegs.slice(0, -1) }
+  }
+}
