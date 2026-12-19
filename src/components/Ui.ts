@@ -1,7 +1,7 @@
 import type { Html } from "effect/ui/html"
 import { Emoji } from "./Emoji.ts"
 
-export type ButtonVariant = "primary" | "secondary" | "ghost"
+export type ButtonVariant = "primary" | "secondary" | "danger" | "ghost"
 
 const buttonBase =
   "inline-flex min-h-11 items-center justify-center gap-2 rounded-[4px] px-4 py-2.5 text-sm font-bold " +
@@ -12,6 +12,7 @@ const buttonBase =
 const buttonVariants: Record<ButtonVariant, string> = {
   primary: "brutal bg-hot text-zinc-950 hover:brightness-105",
   secondary: "brutal bg-pop text-zinc-950 hover:brightness-105",
+  danger: "brutal bg-red-700 text-white hover:brightness-110",
   ghost:
     "text-zinc-600 dark:text-zinc-400 hover:bg-black/5 dark:hover:bg-white/5 hover:text-zinc-950 dark:hover:text-white"
 }

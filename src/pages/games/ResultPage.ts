@@ -78,10 +78,7 @@ export const ResultPage = Html.component({
           model.confirmingDelete
             ? [
                 Button(h, "ghost").on("click", ResultMessage.ClickedCancel()).children("Keep"),
-                Button(h, "secondary")
-                  .class("text-red-700 dark:text-red-300")
-                  .on("click", ResultMessage.ConfirmedDelete())
-                  .children("Yes, delete")
+                Button(h, "danger").on("click", ResultMessage.ConfirmedDelete()).children("Yes, delete")
               ]
             : Button(h, "ghost").on("click", ResultMessage.ClickedDelete()).children("Delete"),
           h.a

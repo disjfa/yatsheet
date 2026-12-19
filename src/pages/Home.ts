@@ -120,10 +120,7 @@ export const Home = Html.component({
                     model.confirming === "discard"
                       ? [
                           Button(h, "ghost").on("click", HomeMessage.ClickedCancel()).children("Keep it"),
-                          Button(h, "secondary")
-                            .class("text-red-700 dark:text-red-300")
-                            .on("click", HomeMessage.ConfirmedDiscard())
-                            .children("Yes, discard")
+                          Button(h, "danger").on("click", HomeMessage.ConfirmedDiscard()).children("Yes, discard")
                         ]
                       : Button(h, "ghost").on("click", HomeMessage.ClickedDiscard()).children("Discard"),
                     h.a.class(buttonClass("primary")).attr("href", AppRoute.Play.href()).children("Continue →")

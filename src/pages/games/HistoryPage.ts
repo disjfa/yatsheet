@@ -48,10 +48,7 @@ export const HistoryPage = Html.component({
                     .children(
                       h.span.class("text-sm text-zinc-600 dark:text-zinc-400").children("Delete all past games?"),
                       Button(h, "ghost").on("click", HistoryMessage.ClickedCancel()).children("Cancel"),
-                      Button(h, "secondary")
-                        .class("text-red-700 dark:text-red-300")
-                        .on("click", HistoryMessage.ConfirmedClearHistory())
-                        .children("Delete all")
+                      Button(h, "danger").on("click", HistoryMessage.ConfirmedClearHistory()).children("Delete all")
                     )
                 : Button(h, "ghost").on("click", HistoryMessage.ClickedClearHistory()).children("Clear history"))
           ),
