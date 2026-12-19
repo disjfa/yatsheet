@@ -1,11 +1,10 @@
 import type { Html } from "effect/ui/html"
-import { Breadcrumb } from "../components/Breadcrumb.ts"
-import { Emoji } from "../components/Emoji.ts"
 import { buttonClass, Card } from "../components/Ui.ts"
 import { playersRange } from "../games/Player.ts"
 import { type GameId, gameTypeById } from "../games/registry.ts"
 import type { RulesSection } from "../games/Rules.ts"
 import { AppRoute } from "../routes.ts"
+import { PageHeader } from "../components/PageHeader.ts"
 
 const section = <M>(h: Html.H<M>, s: RulesSection) =>
   h.section
@@ -76,15 +75,13 @@ export const RulesBody = <M>(h: Html.H<M>, id: GameId) => {
 export const RulesPage = <M>(h: Html.H<M>, id: GameId) => {
   const gameType = gameTypeById(id)
   return h.div.class("mx-auto grid max-w-3xl gap-8").children(
-    h.div
-      .class("grid gap-2")
-      .children(
-        Breadcrumb(h, "Rules", [{ label: gameType.title, href: AppRoute.NewGame.href({ search: { game: id } }) }]),
-        h.h1
-          .class("flex items-center gap-3 text-5xl font-light tracking-tight lowercase sm:text-7xl")
-          .children(Emoji(h, gameType.icon), gameType.title),
-        RulesIntro(h, id)
-      ),
+    PageHeader(h, {
+      title: gameType.title,
+      icon: gameType.icon,
+      crumb: "Rules",
+      crumbs: [{ label: gameType.title, href: AppRoute.NewGame.href({ search: { game: id } }) }],
+      below: RulesIntro(h, id)
+    }),
     ...RulesBody(h, id),
     h.a
       .class(buttonClass("primary"), "justify-self-start")

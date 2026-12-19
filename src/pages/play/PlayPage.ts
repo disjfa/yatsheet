@@ -11,6 +11,7 @@ import { ScoreSheet } from "./sheets.ts"
 import { Emoji } from "../../components/Emoji.ts"
 import { Breadcrumb } from "../../components/Breadcrumb.ts"
 import { RulesBody, RulesIntro } from "../RulesPage.ts"
+import { PageHeader } from "../../components/PageHeader.ts"
 
 const Navigation = Router.navigable(AppRoute)
 
@@ -98,24 +99,22 @@ export const PlayPage = Html.component({
     }
     const over = isOver(game)
     return h.div.class("grid gap-6").children(
-      h.div.class("grid gap-2").children(
-        h.div
-          .class("flex items-center justify-between gap-3")
-          .children(
-            Breadcrumb(h, game.title),
-            Button(h, "ghost")
-              .class("min-h-9 shrink-0 px-2 py-1 text-xs")
-              .attr("aria-haspopup", "dialog")
-              .on("click", PlayMessage.OpenedRules())
-              .children(Emoji(h, "📃"), "Rules")
-          ),
-        RulesDialog(h, game.sheet._tag, model.showingRules),
-        h.h1.class("text-5xl font-light tracking-tight break-words sm:text-7xl").children(game.title),
-        hasOwnTitle(game) &&
-          Chip(h)
-            .class("justify-self-start")
-            .children(Emoji(h, gameTypeOfGame(game).icon), gameTypeOfGame(game).title)
-      ),
+      PageHeader(h, {
+        title: game.title,
+        ownTitle: true,
+        aside: Button(h, "ghost")
+          .class("min-h-9 shrink-0 px-2 py-1 text-xs")
+          .attr("aria-haspopup", "dialog")
+          .on("click", PlayMessage.OpenedRules())
+          .children(Emoji(h, "📃"), "Rules"),
+        below: [
+          RulesDialog(h, game.sheet._tag, model.showingRules),
+          hasOwnTitle(game) &&
+            Chip(h)
+              .class("justify-self-start")
+              .children(Emoji(h, gameTypeOfGame(game).icon), gameTypeOfGame(game).title)
+        ]
+      }),
       over &&
         h.div
           .attr("role", "status")

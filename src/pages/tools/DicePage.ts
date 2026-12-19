@@ -2,7 +2,7 @@ import { Effect, Random, Schema } from "effect"
 import { Command, Head, UiSchema } from "effect/ui"
 import { Html } from "effect/ui/html"
 import { Button, Card } from "../../components/Ui.ts"
-import { Breadcrumb } from "../../components/Breadcrumb.ts"
+import { PageHeader } from "../../components/PageHeader.ts"
 
 const Sides = Schema.Literals([6, 12, 20])
 type Sides = typeof Sides.Type
@@ -48,12 +48,7 @@ export const DicePage = Html.component({
     const rolling = h.isRunning(RollDice)
     const top = model.value === model.sides
     return h.div.class("mx-auto grid max-w-xl gap-8").children(
-      h.div
-        .class("grid gap-2")
-        .children(
-          Breadcrumb(h, "Dice"),
-          h.h1.class("text-5xl font-light tracking-tight lowercase sm:text-7xl").children("Dice")
-        ),
+      PageHeader(h, { title: "Dice" }),
       Card(h)
         .class("grid justify-items-center gap-8 py-10")
         .children(

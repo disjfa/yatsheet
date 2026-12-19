@@ -1,10 +1,10 @@
 import { Schema } from "effect"
 import { Head, UiSchema } from "effect/ui"
 import { Html } from "effect/ui/html"
-import { Breadcrumb } from "../../components/Breadcrumb.ts"
 import { Button } from "../../components/Ui.ts"
 import { Store } from "../../state/GameStore.ts"
 import { PastGameCard, pastGamesGrid } from "./PastGameCard.ts"
+import { PageHeader } from "../../components/PageHeader.ts"
 
 const HistoryMessage = UiSchema.TaggedEnum({
   ClickedClearHistory: {},
@@ -33,14 +33,7 @@ export const HistoryPage = Html.component({
         h.div
           .class("flex flex-wrap items-end justify-between gap-4")
           .children(
-            h.div
-              .class("grid gap-2")
-              .children(
-                Breadcrumb(h, "Past games"),
-                h.h1
-                  .class("text-5xl font-light tracking-tight lowercase sm:text-7xl")
-                  .children(`Past games (${history.length})`)
-              ),
+            PageHeader(h, { title: `Past games (${history.length})`, crumb: "Past games" }),
             history.length > 0 &&
               (model.confirmingClear
                 ? h.div

@@ -3,7 +3,7 @@ import { Head, UiSchema } from "effect/ui"
 import { Html } from "effect/ui/html"
 import { Button, Card, TextInput } from "../../components/Ui.ts"
 import { List } from "../../tools/ListStore.ts"
-import { Breadcrumb } from "../../components/Breadcrumb.ts"
+import { PageHeader } from "../../components/PageHeader.ts"
 
 const ListMessage = UiSchema.TaggedEnum({
   UpdatedDraft: { text: Schema.String },
@@ -39,12 +39,7 @@ export const ListPage = Html.component({
     const left = items.filter((i) => !i.done).length
     const done = items.length - left
     return h.div.class("mx-auto grid max-w-xl gap-8").children(
-      h.div
-        .class("grid gap-2")
-        .children(
-          Breadcrumb(h, "List"),
-          h.h1.class("text-5xl font-light tracking-tight lowercase sm:text-7xl").children("List")
-        ),
+      PageHeader(h, { title: "List" }),
       Card(h)
         .class("grid gap-5 p-4 sm:p-6")
         .children(

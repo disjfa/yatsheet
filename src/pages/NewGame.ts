@@ -6,9 +6,8 @@ import { type PlayerCount, playersLabel } from "../games/Player.ts"
 import { GameId, gameTypeById } from "../games/registry.ts"
 import { Store } from "../state/GameStore.ts"
 import { AppRoute } from "../routes.ts"
-import { Emoji } from "../components/Emoji.ts"
-import { Breadcrumb } from "../components/Breadcrumb.ts"
 import { RulesLink } from "../components/RulesLink.ts"
+import { PageHeader } from "../components/PageHeader.ts"
 
 const Navigation = Router.navigable(AppRoute)
 
@@ -97,21 +96,13 @@ export const NewGame = Html.component({
     const full = model.names.length >= max
 
     return h.div.class("mx-auto grid max-w-3xl gap-8").children(
-      h.div
-        .class("grid gap-2")
-        .children(
-          h.div
-            .class("flex items-center justify-between gap-3")
-            .children(Breadcrumb(h, h.props.rematch ? "Rematch" : "New game"), RulesLink(h, model.game)),
-          h.h1
-            .class("flex items-center gap-3 text-5xl font-light tracking-tight break-words sm:text-7xl lowercase")
-            .children(Emoji(h, gameType.icon), gameType.title),
-          h.p
-            .class("text-zinc-600 dark:text-zinc-400")
-            .children(
-              h.props.rematch ? "Same game and players. Add or remove players before you start." : gameType.description
-            )
-        ),
+      PageHeader(h, {
+        title: gameType.title,
+        icon: gameType.icon,
+        crumb: h.props.rematch ? "Rematch" : "New game",
+        aside: RulesLink(h, model.game),
+        intro: h.props.rematch ? "Same game and players. Add or remove players before you start." : gameType.description
+      }),
 
       h.label.class("grid gap-1.5").children(
         h.span.class("text-sm text-zinc-600 dark:text-zinc-400").children("Name (optional)"),

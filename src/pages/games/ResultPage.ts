@@ -7,6 +7,7 @@ import { Store } from "../../state/GameStore.ts"
 import { AppRoute } from "../../routes.ts"
 import { Emoji } from "../../components/Emoji.ts"
 import { Breadcrumb } from "../../components/Breadcrumb.ts"
+import { PageHeader } from "../../components/PageHeader.ts"
 
 const Navigation = Router.navigable(AppRoute)
 
@@ -60,20 +61,22 @@ export const ResultPage = Html.component({
 
     return h.div.class("grid gap-8").children(
       h.div.class("flex flex-wrap items-end justify-between gap-4").children(
-        h.div.class("grid gap-2").children(
-          Breadcrumb(h, game.title, [{ label: "Past games", href: AppRoute.History.href() }]),
-          h.p
+        PageHeader(h, {
+          title: game.title,
+          ownTitle: true,
+          crumbs: [{ label: "Past games", href: AppRoute.History.href() }],
+          above: h.p
             .class("text-sm text-zinc-500")
             .children(
               game.finishedAt === null ? "" : formatDate(game.finishedAt),
               minutes !== null && ` · ${minutes} min`
             ),
-          h.h1.class("text-5xl font-light tracking-tight break-words sm:text-7xl").children(game.title),
-          hasOwnTitle(game) &&
+          below:
+            hasOwnTitle(game) &&
             Chip(h)
               .class("justify-self-start")
               .children(Emoji(h, gameTypeOfGame(game).icon), gameTypeOfGame(game).title)
-        ),
+        }),
         h.div.class("flex flex-wrap gap-2").children(
           model.confirmingDelete
             ? [

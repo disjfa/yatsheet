@@ -1,7 +1,6 @@
 import type { Html } from "effect/ui/html"
-import { Breadcrumb } from "../components/Breadcrumb.ts"
-import { Emoji } from "../components/Emoji.ts"
 import { buttonClass, Card } from "../components/Ui.ts"
+import { PageHeader } from "../components/PageHeader.ts"
 
 const repo = "https://github.com/disjfa/yatsheet"
 
@@ -55,19 +54,12 @@ const external = <M>(h: Html.H<M>, href: string) =>
 
 export const AboutPage = <M>(h: Html.H<M>) =>
   h.div.class("mx-auto grid max-w-3xl gap-8").children(
-    h.div
-      .class("grid gap-2")
-      .children(
-        Breadcrumb(h, "About"),
-        h.h1
-          .class("flex items-center gap-3 text-5xl font-light tracking-tight lowercase sm:text-7xl")
-          .children(Emoji(h, "🎲"), "About"),
-        h.p
-          .class("text-zinc-600 dark:text-zinc-400")
-          .children(
-            "Yatsheet keeps score at game night, so nobody has to do the math. Games are saved in your browser only: nothing is sent anywhere."
-          )
-      ),
+    PageHeader(h, {
+      title: "About",
+      icon: "🎲",
+      intro:
+        "Yatsheet keeps score at game night, so nobody has to do the math. Games are saved in your browser only: nothing is sent anywhere."
+    }),
 
     Card(h)
       .class("grid gap-4")
